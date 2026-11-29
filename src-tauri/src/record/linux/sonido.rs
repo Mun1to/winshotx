@@ -44,7 +44,7 @@ use spa::utils::{Direction, SpaTypes};
 use super::Marcha;
 use crate::contrato::PistasGrabadas;
 use crate::record::buffer::AnilloAudio;
-use crate::record::pistas::{EscritorWav, ARCHIVO_MICROFONO, ARCHIVO_PC, PICO_CASI_MUDO};
+use crate::record::pistas::{cerrar_las_dos, EscritorWav, ARCHIVO_MICROFONO, ARCHIVO_PC};
 use crate::record::AudioInfo;
 
 /// En que formato se pide el sonido: el de un WAV de toda la vida. PipeWire convierte lo que
@@ -494,25 +494,16 @@ impl Captura {
 /// una grabacion y tambien el de un rescate de «Grabar siempre lo ultimo», que escribe los
 /// suyos de una vez.
 pub(crate) fn cerrar_pistas(pc: Option<EscritorWav>, voz: Option<EscritorWav>) -> (Option<AudioInfo>, Option<PistasGrabadas>) {
-    // Como en Windows: el del PC se sube si llego casi mudo, y menos si hay una voz que
-    // se oye; la voz no se toca.
-    let con_voz = voz.as_ref().is_some_and(|voz| voz.nivel() >= PICO_CASI_MUDO);
-    let mut grabadas = PistasGrabadas::default();
-    if let Some(pc) = pc {
-        let (escritos, pico, subida) = pc.cerrar_y_nivelar(con_voz);
-        if escritos > 0 {
-            grabadas.sistema = Some(ARCHIVO_PC.to_string());
-            grabadas.pico_sistema = Some(pico);
-            grabadas.subida_sistema = subida;
-        }
-    }
-    if let Some(voz) = voz {
-        let pico = voz.pico();
-        if voz.cerrar() > 0 {
-            grabadas.microfono = Some(ARCHIVO_MICROFONO.to_string());
-            grabadas.pico_microfono = Some(pico);
-        }
-    }
+    // Como en Windows: el eco de los altavoces fuera del micrófono, y el PC subido si llegó
+    // casi mudo (`pistas::cerrar_las_dos`).
+    let cerradas = cerrar_las_dos(pc, voz);
+    let grabadas = PistasGrabadas {
+        sistema: cerradas.pc.map(|_| ARCHIVO_PC.to_string()),
+        microfono: cerradas.microfono.map(|_| ARCHIVO_MICROFONO.to_string()),
+        pico_sistema: cerradas.pc.map(|(pico, _)| pico),
+        pico_microfono: cerradas.microfono,
+        subida_sistema: cerradas.pc.and_then(|(_, subida)| subida),
+    };
     if grabadas.sistema.is_none() && grabadas.microfono.is_none() {
         return (None, None);
     }

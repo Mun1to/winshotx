@@ -258,6 +258,10 @@ impl EscritorWav {
     /// Cierra como `cerrar`, y si la pista llegó casi muda la sube (`nivelar_si_casi_muda`).
     /// `con_voz`: si la grabación trae una voz que se oye, para no taparla. Devuelve los
     /// bytes de sonido, el pico que queda en el archivo y por cuánto se multiplicó, si se subió.
+    ///
+    /// Es lo que hace `cerrar_las_dos` con la del PC, sin el micrófono al lado: lo usan las
+    /// pruebas de subir el sonido, que no necesitan una voz de verdad para decir `con_voz`.
+    #[cfg(test)]
     pub fn cerrar_y_nivelar(self, con_voz: bool) -> (u64, u16, Option<f32>) {
         let ruta = self.ruta.clone();
         let (pico, nivel) = (self.pico, self.nivel());
@@ -270,6 +274,63 @@ impl EscritorWav {
             None => (escritos, pico, None),
         }
     }
+}
+
+/// Lo que queda de las dos pistas al cerrar una grabación (`cerrar_las_dos`).
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Cerradas {
+    /// La del PC, si sonó algo: su pico y, si llegó casi muda, cuántos decibelios se subió.
+    pub pc: Option<(u16, Option<f32>)>,
+    /// La del micrófono, si entró algo: su pico, ya sin el eco.
+    pub microfono: Option<u16>,
+    /// Lo que se quitó del micrófono de lo que oyó de los altavoces (`eco`).
+    pub eco: Option<super::eco::EcoQuitado>,
+}
+
+/// Cierra las dos pistas de una grabación, las que haya, y las deja listas para el editor.
+///
+/// En este orden, y por eso van juntas: primero se quita del micrófono lo que oyó de los
+/// altavoces (`eco::quitar_eco_del_microfono`), que necesita las dos cerradas; y después se
+/// sube la del PC si llegó casi muda (`nivelar_si_casi_muda`), menos si queda una voz que se
+/// oye. Mirarlo antes de quitar el eco contaba la tele que oyó el micrófono como si fuera voz.
+pub fn cerrar_las_dos(pc: Option<EscritorWav>, microfono: Option<EscritorWav>) -> Cerradas {
+    let mut nivel_voz = microfono.as_ref().map_or(0, EscritorWav::nivel);
+    let microfono = microfono.and_then(|wav| {
+        let (ruta, pico) = (wav.ruta.clone(), wav.pico);
+        (wav.cerrar() > 0).then_some((ruta, pico))
+    });
+    let pc = pc.and_then(|wav| {
+        let (ruta, pico, nivel) = (wav.ruta.clone(), wav.pico, wav.nivel());
+        (wav.cerrar() > 0).then_some((ruta, pico, nivel))
+    });
+    let mut cerradas = Cerradas {
+        microfono: microfono.as_ref().map(|(_, pico)| *pico),
+        ..Default::default()
+    };
+    if let (Some((ruta_mic, _)), Some((ruta_pc, _, _))) = (&microfono, &pc) {
+        match super::eco::quitar_eco_del_microfono(ruta_mic, ruta_pc) {
+            Ok(Some(hecho)) => {
+                eprintln!(
+                    "[sonido] quitado el eco de los altavoces del micrófono: llegaba {} ms tarde, la pista baja {:.1} dB",
+                    hecho.retraso_ms, hecho.bajada_db
+                );
+                nivel_voz = hecho.nivel;
+                cerradas.microfono = Some(hecho.pico);
+                cerradas.eco = Some(hecho);
+            }
+            Ok(None) => {}
+            // El archivo se queda como estaba: el limpio se escribe aparte y solo lo sustituye
+            // si sale entero.
+            Err(error) => eprintln!("[sonido] no se ha podido quitar el eco del micrófono: {error}"),
+        }
+    }
+    let con_voz = nivel_voz >= PICO_CASI_MUDO;
+    cerradas.pc = pc.map(|(ruta, pico, nivel)| match nivelar_si_casi_muda(&ruta, nivel, con_voz) {
+        // En decibelios, que es como se dice en el editor.
+        Some((nuevo, ganancia)) => (nuevo, Some((20.0 * ganancia.log10() * 10.0).round() / 10.0)),
+        None => (pico, None),
+    });
+    cerradas
 }
 
 /// Por debajo de este pico (-40 dBFS) una pista no se oye: es el `CASI_MUDA` del editor.

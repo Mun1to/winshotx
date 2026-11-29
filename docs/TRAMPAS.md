@@ -1542,3 +1542,25 @@ la misma versión lanza `uninstall.exe /P _?=<carpeta>` y no devuelve nada; `/S 
 `/S`, el desinstalador pregunta si cierra winshotx, devuelve las dos y sale el aviso en español; con los interruptores
 apagados no toca la S ni el 0 del usuario; y la S que ya estaba antes se queda. El guion es
 `scripts/sandbox-teclas/probar.ps1`.
+
+## 56. Con el sonido del PC y el micro a la vez, el micro graba los altavoces, y tarde
+
+**Lo que se oye.** El 29 de noviembre de 2026 un video de la tele grabado con los dos sonidos puestos «se escucha doble»:
+la tele, y la misma tele otra vez **369 ms** despues, unos 11 dB mas baja. El micro (el de la camara Insta360 Link 2 Pro,
+el que Windows tenia por defecto) estaba oyendo los altavoces del portatil.
+
+**Lo que NO era.** No era la cola de la voz en `record/audio.rs`, que se mide con
+`cargo test --lib el_retraso_de_la_voz -- --ignored --nocapture` (sin hacer sonar nada) y da 10 ms. Era el camino del
+altavoz al micro: lo que tarda el sonido en salir por el altavoz mas todo lo que el micro le hace por dentro. Una camara
+con micro que limpia la voz puede tardar un tercio de segundo, y a ese retraso el eco ya no suena a sala, suena a dos
+copias. Y no era una copia digital: blanqueado el espectro, el pico de 369 ms sale ancho y bajo, que es lo que deja una
+habitacion; una copia exacta da una aguja.
+
+**Arreglo.** `record::eco`, al parar la grabacion: como el sonido del PC esta grabado aparte y en el mismo reloj, se sabe
+que es eco sin adivinar. Busca el retraso comparando cuando cambia cada pista, calcula por minimos cuadrados el camino de
+cada franja de frecuencias (la voz no se parece al PC, asi que hablar encima no tuerce la cuenta) y lo resta. Si el micro
+no se parece al PC en ningun retraso (con cascos), el archivo no se toca. Se hace dentro de
+`record::pistas::cerrar_las_dos`, antes de subir el PC casi mudo: contar la tele que oyo el micro como voz bajaba la subida.
+Diez minutos tardan 1,4 s en release (`cargo test --release --lib medir_quitar_el_eco -- --ignored --nocapture`); con la
+transformada recorrida a saltos y un solo nucleo tardaban 18,7. Para oirlo con dos pistas de verdad:
+`MICRO=<wav> PC=<wav> cargo test --release --lib quitar_el_eco_de_verdad -- --ignored --nocapture`.

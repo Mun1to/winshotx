@@ -330,37 +330,15 @@ impl SalidaDeAudio {
         let Some(captura) = self.captura.take() else { return (None, None) };
         let formato = captura.formato;
         captura.parar();
-        // El del PC se sube si llegó casi mudo (una app muy baja en el mezclador de Windows,
-        // `pistas::nivelar_si_casi_muda`), y menos si hay una voz que se oye, para no taparla;
-        // la voz no, que subirla sube su siseo.
-        // Con su nivel y no con su pico, como el PC: un golpe en la mesa no es una voz.
-        let con_voz = self
-            .microfono
-            .as_ref()
-            .is_some_and(|voz| voz.nivel() >= record::pistas::PICO_CASI_MUDO);
-        let con_sonido = |wav: Option<record::pistas::EscritorWav>, nombre: &str, nivelar: bool| {
-            let Some(wav) = wav else { return (None, None, None) };
-            let (escritos, pico, ganancia) = if nivelar {
-                wav.cerrar_y_nivelar(con_voz)
-            } else {
-                let pico = wav.pico();
-                (wav.cerrar(), pico, None)
-            };
-            if escritos > 0 {
-                (Some(nombre.to_string()), Some(pico), ganancia)
-            } else {
-                (None, None, None)
-            }
-        };
-        let (sistema, pico_sistema, subida) = con_sonido(self.pc.take(), ARCHIVO_PC, true);
-        let (microfono, pico_microfono, _) = con_sonido(self.microfono.take(), ARCHIVO_MICROFONO, false);
+        // Las dos a la vez: el eco de los altavoces fuera del micrófono, y el PC subido si
+        // llegó casi mudo (`pistas::cerrar_las_dos`).
+        let cerradas = record::pistas::cerrar_las_dos(self.pc.take(), self.microfono.take());
         let pistas = crate::contrato::PistasGrabadas {
-            sistema,
-            microfono,
-            pico_sistema,
-            pico_microfono,
-            // En decibelios, que es como se dice en el editor.
-            subida_sistema: subida.map(|g| (20.0 * g.log10() * 10.0).round() / 10.0),
+            sistema: cerradas.pc.map(|_| ARCHIVO_PC.to_string()),
+            microfono: cerradas.microfono.map(|_| ARCHIVO_MICROFONO.to_string()),
+            pico_sistema: cerradas.pc.map(|(pico, _)| pico),
+            pico_microfono: cerradas.microfono,
+            subida_sistema: cerradas.pc.and_then(|(_, subida)| subida),
         };
         if pistas.sistema.is_none() && pistas.microfono.is_none() {
             return (None, None);

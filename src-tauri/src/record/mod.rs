@@ -48,6 +48,7 @@ mod viejo_s29;
 mod bench_thumbs;
 pub mod buffer;
 pub mod delta;
+pub mod eco;
 pub(crate) mod letras;
 #[cfg(target_os = "linux")]
 pub mod linux;
