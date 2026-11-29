@@ -813,6 +813,55 @@ mod tests {
         captura.parar();
     }
 
+    /// Graba 15 s del PC y del micro a la vez, con lo que este sonando por los altavoces, y les
+    /// quita el eco como al parar una grabacion (`pistas::cerrar_las_dos`). Deja en
+    /// `%TEMP%\winshotx-eco-de-verdad` el PC, el micro con eco y el micro sin el, para oirlos.
+    ///
+    /// **Graba el micro de quien esta delante y necesita que suene algo por los altavoces:**
+    /// solo con su si en ese momento.
+    /// `cargo test --release --lib grabar_el_eco_de_verdad -- --ignored --nocapture`
+    #[test]
+    #[ignore = "graba el micro y necesita los altavoces sonando"]
+    fn grabar_el_eco_de_verdad() {
+        use crate::record::pistas::{cerrar_las_dos, EscritorWav};
+        let captura = empezar(
+            Fuentes { sistema: true, microfono: true },
+            Arc::new(AtomicBool::new(false)),
+        )
+        .expect("no se ha podido abrir el sonido");
+        let formato = captura.formato;
+        let info = crate::record::AudioInfo {
+            channels: formato.canales,
+            sample_rate: formato.muestras_por_segundo,
+        };
+        let dir = std::env::temp_dir().join("winshotx-eco-de-verdad");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut pc = EscritorWav::crear(&dir.join("sonido-pc.wav"), info).unwrap();
+        let mut mic = EscritorWav::crear(&dir.join("microfono.wav"), info).unwrap();
+        let mut con_eco = EscritorWav::crear(&dir.join("microfono-con-eco.wav"), info).unwrap();
+        let fin = Instant::now() + Duration::from_secs(15);
+        while Instant::now() < fin {
+            if let Ok(trozo) = captura.trozos.recv_timeout(Duration::from_millis(100)) {
+                pc.escribir(&a_pcm16(&trozo.datos));
+                if let Some(voz) = trozo.voz.as_deref() {
+                    mic.escribir(&a_pcm16(voz));
+                    con_eco.escribir(&a_pcm16(voz));
+                }
+            }
+        }
+        captura.parar();
+        con_eco.cerrar();
+        let empezar = Instant::now();
+        let cerradas = cerrar_las_dos(Some(pc), Some(mic));
+        eprintln!(
+            "[eco de verdad] {:?} en {:?}; los WAV estan en {}",
+            cerradas.eco,
+            empezar.elapsed(),
+            dir.display()
+        );
+    }
+
     /// Abre el microfono de verdad y comprueba que entrega sonido.
     ///
     /// Va con `--ignored` porque necesita un microfono conectado:
