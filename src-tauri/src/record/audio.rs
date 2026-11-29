@@ -442,8 +442,16 @@ fn voz_del_trozo(cuantas: usize, formato: Formato, mic: &mut Acompannante) -> Ve
     // Se tira lo mas viejo y se deja medio segundo, que es mas que cualquier retraso
     // normal entre los dos aparatos. Con el anillo puesto esto corre horas.
     let tope = formato.muestras_por_segundo as usize * usize::from(formato.canales.max(1)) / 2;
-    super::mezcla::como_bytes(&sacar_voz(&mut mic.pendiente, cuantas, tope))
+    let voz = sacar_voz(&mut mic.pendiente, cuantas, tope);
+    #[cfg(test)]
+    COLA_DE_LA_VOZ.store(mic.pendiente.len(), Ordering::Relaxed);
+    super::mezcla::como_bytes(&voz)
 }
+
+/// Lo que quedaba esperando en `pendiente` tras el ultimo trozo, en muestras. Solo existe en
+/// las pruebas: es el retraso que la voz arrastra respecto al sonido del PC.
+#[cfg(test)]
+static COLA_DE_LA_VOZ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// Saca de lo pendiente justo `cuantas` muestras, con silencio al final si no llegan, y
 /// antes tira lo mas viejo de lo que pase de `tope`. Sin aparatos, para poder probarlo.
@@ -780,6 +788,29 @@ mod tests {
         let ms = formato.duracion_de(bytes) / 10_000;
         eprintln!("[voz con altavoz callado] {ms} ms de pista en 3 s de reloj");
         assert!((2_500..=3_300).contains(&ms), "la pista dura {ms} ms y tenia que durar unos 3 s");
+    }
+
+    /// Cuanto retraso arrastra la voz respecto al sonido del PC, medido en la cola de
+    /// `pendiente` mientras se graban los dos. No hace sonar nada.
+    ///
+    /// `cargo test --lib el_retraso_de_la_voz -- --ignored --nocapture`
+    #[test]
+    #[ignore = "necesita altavoz y microfono de verdad"]
+    fn el_retraso_de_la_voz() {
+        let captura = empezar(
+            Fuentes { sistema: true, microfono: true },
+            Arc::new(AtomicBool::new(false)),
+        )
+        .expect("no se ha podido abrir el sonido");
+        let formato = captura.formato;
+        let por_ms = formato.muestras_por_segundo as f64 * f64::from(formato.canales) / 1000.0;
+        for vuelta in 0..16 {
+            std::thread::sleep(Duration::from_millis(500));
+            while captura.trozos.try_recv().is_ok() {}
+            let cola = COLA_DE_LA_VOZ.load(Ordering::Relaxed) as f64 / por_ms;
+            eprintln!("[retraso de la voz] {:>5} ms: {cola:.0} ms en cola", (vuelta + 1) * 500);
+        }
+        captura.parar();
     }
 
     /// Abre el microfono de verdad y comprueba que entrega sonido.
