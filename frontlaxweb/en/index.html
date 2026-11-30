@@ -61,7 +61,7 @@
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Screen capture",
   "operatingSystem": "Windows 10, Windows 11, Linux",
-  "softwareVersion": "0.6.0",
+  "softwareVersion": "0.6.1",
   "fileSize": "3.03 MB",
   "downloadUrl": "https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe",
   "installUrl": "https://github.com/Mun1to/winshotx/releases/latest",
@@ -706,7 +706,7 @@
     <!-- Las cinco pestañas de la 0.4.6, con sus mismas filas y sus mismos atajos de serie. -->
     <div class="marco" id="p-set" role="tabpanel" hidden>
       <header class="cab-set">
-        <span class="ver-set">Version 0.6.0</span>
+        <span class="ver-set">Version 0.6.1</span>
         <nav class="pes-set" role="tablist">
           <button class="viva" data-set="s-cap">Capture</button>
           <button data-set="s-gra">Record</button>
@@ -936,7 +936,7 @@
           <section class="tarjeta">
             <h3>About</h3>
             <div class="fila">
-              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.0</b></span><small>winshotx.com</small></span></span>
+              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.1</b></span><small>winshotx.com</small></span></span>
               <span class="botoncitos"><button>The website</button></span></div>
             <div class="fila">
               <span class="txt"><svg class="ico-fila"><use href="#i-coffee"/></svg><span><span>Buy me a coffee</span><small>buymeacoffee.com/munito</small></span></span>
@@ -1088,6 +1088,11 @@
     <!-- novedades:desde (lo escribe generar-novedades.mjs a partir de versiones.json) -->
     <div class="novedades-portada">
       <article class="novedad">
+        <p class="cuando">Versions 0.6.0 to 0.6.1 · 30 November 2026</p>
+        <h3><a href="changelog/#v0-6-1">Less mic echo when recording the PC sound</a></h3>
+        <p><b>When you record the PC sound and the mic together, winshotx takes out of the mic what it heard from the speakers.</b> Before, a video could sound doubled, with the second copy a few tenths of a second late. It happens when you stop recording, and with headphones it leaves the mic alone. With webcams that clean up their own sound it turns the echo down, though not always all the way: headphones avoid it.</p>
+      </article>
+      <article class="novedad">
         <p class="cuando">Versions 0.5.2 to 0.6.0 · 20 November 2026</p>
         <h3><a href="changelog/#v0-6-0">winshotx comes to Linux</a></h3>
         <p><b>winshotx runs on Linux</b>, with X11 and with GNOME on Wayland: area capture, the editor, GIF and MP4 recording with sound and webcam, scrolling capture, reading text, the last few seconds and AI agents. It installs from the .deb (Debian and Ubuntu), the .rpm (Fedora) or the AppImage.</p>
@@ -1096,11 +1101,6 @@
         <p class="cuando">Versions 0.5.1 to 0.5.2 · 16 November 2026</p>
         <h3><a href="changelog/#v0-5-2">No blank box when you stop recording</a></h3>
         <p><b>Stopping a recording no longer leaves a blank box</b> where the tray menu or the corner thumbnail last was.</p>
-      </article>
-      <article class="novedad">
-        <p class="cuando">Versions 0.5.0 to 0.5.1 · 16 November 2026</p>
-        <h3><a href="changelog/#v0-5-1">Capture while recording and across two screens</a></h3>
-        <p><b>Take a shot while recording</b>: with a recording running, the capture shortcut opens the selection, and neither the selection nor the thumbnail shows up in the video.</p>
       </article>
     </div>
     <!-- novedades:hasta -->

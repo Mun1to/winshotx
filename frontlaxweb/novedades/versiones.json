@@ -1,6 +1,33 @@
 {
   "versiones": [
     {
+      "version": "0.6.1",
+      "desde": "0.6.0",
+      "fecha": "2026-11-30",
+      "es": {
+        "titulo": "Menos eco del micro al grabar el sonido del PC",
+        "puntos": [
+          "**Al grabar el sonido del PC y el micro a la vez, winshotx quita del micro lo que oyó de los altavoces.** Antes el vídeo podía sonar doble, con la segunda copia unas décimas de segundo más tarde. Se hace al parar de grabar y, si llevas cascos, no toca nada. Con las webcams que limpian el sonido por su cuenta lo baja, pero no siempre del todo: con cascos no pasa.",
+          "**Los pasos numerados se quedan redondos** en la vista previa del editor, y los textos y los pasos se pueden hacer más grandes o más pequeños (#18 y #19).",
+          "**Las puntas de flecha salen igual en la vista previa que en el archivo** en las capturas que no son cuadradas.",
+          "**Las ventanas que winshotx tiene preparadas para capturar ya no salen en la lista de compartir pantalla** de las videollamadas (#20).",
+          "**El editor ya no se queda congelado al reproducir** después de un trozo cortado con las tijeras.",
+          "**En Linux, el aviso de que el sonido del PC estaba muy bajo dice cuánto se subió de verdad**: decía 100 dB cuando eran 40."
+        ]
+      },
+      "en": {
+        "titulo": "Less mic echo when recording the PC sound",
+        "puntos": [
+          "**When you record the PC sound and the mic together, winshotx takes out of the mic what it heard from the speakers.** Before, a video could sound doubled, with the second copy a few tenths of a second late. It happens when you stop recording, and with headphones it leaves the mic alone. With webcams that clean up their own sound it turns the echo down, though not always all the way: headphones avoid it.",
+          "**Numbered steps stay round** in the editor preview, and text and steps can be made bigger or smaller (#18 and #19).",
+          "**Arrowheads look the same in the preview as in the file** on captures that are not square.",
+          "**The windows winshotx keeps ready for capturing no longer show up in screen-share pickers** of video calls (#20).",
+          "**The editor no longer freezes on playback** after a part cut out with the scissors.",
+          "**On Linux, the notice that the PC sound was very quiet says how much it was really raised**: it said 100 dB when it was 40."
+        ]
+      }
+    },
+    {
       "version": "0.6.0",
       "desde": "0.5.2",
       "fecha": "2026-11-20",
