@@ -1564,3 +1564,17 @@ no se parece al PC en ningun retraso (con cascos), el archivo no se toca. Se hac
 Diez minutos tardan 1,4 s en release (`cargo test --release --lib medir_quitar_el_eco -- --ignored --nocapture`); con la
 transformada recorrida a saltos y un solo nucleo tardaban 18,7. Para oirlo con dos pistas de verdad:
 `MICRO=<wav> PC=<wav> cargo test --release --lib quitar_el_eco_de_verdad -- --ignored --nocapture`.
+
+**Y con una webcam que limpia su sonido no basta (30-nov-2026).** Con la Insta360 Link 2 Pro de Munito, grabado de
+verdad con un video bajito, `record::eco` bajaba el eco solo 5 dB (la simulacion daba 27): la camara sube y baja el
+volumen sola, corta a ceros exactos lo flojo y limpia lo que cree ruido, y el PC y el micro se parecian de 0,2 a 0,5 por
+franjas, con lo que restar no puede pasar de 2 o 3 dB. Una pasada mas en potencia (+0,3 dB) y otra por bandas (de 8 a 20
+dB solo comiendose la voz) no lo arreglaron. Lo que si se adapta a eso es el quitaeco de Windows, el de las
+videollamadas: desde la 0.6.2, con el PC y el micro a la vez, el micro se abre en modo comunicaciones
+(`Dispositivo::MicrofonoSinEco`, `AudioCategory_Communications`) y se le da de referencia el altavoz que suena
+(`IAcousticEchoCancellationControl`); si no hay modo comunicaciones, se abre como siempre. En su equipo ese modo trae
+quitaeco, limpieza de ruido y haz de micros, los tres encendidos, y el micro pasa a mono a 48 kHz
+(`cargo test --release --lib ver_si_windows_tiene_quitaeco -- --ignored --nocapture`, que no graba nada). Lo que hace con
+sonido de verdad se mide con `probar_el_quitaeco_de_windows` (15 s del PC, el micro como antes y el micro de Windows a la
+vez, con su si y algo sonando). `SetDuckingPreference` no sirve aqui: es para que un sonido no se deje bajar, y en una
+entrada da `AUDCLNT_E_WRONG_ENDPOINT_TYPE` (0x88890003).

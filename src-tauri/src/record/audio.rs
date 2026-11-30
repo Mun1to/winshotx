@@ -216,8 +216,15 @@ fn capturar(
 
     // El acompannante, si se han pedido los dos. Que falle no para la grabacion: es peor
     // quedarse sin video por no tener microfono que grabar sin voz.
+    //
+    // Con los dos a la vez, el micro oye los altavoces: se abre en el modo en que Windows le
+    // quita ese eco, y si este Windows o este micro no lo tienen, como siempre.
     let mut acompannante = if fuentes.sistema && fuentes.microfono {
-        match unsafe { abrir(Dispositivo::Microfono) } {
+        let abierto = unsafe { abrir(Dispositivo::MicrofonoSinEco) }.or_else(|error| {
+            eprintln!("[winshotx] el micrófono va sin el quitaeco de Windows: {error}");
+            unsafe { abrir(Dispositivo::Microfono) }
+        });
+        match abierto {
             Ok((cliente_mic, captura_mic, formato_mic)) => {
                 match unsafe { cliente_mic.Start() } {
                     Ok(()) => Some(Acompannante {
@@ -500,6 +507,64 @@ enum Dispositivo {
     Altavoz,
     /// El microfono, que se graba como cualquier entrada, sin loopback.
     Microfono,
+    /// El microfono en modo comunicaciones, el de las videollamadas: Windows le quita lo que
+    /// oye de los altavoces mientras graba (`pedir_el_quitaeco`). Se pide solo cuando se graba
+    /// a la vez el sonido del PC, que es cuando el micro lo mete otra vez.
+    MicrofonoSinEco,
+}
+
+/// Pone el micro en modo comunicaciones antes de abrirlo, que es en el que Windows le pasa su
+/// quitaeco: el mismo que usan las videollamadas, que compara en directo con lo que sale por el
+/// altavoz y se adapta a lo que el micro haga por dentro.
+///
+/// Por qué no basta con `record::eco`, que lo quita al acabar: la Insta360 Link 2 Pro de Munito
+/// limpia su sonido por su cuenta (sube y baja el volumen sola y corta lo flojo), y lo que entrega
+/// ya no se parece lo bastante a lo que sonó para restarlo: 5 dB menos de eco, cuando la
+/// simulación daba 27 (30-nov-2026, trampa 56). En su equipo Windows ofrece en este modo el
+/// quitaeco, la limpieza de ruido y el haz de micrófonos, los tres encendidos
+/// (`ver_si_windows_tiene_quitaeco`).
+///
+/// Lo que Windows hace al entrar en una llamada, bajar un 80 % lo demás, va por el papel del
+/// aparato y no por este modo: lo dispara quien abre el de comunicaciones (`eCommunications`), y
+/// aquí se abre el de siempre (`eConsole`). `SetDuckingPreference` no sirve para evitarlo desde
+/// un micro: es para que un sonido no se deje bajar, y en una entrada da `AUDCLNT_E_WRONG_ENDPOINT_TYPE`.
+unsafe fn pedir_el_quitaeco(cliente: &IAudioClient) -> Result<()> {
+    use windows::core::Interface;
+    use windows::Win32::Media::Audio::{
+        AudioCategory_Communications, AudioClientProperties, IAudioClient2, AUDCLNT_STREAMOPTIONS_NONE,
+    };
+    let cliente2: IAudioClient2 = cliente
+        .cast()
+        .map_err(|e| AppError::Msg(format!("este Windows no tiene modo comunicaciones: {e}")))?;
+    let propiedades = AudioClientProperties {
+        cbSize: std::mem::size_of::<AudioClientProperties>() as u32,
+        bIsOffload: false.into(),
+        eCategory: AudioCategory_Communications,
+        Options: AUDCLNT_STREAMOPTIONS_NONE,
+    };
+    cliente2
+        .SetClientProperties(&propiedades)
+        .map_err(|e| AppError::Msg(format!("el micrófono no acepta el modo comunicaciones: {e}")))
+}
+
+/// Le dice al quitaeco qué altavoz escuchar: el que suena, que es el que se graba. Sin esto usa
+/// el de comunicaciones, que en el equipo de Munito es otro (el monitor). Windows 11 en adelante;
+/// donde no exista, se queda con el suyo.
+unsafe fn darle_el_altavoz_al_quitaeco(enumerador: &IMMDeviceEnumerator, cliente: &IAudioClient) {
+    use windows::core::PCWSTR;
+    use windows::Win32::Media::Audio::IAcousticEchoCancellationControl;
+    let Ok(control) = cliente.GetService::<IAcousticEchoCancellationControl>() else {
+        return;
+    };
+    let Ok(altavoz) = enumerador.GetDefaultAudioEndpoint(eRender, eConsole) else {
+        return;
+    };
+    if let Ok(id) = altavoz.GetId() {
+        if let Err(error) = control.SetEchoCancellationRenderEndpoint(PCWSTR(id.0)) {
+            eprintln!("[winshotx] el quitaeco de Windows no escucha el altavoz que suena: {error}");
+        }
+        CoTaskMemFree(Some(id.0 as *const _));
+    }
 }
 
 /// Abre el aparato que se le pida y devuelve con que formato esta trabajando.
@@ -511,7 +576,7 @@ unsafe fn abrir(que: Dispositivo) -> Result<(IAudioClient, IAudioCaptureClient, 
     // el usuario tiene puesto en Windows.
     let (flujo, nombre) = match que {
         Dispositivo::Altavoz => (eRender, "altavoz"),
-        Dispositivo::Microfono => (eCapture, "micrófono"),
+        Dispositivo::Microfono | Dispositivo::MicrofonoSinEco => (eCapture, "micrófono"),
     };
     let dispositivo = enumerador
         .GetDefaultAudioEndpoint(flujo, eConsole)
@@ -520,6 +585,9 @@ unsafe fn abrir(que: Dispositivo) -> Result<(IAudioClient, IAudioCaptureClient, 
     let cliente: IAudioClient = dispositivo
         .Activate(CLSCTX_ALL, None)
         .map_err(|e| AppError::Msg(format!("no se puede abrir el {nombre}: {e}")))?;
+    if que == Dispositivo::MicrofonoSinEco {
+        pedir_el_quitaeco(&cliente)?;
+    }
 
     let formato_ptr = cliente
         .GetMixFormat()
@@ -536,7 +604,7 @@ unsafe fn abrir(que: Dispositivo) -> Result<(IAudioClient, IAudioCaptureClient, 
     // un microfono lo rechaza: una entrada ya se graba de por si.
     let banderas = match que {
         Dispositivo::Altavoz => AUDCLNT_STREAMFLAGS_LOOPBACK,
-        Dispositivo::Microfono => 0,
+        Dispositivo::Microfono | Dispositivo::MicrofonoSinEco => 0,
     };
     let inicio = cliente.Initialize(
         AUDCLNT_SHAREMODE_SHARED,
@@ -548,6 +616,9 @@ unsafe fn abrir(que: Dispositivo) -> Result<(IAudioClient, IAudioCaptureClient, 
     );
     CoTaskMemFree(Some(formato_ptr as *const _));
     inicio.map_err(|e| AppError::Msg(format!("no se puede escuchar el {nombre}: {e}")))?;
+    if que == Dispositivo::MicrofonoSinEco {
+        darle_el_altavoz_al_quitaeco(&enumerador, &cliente);
+    }
 
     let captura: IAudioCaptureClient = cliente
         .GetService()
@@ -860,6 +931,88 @@ mod tests {
             empezar.elapsed(),
             dir.display()
         );
+    }
+
+    /// El micro como lo abre una grabacion con el sonido del PC (`Dispositivo::MicrofonoSinEco`),
+    /// contando los efectos que Windows le pone y si estan encendidos.
+    unsafe fn abrir_con_quitaeco() -> Result<(IAudioClient, IAudioCaptureClient, Formato)> {
+        use windows::Win32::Media::Audio::IAudioEffectsManager;
+        let abierto = abrir(Dispositivo::MicrofonoSinEco)?;
+        if let Ok(efectos) = abierto.0.GetService::<IAudioEffectsManager>() {
+            let mut lista = std::ptr::null_mut();
+            let mut cuantos = 0u32;
+            if efectos.GetAudioEffects(&mut lista, &mut cuantos).is_ok() {
+                for i in 0..cuantos as usize {
+                    let efecto = *lista.add(i);
+                    let que = match efecto.id {
+                        windows::Win32::Media::KernelStreaming::AUDIO_EFFECT_TYPE_ACOUSTIC_ECHO_CANCELLATION => "quitaeco",
+                        windows::Win32::Media::KernelStreaming::AUDIO_EFFECT_TYPE_NOISE_SUPPRESSION => "limpieza de ruido",
+                        _ => "otro",
+                    };
+                    eprintln!("[quitaeco] efecto {que} {:?}, estado {:?}", efecto.id, efecto.state);
+                }
+                CoTaskMemFree(Some(lista as *const _));
+            }
+        }
+        Ok(abierto)
+    }
+
+    /// Solo mira si Windows ofrece su quitaeco en el micro por defecto: lo prepara en modo
+    /// comunicaciones, lista sus efectos y lo suelta sin arrancarlo, así que no graba nada.
+    /// `cargo test --release --lib ver_si_windows_tiene_quitaeco -- --ignored --nocapture`
+    #[test]
+    #[ignore = "abre la configuracion del microfono de verdad"]
+    fn ver_si_windows_tiene_quitaeco() {
+        let _com = Com::inicializar().unwrap();
+        let (_, _, formato) = unsafe { abrir_con_quitaeco() }.unwrap();
+        eprintln!("[quitaeco] formato en modo comunicaciones: {formato:?}");
+    }
+
+    /// Graba 15 s a la vez el PC, el micro como siempre y el micro con el quitaeco de Windows.
+    ///
+    /// Graba el micro de verdad: solo con el sí de Munito y algo sonando por los altavoces.
+    /// `cargo test --release --lib probar_el_quitaeco_de_windows -- --ignored --nocapture`
+    #[test]
+    #[ignore = "graba el microfono de verdad"]
+    fn probar_el_quitaeco_de_windows() {
+        use crate::record::pistas::EscritorWav;
+        let _com = Com::inicializar().unwrap();
+        let dir = std::env::temp_dir().join("winshotx-quitaeco-de-windows");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        unsafe {
+            let pc = abrir(Dispositivo::Altavoz).unwrap();
+            let mic = abrir(Dispositivo::Microfono).unwrap();
+            let aec = abrir_con_quitaeco().unwrap();
+            let todos = [("sonido-pc", &pc), ("microfono", &mic), ("microfono-windows", &aec)];
+            for (nombre, (_, _, formato)) in &todos {
+                eprintln!("[quitaeco] {nombre}: {formato:?}");
+            }
+            let mut ondas: Vec<Vec<f32>> = vec![Vec::new(); 3];
+            for (_, (cliente, _, _)) in &todos {
+                cliente.Start().unwrap();
+            }
+            let fin = Instant::now() + Duration::from_secs(15);
+            while Instant::now() < fin {
+                std::thread::sleep(Duration::from_millis(10));
+                for (onda, (_, (_, captura, formato))) in ondas.iter_mut().zip(&todos) {
+                    if let Some(nuevas) = leer_todo(captura, *formato) {
+                        onda.extend(nuevas);
+                    }
+                }
+            }
+            for ((nombre, (cliente, _, formato)), onda) in todos.iter().zip(&ondas) {
+                let _ = cliente.Stop();
+                let info = crate::record::AudioInfo {
+                    channels: formato.canales,
+                    sample_rate: formato.muestras_por_segundo,
+                };
+                let mut wav = EscritorWav::crear(&dir.join(format!("{nombre}.wav")), info).unwrap();
+                wav.escribir(&a_pcm16(&crate::record::mezcla::como_bytes(onda)));
+                wav.cerrar();
+            }
+        }
+        eprintln!("[quitaeco] los WAV estan en {}", dir.display());
     }
 
     /// Abre el microfono de verdad y comprueba que entrega sonido.
