@@ -1,6 +1,23 @@
 {
   "versiones": [
     {
+      "version": "0.6.2",
+      "desde": "0.6.1",
+      "fecha": "2026-11-30",
+      "es": {
+        "titulo": "El quitaeco de Windows en el micro",
+        "puntos": [
+          "**Con el sonido del PC y el micro a la vez, el micro se graba con el quitaeco de Windows**, el mismo de las videollamadas, que compara en directo con lo que suena por los altavoces y se adapta a las webcams que limpian el sonido por su cuenta. Si tu Windows no lo tiene, el micro se graba como antes, y al parar winshotx quita lo que quede."
+        ]
+      },
+      "en": {
+        "titulo": "Windows' echo canceller on the mic",
+        "puntos": [
+          "**With the PC sound and the mic together, the mic is recorded with Windows' own echo canceller**, the same one video calls use, which compares in real time with what comes out of the speakers and copes with webcams that clean up their own sound. If your Windows does not have it, the mic is recorded as before, and winshotx removes what is left when you stop."
+        ]
+      }
+    },
+    {
       "version": "0.6.1",
       "desde": "0.6.0",
       "fecha": "2026-11-30",
