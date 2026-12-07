@@ -1353,7 +1353,9 @@ pub async fn set_settings(app: AppHandle, settings: Settings) -> Result<Settings
     let mut settings = settings;
     let cambia_como_graba = previous.replay_seconds != settings.replay_seconds
         || previous.replay_screen != settings.replay_screen
-        || previous.replay_fps != settings.replay_fps;
+        || previous.replay_fps != settings.replay_fps
+        // Y el micro: apagarlo tiene que soltarlo YA, no al reiniciar la app.
+        || previous.replay_microphone != settings.replay_microphone;
     if previous.replay_enabled != settings.replay_enabled
         || (settings.replay_enabled && cambia_como_graba)
     {

@@ -93,6 +93,7 @@ const AJUSTES = {
   replaySeconds: 30,
   replayScreen: null,
   replayFps: 15,
+  replayMicrophone: false,
   replayHeight: 720,
   saveDirectory: "C:\\Users\\yo\\Pictures\\winshotx",
   copyAfterCapture: true,

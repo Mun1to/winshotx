@@ -867,6 +867,21 @@ export function ApartadoUltimos({
             />
           }
         />
+        {/* El micro del anillo va aparte del de grabar: está abierto toda la tarde, y el de
+            una webcam (la Insta360) enciende la cámara en cuanto se abre. Nace apagado. */}
+        <Row
+          id="ultMicro"
+          icon={<Mic className="size-4" />}
+          label={t("Grabar también el micrófono")}
+          explicacion={t("Tu voz en lo que rescates. Va aparte del micrófono de grabar porque esto está abierto toda la tarde, y si tu micrófono es el de la webcam, abrirlo enciende la cámara aunque no se grabe su imagen.")}
+          control={
+            <Switch
+              checked={settings.replayMicrophone}
+              onChange={(v) => patch({ replayMicrophone: v })}
+              label={t("Grabar también el micrófono")}
+            />
+          }
+        />
       </Grupo>
     </>
   );

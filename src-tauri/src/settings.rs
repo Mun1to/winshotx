@@ -114,6 +114,12 @@ pub struct Settings {
     /// que mas disco ahorra de los tres.
     #[serde(default)]
     pub replay_height: u32,
+    /// Si el anillo abre el micrófono. Va aparte del de grabar (`record_microphone`) y nace
+    /// apagado: el anillo corre toda la tarde, y el micro de una webcam despierta la cámara
+    /// entera en cuanto alguien lo abre (la Insta360 de Munito, 7-dic-2026: con la cámara
+    /// apagada en los ajustes, «grabar siempre» se la encendía).
+    #[serde(default)]
+    pub replay_microphone: bool,
     pub play_sound: bool,
     pub show_magnifier: bool,
     pub start_with_windows: bool,
@@ -216,6 +222,7 @@ impl Default for Settings {
             replay_screen: None,
             replay_fps: fps_de_repeticion(),
             replay_height: 0,
+            replay_microphone: false,
             play_sound: false,
             show_magnifier: true,
             start_with_windows: false,
@@ -481,6 +488,7 @@ mod tests {
         let settings: Settings = serde_json::from_value(viejos).expect("leer los ajustes");
         assert_eq!(settings.zoom_shortcut, "CmdOrCtrl+Shift+9");
         assert!(!settings.record_camera, "la cámara nace apagada");
+        assert!(!settings.replay_microphone, "el anillo no abre el micro sin pedírselo");
         assert_eq!(settings.camera_device, None);
         assert_eq!(settings.record_shortcut, "Alt+KeyV");
         assert!(

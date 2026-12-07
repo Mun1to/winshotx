@@ -53,6 +53,7 @@ const AJUSTES: Settings = {
   replayScreen: null,
   replayFps: 15,
   replayHeight: 0,
+  replayMicrophone: false,
   playSound: true,
   showMagnifier: true,
   startWithWindows: false,
@@ -677,6 +678,23 @@ describe("los ultimos segundos", () => {
   it("y de las que no se midieron no se dice nada", async () => {
     await irAUltimos(undefined, undefined, { replayFps: 15, replayHeight: 720 });
     expect(screen.queryByText(/fluida|gasta/)).toBeNull();
+  });
+
+  /**
+   * El micro del anillo va aparte del de grabar y nace apagado. La Insta360 de Munito
+   * (7-dic-2026) enciende la cámara en cuanto alguien abre su micro, y el anillo usaba el
+   * ajuste de grabar: con la cámara apagada, «grabar siempre» se la encendía toda la tarde.
+   */
+  it("el micro del anillo es suyo, nace apagado aunque se grabe con micro, y se guarda aparte", async () => {
+    await irAUltimos(CORRIENDO, undefined, { recordMicrophone: true });
+    const micro = screen.getByRole("switch", { name: "Grabar también el micrófono" });
+    expect(micro).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(micro);
+    const guardado = () =>
+      (llamadas.filter((l) => l.comando === "set_settings").at(-1)?.args as { settings: Settings } | undefined)
+        ?.settings;
+    await waitFor(() => expect(guardado()?.replayMicrophone).toBe(true));
+    expect(guardado()?.recordMicrophone).toBe(true);
   });
 
   it("en ingles no se cuela ni una palabra en castellano", async () => {

@@ -403,6 +403,8 @@ export interface Settings {
   replayFps: number;
   /** A qué alto guarda lo grabado. 0 es el de la pantalla, tal cual. */
   replayHeight: number;
+  /** Si el anillo abre el micrófono. Aparte del de grabar: el de una webcam la despierta. */
+  replayMicrophone: boolean;
   playSound: boolean;
   showMagnifier: boolean;
   startWithWindows: boolean;

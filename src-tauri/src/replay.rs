@@ -307,7 +307,9 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
             settings.replay_height,
             settings.replay_screen,
             settings.record_audio,
-            settings.record_microphone,
+            // El micro del anillo es suyo, no el de grabar: abrir el de una webcam la
+            // despierta, y esto corre toda la tarde (`Settings::replay_microphone`).
+            settings.replay_microphone,
             settings.capture_cursor,
             record::teclas::TeclaZoom::de_atajo(&settings.replay_shortcut),
             // Los atajos van dentro de lo guardado: en el idioma de la app al encender el anillo.
@@ -511,7 +513,9 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
             settings.replay_height,
             settings.replay_screen,
             settings.record_audio,
-            settings.record_microphone,
+            // El micro del anillo es suyo, no el de grabar: abrir el de una webcam la
+            // despierta, y esto corre toda la tarde (`Settings::replay_microphone`).
+            settings.replay_microphone,
         )
     };
     // Quien apaga este anillo lo deja dicho aqui. Tambien sirve para saber quien fue el

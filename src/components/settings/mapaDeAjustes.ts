@@ -139,6 +139,7 @@ export const BUSCABLES: AjusteBuscable[] = [
   { id: "ultQuedarme", apartado: "ultimos", nombre: "Quedarme con lo último", palabras: "quedarme rescatar guardar atajo keep rescue save shortcut 保留 保存 快捷键" },
   { id: "ultCuanto", apartado: "ultimos", nombre: "Cuánto se guarda", palabras: "cuánto segundos duración how long seconds length 时长 秒" },
   { id: "ultCalidad", apartado: "ultimos", nombre: "Calidad", palabras: "calidad resolución tamaño disco quality resolution size disk 画质 分辨率 磁盘" },
+  { id: "ultMicro", apartado: "ultimos", nombre: "Grabar también el micrófono", palabras: "micrófono micro voz cámara webcam microphone mic voice camera 麦克风 话筒 摄像头" },
   { id: "ultFluidez", apartado: "ultimos", nombre: "Fluidez", palabras: "fluidez fps fotogramas smoothness frames 流畅度 帧率" },
   { id: "historial", apartado: "historial", nombre: "Historial", palabras: "historial capturas grabaciones galería history captures recordings gallery 历史 截图 录屏" },
   { id: "tecImpr", apartado: "teclas", nombre: "Impr Pant", palabras: "impr pant imprimir pantalla tecla print screen key prtsc 截屏键 按键" },
