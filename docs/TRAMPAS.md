@@ -1578,3 +1578,16 @@ quitaeco, limpieza de ruido y haz de micros, los tres encendidos, y el micro pas
 sonido de verdad se mide con `probar_el_quitaeco_de_windows` (15 s del PC, el micro como antes y el micro de Windows a la
 vez, con su si y algo sonando). `SetDuckingPreference` no sirve aqui: es para que un sonido no se deje bajar, y en una
 entrada da `AUDCLNT_E_WRONG_ENDPOINT_TYPE` (0x88890003).
+
+## 57. Abrir el micro de una webcam despierta la cámara entera
+
+La Insta360 de Munito (7-dic-2026) se despierta, con su luz y su cabeza mirando al frente, en
+cuanto una app abre su **micrófono**, aunque nadie le pida imagen. Su propio manual lo dice: la
+cámara se despierta cuando una app empieza a recibir su vídeo **o su sonido**. «Grabar siempre lo
+último» usaba el ajuste de grabar (`record_microphone`) y tenía el micro abierto toda la tarde, así
+que con «Grabar también la cámara» apagado la cámara se encendía igual al encender el anillo.
+
+Desde la 0.6.3 el anillo tiene su propio interruptor (`replay_microphone`), apagado de serie, y
+cambiarlo reinicia el anillo para soltar el micro en el momento. Lo vigila la prueba de Vitest «el
+micro del anillo es suyo» y la de `settings.rs` de los ajustes viejos. Lo que corre en segundo plano
+no abre un dispositivo que se pueda ver o encender sin un interruptor propio.
