@@ -1,6 +1,23 @@
 {
   "versiones": [
     {
+      "version": "0.6.3",
+      "desde": "0.6.2",
+      "fecha": "2026-12-07",
+      "es": {
+        "titulo": "La cámara ya no se enciende sola al grabar siempre",
+        "puntos": [
+          "**«Grabar siempre lo último» tiene su propio interruptor del micrófono, y viene apagado.** Antes usaba el micro de grabar, y si tu micro es el de la webcam, abrirlo enciende la cámara: con «Grabar también la cámara» apagado, la cámara se despertaba igual en cuanto encendías el anillo. Si quieres tu voz en lo que rescatas, enciéndelo en Los últimos segundos."
+        ]
+      },
+      "en": {
+        "titulo": "The camera no longer wakes up on its own while always recording",
+        "puntos": [
+          "**«Always be recording» has its own microphone switch, and it starts off.** It used to take the recording mic, and when your mic is the webcam's, opening it turns the camera on: with «Record the camera too» off, the camera still woke up as soon as you turned the ring on. If you want your voice in what you rescue, turn it on in The last few seconds."
+        ]
+      }
+    },
+    {
       "version": "0.6.2",
       "desde": "0.6.1",
       "fecha": "2026-11-30",

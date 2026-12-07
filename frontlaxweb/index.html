@@ -61,7 +61,7 @@
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Screen capture",
   "operatingSystem": "Windows 10, Windows 11, Linux",
-  "softwareVersion": "0.6.2",
+  "softwareVersion": "0.6.3",
   "fileSize": "3.05 MB",
   "downloadUrl": "https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe",
   "installUrl": "https://github.com/Mun1to/winshotx/releases/latest",
@@ -710,7 +710,7 @@
     <!-- Las cinco pestañas de la 0.4.6, con sus mismas filas y sus mismos atajos de serie. -->
     <div class="marco" id="p-set" role="tabpanel" hidden>
       <header class="cab-set">
-        <span class="ver-set" data-en="Version 0.6.2">Versión 0.6.2</span>
+        <span class="ver-set" data-en="Version 0.6.3">Versión 0.6.3</span>
         <nav class="pes-set" role="tablist">
           <button class="viva" data-set="s-cap" data-en="Capture">Capturar</button>
           <button data-set="s-gra" data-en="Record">Grabar</button>
@@ -940,7 +940,7 @@
           <section class="tarjeta">
             <h3 data-en="About">Acerca de</h3>
             <div class="fila">
-              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.2</b></span><small>winshotx.com</small></span></span>
+              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.3</b></span><small>winshotx.com</small></span></span>
               <span class="botoncitos"><button data-en="The website">La web</button></span></div>
             <div class="fila">
               <span class="txt"><svg class="ico-fila"><use href="#i-coffee"/></svg><span><span data-en="Buy me a coffee">Invítame a un café</span><small>buymeacoffee.com/munito</small></span></span>
@@ -1092,6 +1092,11 @@
     <!-- novedades:desde (lo escribe generar-novedades.mjs a partir de versiones.json) -->
     <div class="novedades-portada">
       <article class="novedad">
+        <p class="cuando" data-en="Versions 0.6.2 to 0.6.3 · 7 December 2026">Versiones 0.6.2 a 0.6.3 · 7 de diciembre de 2026</p>
+        <h3><a href="novedades/#v0-6-3" data-en="The camera no longer wakes up on its own while always recording">La cámara ya no se enciende sola al grabar siempre</a></h3>
+        <p data-html data-en="&lt;b&gt;«Always be recording» has its own microphone switch, and it starts off.&lt;/b&gt; It used to take the recording mic, and when your mic is the webcam's, opening it turns the camera on: with «Record the camera too» off, the camera still woke up as soon as you turned the ring on. If you want your voice in what you rescue, turn it on in The last few seconds."><b>«Grabar siempre lo último» tiene su propio interruptor del micrófono, y viene apagado.</b> Antes usaba el micro de grabar, y si tu micro es el de la webcam, abrirlo enciende la cámara: con «Grabar también la cámara» apagado, la cámara se despertaba igual en cuanto encendías el anillo. Si quieres tu voz en lo que rescatas, enciéndelo en Los últimos segundos.</p>
+      </article>
+      <article class="novedad">
         <p class="cuando" data-en="Versions 0.6.1 to 0.6.2 · 30 November 2026">Versiones 0.6.1 a 0.6.2 · 30 de noviembre de 2026</p>
         <h3><a href="novedades/#v0-6-2" data-en="Windows' echo canceller on the mic">El quitaeco de Windows en el micro</a></h3>
         <p data-html data-en="&lt;b&gt;With the PC sound and the mic together, the mic is recorded with Windows' own echo canceller&lt;/b&gt;, the same one video calls use, which compares in real time with what comes out of the speakers and copes with webcams that clean up their own sound. If your Windows does not have it, the mic is recorded as before, and winshotx removes what is left when you stop."><b>Con el sonido del PC y el micro a la vez, el micro se graba con el quitaeco de Windows</b>, el mismo de las videollamadas, que compara en directo con lo que suena por los altavoces y se adapta a las webcams que limpian el sonido por su cuenta. Si tu Windows no lo tiene, el micro se graba como antes, y al parar winshotx quita lo que quede.</p>
@@ -1100,11 +1105,6 @@
         <p class="cuando" data-en="Versions 0.6.0 to 0.6.1 · 30 November 2026">Versiones 0.6.0 a 0.6.1 · 30 de noviembre de 2026</p>
         <h3><a href="novedades/#v0-6-1" data-en="Less mic echo when recording the PC sound">Menos eco del micro al grabar el sonido del PC</a></h3>
         <p data-html data-en="&lt;b&gt;When you record the PC sound and the mic together, winshotx takes out of the mic what it heard from the speakers.&lt;/b&gt; Before, a video could sound doubled, with the second copy a few tenths of a second late. It happens when you stop recording, and with headphones it leaves the mic alone. With webcams that clean up their own sound it turns the echo down, though not always all the way: headphones avoid it."><b>Al grabar el sonido del PC y el micro a la vez, winshotx quita del micro lo que oyó de los altavoces.</b> Antes el vídeo podía sonar doble, con la segunda copia unas décimas de segundo más tarde. Se hace al parar de grabar y, si llevas cascos, no toca nada. Con las webcams que limpian el sonido por su cuenta lo baja, pero no siempre del todo: con cascos no pasa.</p>
-      </article>
-      <article class="novedad">
-        <p class="cuando" data-en="Versions 0.5.2 to 0.6.0 · 20 November 2026">Versiones 0.5.2 a 0.6.0 · 20 de noviembre de 2026</p>
-        <h3><a href="novedades/#v0-6-0" data-en="winshotx comes to Linux">winshotx llega a Linux</a></h3>
-        <p data-html data-en="&lt;b&gt;winshotx runs on Linux&lt;/b&gt;, with X11 and with GNOME on Wayland: area capture, the editor, GIF and MP4 recording with sound and webcam, scrolling capture, reading text, the last few seconds and AI agents. It installs from the .deb (Debian and Ubuntu), the .rpm (Fedora) or the AppImage."><b>winshotx funciona en Linux</b>, con X11 y con GNOME en Wayland: capturar una zona, el editor, grabar en GIF y MP4 con sonido y cámara, la captura con scroll, leer el texto, los últimos segundos y los agentes de IA. Se instala con el .deb (Debian y Ubuntu), el .rpm (Fedora) o el AppImage.</p>
       </article>
     </div>
     <!-- novedades:hasta -->
