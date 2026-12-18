@@ -281,6 +281,28 @@ describe("la barra de arriba: cada botón con su tecla", () => {
     expect(destruir).not.toHaveBeenCalled();
   });
 
+  it("hay más colores, y con la paleta cualquiera: lo próximo sale de ese color (#23)", async () => {
+    const { container } = await abrir();
+    // En la barra ancha, al lado de los cinco; en la justa van los diez en el mismo desplegable.
+    fireEvent.click(screen.getByRole("button", { name: "Color" }));
+    expect(screen.getByRole("group", { name: "Color" }).querySelectorAll("button")).toHaveLength(10);
+    fireEvent.keyDown(window, { key: "Escape" });
+    // El fondo tiene su «Más colores» aparte: este es el de la barra, que abre un desplegable.
+    const mas = screen.getAllByRole("button", { name: "Más colores" }).find((b) => b.hasAttribute("aria-haspopup"))!;
+    fireEvent.click(mas);
+    expect([...screen.getByRole("group", { name: "Color" }).querySelectorAll("button")].map((b) => b.title)).toEqual([
+      "#f97316", "#8b5cf6", "#ec4899", "#9ca3af", "#ffffff",
+    ]);
+    // Escribir un código no cierra la paleta: se sigue probando hasta dar con él.
+    const codigo = screen.getByRole("textbox", { name: "Código del color" });
+    fireEvent.change(codigo, { target: { value: "#123abc" } });
+    fireEvent.keyDown(codigo, { key: "Enter" });
+    expect(mas).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    dibujarCaja(container);
+    expect((await loQueSeGuarda())[0]).toMatchObject({ kind: "box", color: "#123abc" });
+  });
+
   it("Mayús+Supr quita todas, y Ctrl+Z las devuelve", async () => {
     const { container } = await abrir();
     dibujarCaja(container);

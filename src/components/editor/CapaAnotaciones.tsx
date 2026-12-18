@@ -12,6 +12,7 @@ import {
   conEscala,
   controlDeCurva,
   desplazar,
+  encimaDe,
   ESCALA_MAXIMA,
   ESCALA_MINIMA,
   escalaDe,
@@ -519,6 +520,8 @@ export function CapaAnotaciones({
             onPointerDown={(e) => agarrar(e, i)}
             style={{
               ...estiloDelPaso(anchoImagen, a.x1, a.y1, escalaDe(a)),
+              // El aro y el número, del mismo color: blancos, u oscuros en un paso muy claro.
+              background: encimaDe(a.color),
               pointerEvents: coger ?? "auto",
               cursor: "move",
               userSelect: "none",
@@ -787,7 +790,7 @@ function estiloDelNumero(anchoImagen: number, color: string, escala: number): CS
     height: `${radio * 2 * px}cqw`,
     borderRadius: "50%",
     background: color,
-    color: "#ffffff",
+    color: encimaDe(color),
     display: "grid",
     placeItems: "center",
     fontFamily: '"Segoe UI", system-ui, sans-serif',

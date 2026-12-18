@@ -7,6 +7,7 @@ import {
   Crop,
   Focus,
   Highlighter,
+  Palette,
   Pencil,
   ShieldCheck,
   Slash,
@@ -16,9 +17,11 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
-import { COLORES, TAMANOS, tamanoSiguiente, type Herramienta } from "../../lib/anotaciones";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { COLORES, MAS_COLORES, TAMANOS, tamanoSiguiente, type Herramienta } from "../../lib/anotaciones";
+import { hexDe, rgbDeHex } from "../../lib/fondos";
 import { useT } from "../../lib/i18n";
+import { PaletaDeColor } from "./PaletaDeColor";
 import { TECLA_COPIAR_TEXTO, TECLA_DE, TECLA_TAPAR_DATOS, conTecla } from "./teclas";
 
 /**
@@ -44,7 +47,8 @@ interface Props {
   activa: Herramienta | null;
   onElegir: (herramienta: Herramienta | null) => void;
   color: string;
-  onColor: (color: string) => void;
+  /** `seguido`: el color va cambiando mientras se arrastra en la paleta, y es un solo cambio. */
+  onColor: (color: string, seguido?: boolean) => void;
   /**
    * El tamaño del texto o del paso (issues 18 y 19): el de lo elegido si es uno de ellos, y si
    * no, el de lo próximo que se ponga con la herramienta. `null` donde no hay tamaño que dar.
@@ -143,14 +147,16 @@ export function BarraAnotar({
       {!SIN_COLOR.includes(activa) && (
         <>
           <Raya />
-          {/* Los cinco a la vista con la barra ancha; si no, plegados en uno. */}
-          <span className="hidden gap-1.5 px-0.5 @[64rem]:flex">
+          {/* Los cinco a la vista con la barra ancha, y los demás detrás de «Más colores»; si
+              no, todos plegados en uno. */}
+          <span className="hidden items-center gap-1.5 px-0.5 @[64rem]:flex">
             {COLORES.map((c) => (
               <PuntoDeColor key={c} color={c} puesto={color === c} onClick={() => onColor(c)} />
             ))}
+            <DesplegableDeColor color={color} onColor={onColor} soloLosDemas />
           </span>
           <span className="@[64rem]:hidden">
-            <ColoresPlegados
+            <DesplegableDeColor
               color={color}
               onColor={onColor}
               tamano={tamano}
@@ -429,22 +435,27 @@ function MandosDeTamano({
 }
 
 /**
- * Los cinco colores plegados en uno, para la barra justa: el puesto, con su flecha, y al
- * pulsarlo los cinco debajo. Elegir uno lo cierra, y también pulsar fuera o Escape (que no
- * llega al editor: ahí cerraría la ventana).
+ * Los colores en un desplegable. En la barra justa van todos plegados en uno: el puesto, con su
+ * flecha. En la ancha, con los cinco de siempre ya a la vista, es el «Más colores» del final
+ * (`soloLosDemas`), y enseña el color puesto cuando no es ninguno de esos cinco.
+ *
+ * Elegir uno lo cierra, y también pulsar fuera o Escape (que no llega al editor: ahí cerraría
+ * la ventana). Mover la paleta no: el color cambia mientras se arrastra, hasta dar con él.
  *
  * Con un texto o un paso, debajo de los colores va también su tamaño (issues 18 y 19), que
  * en la barra justa no cabe. Cambiarlo no lo cierra: se pulsa varias veces hasta que queda.
  * Y abrirlo no se lleva el foco, para que un texto a medias crezca mientras se escribe.
  */
-function ColoresPlegados({
+function DesplegableDeColor({
   color,
   onColor,
+  soloLosDemas = false,
   tamano = null,
   onTamano = () => {},
 }: {
   color: string;
-  onColor: (color: string) => void;
+  onColor: (color: string, seguido?: boolean) => void;
+  soloLosDemas?: boolean;
   tamano?: number | null;
   onTamano?: (escala: number) => void;
 }) {
@@ -468,25 +479,37 @@ function ColoresPlegados({
       window.removeEventListener("keydown", escape, true);
     };
   }, [abierto]);
+  const nombre = soloLosDemas ? t("Más colores") : tamano === null ? t("Color") : t("Color y tamaño");
+  // Con los cinco ya al lado, este botón solo enseña un color cuando el puesto no es de ellos.
+  const conMuestra = !soloLosDemas || !COLORES.includes(color);
+  // El mismo mientras no cambie el color: si no, la paleta borraría el código a medio escribir.
+  const rgb = useMemo(() => rgbDeHex(color) ?? rgbDeHex(COLORES[0])!, [color]);
   return (
     <span ref={caja} className="relative flex">
       <button
         type="button"
         onClick={() => setAbierto((a) => !a)}
         onMouseDown={(e) => e.preventDefault()}
-        title={tamano === null ? t("Color") : t("Color y tamaño")}
-        aria-label={tamano === null ? t("Color") : t("Color y tamaño")}
+        title={nombre}
+        aria-label={nombre}
         aria-haspopup="true"
         aria-expanded={abierto}
         className="flex h-8 items-center gap-0.5 rounded-md px-1 text-suave transition-colors hover:bg-realce hover:text-titulo"
       >
-        <span style={{ background: color }} className="size-5 rounded-full border-2 border-linea-fuerte" />
+        {conMuestra ? (
+          <span
+            style={{ background: color }}
+            className={`size-5 rounded-full border-2 ${soloLosDemas ? "border-titulo" : "border-linea-fuerte"}`}
+          />
+        ) : (
+          <Palette className="size-[18px]" />
+        )}
         <ChevronDown className={`size-3.5 transition-transform duration-150 ${abierto ? "rotate-180" : ""}`} />
       </button>
       {abierto && (
-        <span className="absolute top-full left-0 z-30 mt-1.5 flex flex-col gap-1.5 rounded-lg border border-linea bg-flotante p-2 shadow-xl shadow-black/40">
-          <span role="group" aria-label={t("Color")} className="flex gap-1.5">
-            {COLORES.map((c) => (
+        <div className="absolute top-full left-0 z-30 mt-1.5 flex w-[198px] flex-col gap-2.5 rounded-lg border border-linea bg-flotante p-2.5 shadow-xl shadow-black/40">
+          <span role="group" aria-label={t("Color")} className="grid grid-cols-5 justify-items-center gap-y-2">
+            {(soloLosDemas ? MAS_COLORES : [...COLORES, ...MAS_COLORES]).map((c) => (
               <PuntoDeColor
                 key={c}
                 color={c}
@@ -498,12 +521,14 @@ function ColoresPlegados({
               />
             ))}
           </span>
+          {/* El tamaño antes que la paleta: es lo que más se toca, y así no baja al fondo. */}
           {tamano !== null && (
-            <span className="flex justify-center border-t border-linea pt-1.5">
+            <span className="flex justify-center border-y border-linea py-1">
               <MandosDeTamano tamano={tamano} onTamano={onTamano} />
             </span>
           )}
-        </span>
+          <PaletaDeColor rgb={rgb} onCambiar={(rgb) => onColor(hexDe(rgb), true)} />
+        </div>
       )}
     </span>
   );

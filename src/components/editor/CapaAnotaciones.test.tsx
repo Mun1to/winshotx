@@ -432,7 +432,7 @@ describe("el tamaño del texto y de los pasos", () => {
  * SVG; la de Rust, los píxeles.
  */
 import prueba from "../../lib/marcas-de-prueba.json";
-import { FOCO_OSCURECE, puntoDeCurva, type Punto } from "../../lib/anotaciones";
+import { encimaDe, FOCO_OSCURECE, puntoDeCurva, type Punto } from "../../lib/anotaciones";
 
 /** Muchos puntos de lo que dibuja una marca, en el lienzo de 1000 x 1000 del SVG. */
 function recorrido(svg: SVGSVGElement, kind: string): Punto[] {
@@ -666,5 +666,22 @@ describe("la punta de las flechas", () => {
     const { punta, alas: [a, b] } = leer({ x1: 0.5, y1: 0.5, x2: 0.51, y2: 0.5 });
     expect(entre([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [0.5 * ancho, 0.5 * alto])).toBeLessThan(0.01);
     expect(punta[0]).toBeCloseTo(0.51 * ancho, 3);
+  });
+});
+
+/** Issue #23: con colores claros, el número de un paso en blanco no se veía. */
+describe("el número de un paso se lee sobre cualquier color", () => {
+  it("en blanco, u oscuro sobre uno muy claro, igual que en Rust", () => {
+    for (const { color, letra } of prueba.encima) expect(encimaDe(color), color).toBe(letra);
+  });
+
+  it("y el aro va a juego, para que un paso blanco se vea sobre blanco", () => {
+    const { container } = pintar({
+      herramienta: null,
+      anotaciones: [{ kind: "step", x1: 0.5, y1: 0.5, x2: 0.5, y2: 0.5, color: "#ffffff", text: "1" }],
+    });
+    const aro = container.querySelector<HTMLElement>('[data-marca="step"]')!;
+    const disco = aro.querySelector<HTMLElement>("span")!;
+    expect([aro.style.background, disco.style.background, disco.style.color]).toEqual(["#111827", "#ffffff", "#111827"]);
   });
 });

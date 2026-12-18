@@ -195,6 +195,22 @@ describe("cambiar el color de lo elegido", () => {
     }
   });
 
+  it("arrastrar en la paleta es un solo cambio: Ctrl+Z vuelve al color de antes de abrirla (#23)", () => {
+    const paleta = (color: string): CambioDeMarcas => ({ tipo: "colorear", indice: 0, color, seguido: true });
+    const m = seguidos(poner(flecha), colorear(0), paleta("#101010"), paleta("#202020"), paleta("#303030"));
+    expect(m.lista[0].color).toBe("#303030");
+    const vuelta = aplicarCambio(m, { tipo: "deshacer" });
+    expect(vuelta.lista[0].color).toBe(AZUL);
+    expect(aplicarCambio(vuelta, { tipo: "deshacer" }).lista[0].color).toBe(flecha.color);
+  });
+
+  it("y otro cambio en medio corta el arrastre: son dos Ctrl+Z", () => {
+    const paleta = (indice: number, color: string): CambioDeMarcas => ({ tipo: "colorear", indice, color, seguido: true });
+    const m = seguidos(poner(flecha, texto), paleta(0, "#101010"), paleta(1, "#202020"), paleta(0, "#303030"));
+    const vuelta = aplicarCambio(m, { tipo: "deshacer" });
+    expect(vuelta.lista.map((a) => a.color)).toEqual(["#101010", "#202020"]);
+  });
+
   it("su mismo color no gasta un Ctrl+Z", () => {
     const antes = seguidos(poner(flecha));
     expect(aplicarCambio(antes, colorear(0, flecha.color))).toBe(antes);

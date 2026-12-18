@@ -736,6 +736,18 @@ fn medida_del_paso(ancho: u32, escala: f32) -> (f32, f32, i32) {
     (radio, aro, (radio * 1.15).round() as i32)
 }
 
+/// Con qué se escribe encima de un color de marca: en blanco, o en oscuro si el color es tan
+/// claro que el blanco no se leería (issue #23: con un paso blanco el número no se veía). La
+/// misma cuenta que `encimaDe` en `src/lib/anotaciones.ts`.
+fn encima_de([r, g, b]: [u8; 3]) -> [u8; 3] {
+    let brillo = u32::from(r) * 299 + u32::from(g) * 587 + u32::from(b) * 114;
+    if brillo > 205_000 {
+        [0x11, 0x18, 0x27]
+    } else {
+        [255, 255, 255]
+    }
+}
+
 /// Un paso numerado: un disco del color elegido con su número dentro, en blanco.
 ///
 /// Es la marca de las instrucciones: «primero esto, luego esto otro». Se pone con un clic y
@@ -752,8 +764,10 @@ fn paso(imagen: &mut RgbaImage, cx: i32, cy: i32, numero: &str, color: [u8; 3], 
         return;
     };
     // Un aro blanco por debajo, un poco más grande: sobre una captura oscura un disco rojo
-    // sin borde se pierde, y sobre una clara se pierde el número.
-    disco(imagen, cx, cy, aro, [255, 255, 255]);
+    // sin borde se pierde, y sobre una clara se pierde el número. Con un color muy claro, el
+    // aro y el número van en oscuro.
+    let encima = encima_de(color);
+    disco(imagen, cx, cy, aro, encima);
     disco(imagen, cx, cy, radio, color);
     if numero.is_empty() {
         return;
@@ -765,7 +779,7 @@ fn paso(imagen: &mut RgbaImage, cx: i32, cy: i32, numero: &str, color: [u8; 3], 
         cy - alto_texto / 2,
         numero,
         alto_letra,
-        [255, 255, 255],
+        encima,
     );
 }
 
@@ -1103,6 +1117,16 @@ mod tests {
         let mut clic = lienzo(200, 200);
         pintar(&mut clic, &[marca("arrow", 0.5, 0.5, 0.5, 0.5)]);
         assert!(tocados(&clic) > 0);
+    }
+
+    /// Issue #23: sobre un color muy claro, el aro y el número de un paso van en oscuro.
+    #[test]
+    fn lo_que_va_encima_de_un_color_se_lee_igual_que_en_la_vista_previa() {
+        let casos = la_prueba_compartida().encima;
+        assert!(!casos.is_empty());
+        for caso in casos {
+            assert_eq!(encima_de(color_de(&caso.color)), color_de(&caso.letra), "sobre {}", caso.color);
+        }
     }
 
     #[test]
@@ -1513,6 +1537,7 @@ mod tests {
         casos: Vec<Caso>,
         pasos: Vec<MedidaDePaso>,
         punta: FormaDeLaPunta,
+        encima: Vec<Encima>,
     }
 
     /// La forma de la punta de las flechas, en partes de su alto.
@@ -1521,6 +1546,13 @@ mod tests {
     struct FormaDeLaPunta {
         media_base: f32,
         entra_la_linea: f32,
+    }
+
+    /// De qué color va la letra sobre uno de marca.
+    #[derive(Deserialize)]
+    struct Encima {
+        color: String,
+        letra: String,
     }
 
     /// Lo que mide un paso en una imagen de ese ancho y a ese tamaño.
@@ -1705,6 +1737,9 @@ mod tests {
         lapiz.color = "#22c55e".into();
         let mut diagonal = marca("arrow", 0.3, 0.95, 0.46, 0.72);
         diagonal.color = "#f97316".into();
+        let mut paso_blanco = marca("step", 0.06, 0.08, 0.06, 0.08);
+        paso_blanco.text = "1".into();
+        paso_blanco.color = "#ffffff".into();
         pintar(
             &mut imagen,
             &[
@@ -1713,6 +1748,7 @@ mod tests {
                 marca("line", 0.5, 0.8, 0.95, 0.8),
                 marca("arrow", 0.5, 0.9, 0.95, 0.9),
                 diagonal,
+                paso_blanco,
                 curva,
                 lapiz,
             ],

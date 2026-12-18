@@ -936,10 +936,10 @@ export function EditorApp({ sessionId }: { sessionId: string }) {
             // (con su Ctrl+Z). El color de lo próximo que se dibuje cambia también, que es
             // el que se acaba de escoger. Sin nada elegido, solo vale para lo próximo.
             color={seColorea(marcaElegida) ? marcaElegida!.color : colorMarca}
-            onColor={(color) => {
+            onColor={(color, seguido) => {
               setColorMarca(color);
               if (marcas.elegida !== null) {
-                cambiarMarcas({ tipo: "colorear", indice: marcas.elegida, color });
+                cambiarMarcas({ tipo: "colorear", indice: marcas.elegida, color, seguido });
               }
             }}
             // Igual que el color: con un texto o un paso elegido, la barra enseña SU tamaño y

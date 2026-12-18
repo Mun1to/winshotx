@@ -20,6 +20,8 @@ export interface Marcas {
   antes: Anotacion[][];
   /** El sitio en `lista` de la marca elegida, o `null` si no hay ninguna. */
   elegida: number | null;
+  /** La marca a la que se le está moviendo el color en la paleta, si lo último ha sido eso. */
+  enPaleta?: number;
 }
 
 export type CambioDeMarcas =
@@ -33,8 +35,11 @@ export type CambioDeMarcas =
    * S24: pinchar un color con algo elegido se lo cambia a eso. Va aparte de `cambiar` para
    * que lo haga el reductor con la lista de ese momento: si un texto estaba abierto, pinchar
    * el color lo guarda primero, y con la marca copiada al pinchar se perdería lo escrito.
+   *
+   * `seguido` es el color que cambia mientras se arrastra en la paleta: todo el arrastre es un
+   * solo cambio, y Ctrl+Z vuelve al color de antes de abrirla, no al del píxel anterior.
    */
-  | { tipo: "colorear"; indice: number; color: string }
+  | { tipo: "colorear"; indice: number; color: string; seguido?: boolean }
   /**
    * El tamaño de un texto o de un paso elegido, desde los botones de la barra (issues 18 y
    * 19). Va aparte de `cambiar` por lo mismo que el color: si el texto estaba abierto, se
@@ -86,16 +91,17 @@ export function aplicarCambio(m: Marcas, c: CambioDeMarcas): Marcas {
       return { lista: m.antes[m.antes.length - 1], antes: m.antes.slice(0, -1), elegida: null };
     case "elegir": {
       const indice = c.indice !== null && m.lista[c.indice] ? c.indice : null;
-      return indice === m.elegida ? m : { ...m, elegida: indice };
+      return indice === m.elegida ? m : { ...m, elegida: indice, enPaleta: undefined };
     }
     case "colorear": {
       const vieja = m.lista[c.indice];
       // Su mismo color no es un cambio: si contara, el siguiente Ctrl+Z no haría nada.
       if (!seColorea(vieja) || vieja.color === c.color) return m;
-      return con(
-        m.lista.map((a, i) => (i === c.indice ? { ...a, color: c.color } : a)),
-        m.elegida,
-      );
+      const lista = m.lista.map((a, i) => (i === c.indice ? { ...a, color: c.color } : a));
+      if (!c.seguido) return con(lista, m.elegida);
+      return m.enPaleta === c.indice
+        ? { ...m, lista }
+        : { ...con(lista, m.elegida), enPaleta: c.indice };
     }
     case "escalar": {
       const vieja = m.lista[c.indice];

@@ -97,8 +97,27 @@ export function tamanoSiguiente(actual: number, sentido: 1 | -1): number {
   return [...TAMANOS].reverse().find((t) => t < actual - casi) ?? TAMANOS[0];
 }
 
-/** Los colores de las marcas. Cinco, y el primero es el de señalar. */
+/** Los colores de las marcas que están a la vista. Cinco, y el primero es el de señalar. */
 export const COLORES = ["#ef4444", "#0a9bff", "#22c55e", "#fbbf24", "#111827"];
+
+/**
+ * Otros cinco, detrás de «Más colores» (issue #23): naranja, morado, rosa, gris y blanco, que
+ * es el que faltaba para señalar sobre una captura oscura. Y debajo, la paleta con cualquiera.
+ */
+export const MAS_COLORES = ["#f97316", "#8b5cf6", "#ec4899", "#9ca3af", "#ffffff"];
+
+/**
+ * Con qué se escribe encima de un color de marca: en blanco, o en oscuro si el color es tan
+ * claro que el blanco no se leería (el número de un paso blanco no se veía). La misma cuenta
+ * está en Rust (`encode::anotacion::encima_de`), y las dos pruebas leen los mismos casos de
+ * `marcas-de-prueba.json`.
+ */
+export function encimaDe(color: string): string {
+  const n = Number.parseInt(color.replace("#", ""), 16);
+  if (!Number.isFinite(n)) return "#ffffff";
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return r * 299 + g * 587 + b * 114 > 205_000 ? "#111827" : "#ffffff";
+}
 
 /** El color con el que sale el resaltado, que no se elige: un marcador es amarillo. */
 export const COLOR_RESALTADO = "#fbbf24";
