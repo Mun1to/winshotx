@@ -53,6 +53,11 @@ describe("el título de la ventana", () => {
     expect(ultimo()).toBe("winshotx · 欢迎");
   });
 
+  it("y en ruso, en ruso", async () => {
+    await abrir("ru", false);
+    expect(ultimo()).toBe("winshotx · Приветствие");
+  });
+
   it("en español sigue en español", async () => {
     await abrir("es", true);
     expect(ultimo()).toBe("winshotx · Ajustes");

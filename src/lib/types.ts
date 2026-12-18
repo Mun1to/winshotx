@@ -33,7 +33,7 @@ export type CaptureFlow = "toolbar" | "instant";
 export type Theme = "sistema" | "claro" | "oscuro";
 
 /** En que idioma habla la app. "sistema" es el de Windows, si winshotx lo habla. */
-export type Language = "sistema" | "es" | "en" | "zh";
+export type Language = "sistema" | "es" | "en" | "zh" | "ru";
 
 /**
  * Con que se abrio el overlay: el mismo sirve para capturar, para grabar y para capturar
@@ -374,7 +374,7 @@ export interface Settings {
   captureShortcut: string;
   /** Claro, oscuro, o lo que diga Windows. */
   theme: Theme;
-  /** Español, inglés, o el idioma de Windows. */
+  /** Uno de los que habla winshotx, o el idioma de Windows. */
   language: Language;
   recordShortcut: string;
   /** La tecla que se queda con lo que ACABA de pasar. */

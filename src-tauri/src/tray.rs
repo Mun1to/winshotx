@@ -94,6 +94,8 @@ fn idioma_de(valor: &str) -> &'static str {
         "es"
     } else if valor.starts_with("zh") {
         "zh"
+    } else if valor.starts_with("ru") {
+        "ru"
     } else {
         "en"
     }
@@ -108,7 +110,7 @@ mod linux {
     use crate::state::AppState;
 
     /// Los textos son los mismos del menu dibujado de Windows, con sus traducciones
-    /// (`src/lib/textos-en.ts` y `textos-zh.ts`).
+    /// (`src/lib/textos-en.ts` y sus hermanos).
     struct Textos {
         capturar: &'static str,
         grabar: &'static str,
@@ -139,6 +141,15 @@ mod linux {
                 actualizar: "检查更新",
                 salir: "退出",
             },
+            "ru" => Textos {
+                capturar: "Снять область",
+                grabar: "Записать область",
+                parar: "Остановить запись",
+                carpeta: "Открыть папку",
+                ajustes: "Настройки",
+                actualizar: "Проверить обновления",
+                salir: "Выход",
+            },
             _ => Textos {
                 capturar: "Capture a region",
                 grabar: "Record a region",
@@ -156,6 +167,7 @@ mod linux {
             Language::Es => "es",
             Language::En => "en",
             Language::Zh => "zh",
+            Language::Ru => "ru",
             Language::Sistema => ["LC_ALL", "LC_MESSAGES", "LANG"]
                 .into_iter()
                 .filter_map(|variable| std::env::var(variable).ok())
@@ -195,6 +207,7 @@ mod tests {
         assert_eq!(idioma_de("es_ES.UTF-8"), "es");
         assert_eq!(idioma_de("es_MX"), "es");
         assert_eq!(idioma_de("zh_CN.UTF-8"), "zh");
+        assert_eq!(idioma_de("ru_RU.UTF-8"), "ru");
         assert_eq!(idioma_de("en_US.UTF-8"), "en");
         assert_eq!(idioma_de("C.UTF-8"), "en");
         assert_eq!(idioma_de("fr_FR.UTF-8"), "en");

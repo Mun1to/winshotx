@@ -241,6 +241,29 @@ describe("la cabecera", () => {
       url: "https://buymeacoffee.com/munito",
     });
   });
+
+  // Issue #25: con el ruso son cuatro, y en fila no cabían en la barra.
+  it("el idioma se elige en la barra de abajo, desplegándolo, y cambia en el acto", async () => {
+    await abrirAjustes();
+    fireEvent.click(screen.getByRole("button", { name: "Idioma: Español" }));
+    const nombres = screen.getAllByRole("menuitemradio").map((fila) => fila.textContent);
+    expect(nombres).toEqual(["Español", "English", "中文", "Русский"]);
+    expect(screen.getByRole("menuitemradio", { name: "Español" })).toBeChecked();
+
+    // Escape la cierra sin tocar nada.
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Idioma: Español" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Русский" }));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("button", { name: "Язык: Русский" })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(llamadas.filter((l) => l.comando === "set_settings").at(-1)?.args).toMatchObject({
+        settings: { language: "ru" },
+      }),
+    );
+  });
 });
 
 describe("con la aplicacion en ingles", () => {
@@ -1539,7 +1562,7 @@ describe("la barra de abajo", () => {
       ir(nombre);
       const b = within(barra());
       expect(b.getByRole("group", { name: "Tema" })).toBeInTheDocument();
-      expect(b.getByRole("group", { name: "Idioma" })).toBeInTheDocument();
+      expect(b.getByRole("button", { name: "Idioma: Español" })).toBeInTheDocument();
       expect(b.getByRole("group", { name: "Al soltar el ratón" })).toBeInTheDocument();
       expect(b.getByRole("button", { name: /Tour/ })).toBeInTheDocument();
       expect(b.getByRole("button", { name: /Buscar actualizaciones/ })).toBeInTheDocument();
@@ -1555,10 +1578,11 @@ describe("la barra de abajo", () => {
     fireEvent.click(b.getByRole("button", { name: "Copia" }));
     await waitFor(() => expect(guardado()?.captureFlow).toBe("instant"));
     // Cada idioma con su nombre en ese idioma; el que se está viendo, marcado.
-    expect(b.getByRole("button", { name: "Español" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(b.getByRole("button", { name: "English" }));
+    fireEvent.click(b.getByRole("button", { name: "Idioma: Español" }));
+    expect(b.getByRole("menuitemradio", { name: "Español" })).toBeChecked();
+    fireEvent.click(b.getByRole("menuitemradio", { name: "English" }));
     await waitFor(() => expect(guardado()?.language).toBe("en"));
-    expect(within(barra()).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(barra()).getByRole("button", { name: "Language: English" })).toBeInTheDocument();
   });
 
   it("el tour se abre desde ella", async () => {

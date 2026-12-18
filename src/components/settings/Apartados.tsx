@@ -245,6 +245,7 @@ const IDIOMAS: { value: Language; label: string }[] = [
   // El nombre de cada idioma va en ESE idioma, que es como lo busca quien lo necesita:
   // alguien que abre la aplicacion en chino no esta buscando la palabra «Chino».
   { value: "zh", label: "中文" },
+  { value: "ru", label: "Русский" },
 ];
 
 /**
@@ -293,7 +294,7 @@ export function ApartadoCapturar({
 }: DatosAjustes) {
   const t = useT();
   // «3 s» y «5 s» se escriben igual en los tres idiomas: solo se traduce el «No».
-  const esperas = ESPERAS.map((o) => (o.value === 0 ? { ...o, label: t(o.label) } : o));
+  const esperas = ESPERAS.map((o) => ({ ...o, label: t(o.label) }));
   const { pista: pistaDeAtajo, tono: tonoDeAtajo } = usePistaDeAtajo({ teclasAMano, enWayland });
   return (
     <>
@@ -822,7 +823,7 @@ export function ApartadoUltimos({
             <Segmented
               etiqueta={t("Cuánto se guarda")}
               value={settings.replaySeconds}
-              options={SEGUNDOS_ATRAS}
+              options={SEGUNDOS_ATRAS.map((o) => ({ ...o, label: t(o.label) }))}
               onChange={(v) => patch({ replaySeconds: v })}
             />
           }
@@ -1118,8 +1119,8 @@ export function ApartadoApp({ settings, patch, cache, vaciarCache, enLinux }: Da
         label={t("Idioma")}
         explicacion={
           enLinux
-            ? t("Español, inglés, o el del sistema si winshotx lo habla. Cambia al momento y no hace falta reiniciar nada.")
-            : t("Español, inglés, o el de Windows si winshotx lo habla. Cambia al momento y no hace falta reiniciar nada.")
+            ? t("Español, inglés, chino, ruso, o el del sistema si winshotx lo habla. Cambia al momento y no hace falta reiniciar nada.")
+            : t("Español, inglés, chino, ruso, o el de Windows si winshotx lo habla. Cambia al momento y no hace falta reiniciar nada.")
         }
         control={
           <Segmented

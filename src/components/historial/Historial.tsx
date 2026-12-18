@@ -372,7 +372,7 @@ function Accion({
  */
 export function cuando(ms: number, t: (es: string) => string, ahora = new Date()): string {
   const fecha = new Date(ms);
-  const idioma = { es: "es-ES", en: "en-GB", zh: "zh-CN" }[idiomaActivo()];
+  const idioma = { es: "es-ES", en: "en-GB", zh: "zh-CN", ru: "ru-RU" }[idiomaActivo()];
   const hora = fecha.toLocaleTimeString(idioma, { hour: "2-digit", minute: "2-digit" });
   const dia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const dias = Math.round((dia(ahora) - dia(fecha)) / 86_400_000);

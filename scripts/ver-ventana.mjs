@@ -122,7 +122,7 @@ const sinModerna = args.includes("--sin-captura-moderna");
 const tienda = args.includes("--tienda");
 // Con que tema se pinta la ventana: sistema, claro u oscuro.
 const tema = bandera("tema", "oscuro");
-// Y en que idioma: sistema, es o en.
+// Y en que idioma: sistema, es, en, zh o ru.
 const idioma = bandera("idioma", "es");
 // Los segundos de la cuenta atrás del temporizador; si viene, se fotografía esa ventanita.
 const cuenta = bandera("cuenta", null);

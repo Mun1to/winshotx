@@ -291,7 +291,7 @@ fn registrar(app: &AppHandle, settings: &Settings, por_la_persona: bool) -> Shor
 #[cfg(target_os = "linux")]
 fn atajos_de_wayland(app: &AppHandle, settings: &Settings, por_la_persona: bool) -> ShortcutStatus {
     use crate::platform::portal::{pedir_atajos, Peticion, LA_DE_RESCATE};
-    // Los mismos textos de la interfaz (`src/lib/textos-en.ts` y `textos-zh.ts`).
+    // Los mismos textos de la interfaz (`src/lib/textos-en.ts` y sus hermanos).
     let (captura, editor, grabar, rescatar) = match crate::tray::idioma(app) {
         "es" => (
             "Capturar una región",
@@ -300,6 +300,7 @@ fn atajos_de_wayland(app: &AppHandle, settings: &Settings, por_la_persona: bool)
             "Guardar los últimos segundos",
         ),
         "zh" => ("区域截图", "截图并打开编辑器", "录制屏幕，或停止录制", "保存最近几秒"),
+        "ru" => ("Снять область", "Снять и открыть редактор", "Записать экран или остановить запись", "Сохранить последние секунды"),
         _ => (
             "Capture a region",
             "Capture and open the editor",

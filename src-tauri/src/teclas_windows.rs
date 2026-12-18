@@ -202,6 +202,7 @@ fn aviso_de_win_s(idioma: &str) -> &'static str {
     match idioma {
         "es" => "Win+S vuelve a abrir la búsqueda de Windows en cuanto cierres sesión y vuelvas a entrar, o al reiniciar el equipo.",
         "zh" => "注销并重新登录（或重启电脑）后，Win+S 将重新打开 Windows 搜索。",
+        "ru" => "Win+S снова откроет поиск Windows, когда вы выйдете из системы и войдёте снова или перезагрузите компьютер.",
         _ => "Win+S opens Windows search again once you sign out and back in, or restart your PC.",
     }
 }
@@ -215,12 +216,15 @@ fn idioma(elegido: crate::settings::Language, sistema: &str) -> &'static str {
         Language::Es => "es",
         Language::En => "en",
         Language::Zh => "zh",
+        Language::Ru => "ru",
         Language::Sistema => {
             let sistema = sistema.to_lowercase();
             if sistema.starts_with("es") {
                 "es"
             } else if sistema.starts_with("zh") {
                 "zh"
+            } else if sistema.starts_with("ru") {
+                "ru"
             } else {
                 "en"
             }
@@ -360,10 +364,11 @@ mod pruebas {
         use crate::settings::Language;
         assert_eq!(idioma(Language::Sistema, "es-ES"), "es");
         assert_eq!(idioma(Language::Sistema, "zh-CN"), "zh");
+        assert_eq!(idioma(Language::Sistema, "ru-RU"), "ru");
         assert_eq!(idioma(Language::Sistema, "de-DE"), "en");
         assert_eq!(idioma(Language::Sistema, ""), "en");
         assert_eq!(idioma(Language::En, "es-ES"), "en");
-        for (codigo, palabra) in [("es", "cierres sesión"), ("en", "sign out"), ("zh", "注销")] {
+        for (codigo, palabra) in [("es", "cierres sesión"), ("en", "sign out"), ("zh", "注销"), ("ru", "выйдете из системы")] {
             let texto = aviso_de_win_s(codigo);
             assert!(texto.contains("Win+S") && texto.contains(palabra), "{codigo}: {texto}");
         }

@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { EN } from "./textos-en";
+import { RU } from "./textos-ru";
 import { ZH } from "./textos-zh";
 
 /**
- * Los textos de la aplicacion en dos idiomas.
+ * Los textos de la aplicacion en sus idiomas.
  *
  * La clave de cada texto es el texto en espannol, no un identificador inventado
- * (`ajustes.capturar.titulo` y demas). Con dos idiomas y una sola persona escribiendolos,
+ * (`ajustes.capturar.titulo` y demas). Con pocos idiomas y una sola persona escribiendolos,
  * los identificadores solo anaden un diccionario mas que mantener y dejan el codigo
  * ilegible: `t("Ocultar iconos del escritorio")` se entiende sin abrir nada.
  *
@@ -15,26 +16,32 @@ import { ZH } from "./textos-zh";
  * diccionario sale en espannol, que es peor que traducido pero mucho mejor que vacio.
  */
 
-export type Idioma = "sistema" | "es" | "en" | "zh";
+/** Los idiomas que habla winshotx. Uno mas es una linea aqui, su `textos-xx.ts` y el menu. */
+export type IdiomaPropio = "es" | "en" | "zh" | "ru";
+export type Idioma = "sistema" | IdiomaPropio;
+
+/** Los que se traducen desde el espannol, que es la clave y no necesita diccionario. */
+export const DICCIONARIOS: Record<Exclude<IdiomaPropio, "es">, Record<string, string>> = { en: EN, zh: ZH, ru: RU };
 
 const CLAVE = "winshotx.idioma";
 
 /** El idioma de Windows, que es el que trae el navegador de dentro de la ventana. */
-function delSistema(): "es" | "en" | "zh" {
+function delSistema(): IdiomaPropio {
   const suyo = (navigator.language ?? "en").toLowerCase();
   if (suyo.startsWith("es")) return "es";
   if (suyo.startsWith("zh")) return "zh";
+  if (suyo.startsWith("ru")) return "ru";
   return "en";
 }
 
-function resolver(idioma: Idioma): "es" | "en" | "zh" {
+function resolver(idioma: Idioma): IdiomaPropio {
   return idioma === "sistema" ? delSistema() : idioma;
 }
 
 function leerGuardado(): Idioma {
   try {
     const valor = localStorage.getItem(CLAVE);
-    return valor === "es" || valor === "en" || valor === "zh" ? valor : "sistema";
+    return valor === "es" || (valor && Object.hasOwn(DICCIONARIOS, valor)) ? (valor as Idioma) : "sistema";
   } catch {
     return "sistema";
   }
@@ -43,7 +50,7 @@ function leerGuardado(): Idioma {
 // Igual que el tema: se recuerda en el navegador para que la primera pintada ya salga en
 // el idioma bueno, sin esperar al viaje hasta Rust y sin que las frases cambien delante.
 let elegido: Idioma = leerGuardado();
-let activo: "es" | "en" | "zh" = resolver(elegido);
+let activo: IdiomaPropio = resolver(elegido);
 
 const oyentes = new Set<() => void>();
 
@@ -74,8 +81,7 @@ export function aplicarIdioma(idioma: Idioma) {
 export function t(es: string, vars?: Record<string, string | number>): string {
   // El espannol es la clave del diccionario, asi que no necesita traduccion, y lo que
   // falte en otro idioma sale en espannol: peor que traducido, mucho mejor que vacio.
-  const diccionario = activo === "zh" ? ZH : EN;
-  const texto = activo === "es" ? es : (diccionario[es] ?? es);
+  const texto = activo === "es" ? es : (DICCIONARIOS[activo][es] ?? es);
   if (!vars) return texto;
   return Object.entries(vars).reduce(
     (frase, [clave, valor]) => frase.split(`{${clave}}`).join(String(valor)),
@@ -116,7 +122,7 @@ export function partirOrden(aviso: string): { frase: string; orden: string } | n
 /** Lo que se queda a la vista un aviso con una orden de terminal: lo que se tarda en teclearla. */
 export const DURA_CON_ORDEN = 20_000;
 
-export function idiomaActivo(): "es" | "en" | "zh" {
+export function idiomaActivo(): IdiomaPropio {
   return activo;
 }
 

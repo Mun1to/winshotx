@@ -87,9 +87,15 @@ describe("el tamanno de un archivo", () => {
     expect(formatBytes(4.2e9, "zh")).toBe(`3.9${nb}GB`);
   });
 
+  it("en ruso, con coma y con sus unidades, que es como lo pone Windows", () => {
+    expect(formatBytes(4.2e9, "ru")).toBe(`3,9${nb}ГБ`);
+    expect(formatBytes(3_500_000, "ru")).toBe(`3,3${nb}МБ`);
+    expect(formatBytes(512_000, "ru")).toBe(`500${nb}КБ`);
+  });
+
   it("la cifra y la unidad nunca se separan en dos renglones", () => {
     for (const bytes of [0, 2_000, 3_500_000, 4.2e9]) {
-      for (const idioma of ["es", "en", "zh"] as const) {
+      for (const idioma of ["es", "en", "zh", "ru"] as const) {
         const texto = formatBytes(bytes, idioma);
         expect(texto).not.toContain(" ");
         expect(texto).toContain(nb);

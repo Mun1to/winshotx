@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fraseDeComoParar } from "./comoParar";
-import { EN } from "./textos-en";
-import { ZH } from "./textos-zh";
+import { DICCIONARIOS } from "./i18n";
 import type { ComoParar } from "./types";
 
 const como = (atajo: string | null, bandeja: boolean, escritorio: boolean): ComoParar => ({
@@ -58,7 +57,7 @@ describe("la frase de cómo se para una grabación", () => {
     }
     expect(frases.size).toBe(8);
     for (const frase of frases) {
-      for (const diccionario of [EN, ZH]) {
+      for (const diccionario of Object.values(DICCIONARIOS)) {
         const traducida = diccionario[frase];
         expect(traducida, frase).toBeTruthy();
         expect(marcas(traducida), frase).toEqual(marcas(frase));

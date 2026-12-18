@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Coffee, Compass, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Coffee, Compass, RefreshCw } from "lucide-react";
 import { Segmented } from "../ui/Segmented";
 import { aplicarIdioma, idiomaActivo, useT } from "../../lib/i18n";
 import { CAFE, comoSeLee } from "../../lib/enlaces";
@@ -40,15 +40,6 @@ export function BarraRapida({ settings, patch, onTour, actualizacion }: Props) {
     { value: "oscuro", label: t("Oscuro") },
   ];
 
-  // Cada idioma con su nombre en ESE idioma, que es como lo busca quien lo necesita (y ni
-  // «ES / EN» ni un globo, que no dicen nada). «Automático» se queda en «La app»: aquí, dos
-  // «Automático» seguidos no se distinguían. Va marcado el que se está viendo.
-  const idiomas: { value: Exclude<Language, "sistema">; label: string }[] = [
-    { value: "es", label: "Español" },
-    { value: "en", label: "English" },
-    { value: "zh", label: "中文" },
-  ];
-
   // El ajuste que más se cambia de todos: la barra para elegir, o copiar sin preguntar.
   const soltar: { value: CaptureFlow; label: string }[] = [
     { value: "toolbar", label: t("Barra") },
@@ -75,12 +66,8 @@ export function BarraRapida({ settings, patch, onTour, actualizacion }: Props) {
         />
       </Grupo>
       <Grupo nombre={t("Idioma")}>
-        <Segmented
-          compacto
-          etiqueta={t("Idioma")}
-          value={idiomaActivo()}
-          options={idiomas}
-          onChange={(v) => {
+        <DesplegableDeIdioma
+          onCambiar={(v) => {
             aplicarIdioma(v);
             patch({ language: v });
           }}
@@ -136,6 +123,108 @@ function Grupo({ nombre, siempre = false, children }: { nombre: string; siempre?
     <span className="flex shrink-0 items-center gap-2.5">
       <span className={`text-[13px] whitespace-nowrap text-apagado ${siempre ? "" : "max-[999px]:hidden"}`}>{nombre}</span>
       {children}
+    </span>
+  );
+}
+
+type IdiomaVisible = Exclude<Language, "sistema">;
+
+// Cada idioma con su nombre en ESE idioma, que es como lo busca quien lo necesita (y ni
+// «ES / EN» ni un globo, que no dicen nada). «Automático» se queda en «La app»: aquí, dos
+// «Automático» seguidos no se distinguían.
+const IDIOMAS: { value: IdiomaVisible; label: string }[] = [
+  { value: "es", label: "Español" },
+  { value: "en", label: "English" },
+  { value: "zh", label: "中文" },
+  { value: "ru", label: "Русский" },
+];
+
+/**
+ * El idioma que se está viendo, y los demás al pulsarlo. Fueron tres nombres en fila hasta que
+ * llegó el ruso (issue #25): con cuatro no cabían a 900 (medido: faltaban 29 px en español y
+ * 138 en ruso), y con este da igual cuántos haya.
+ */
+function DesplegableDeIdioma({ onCambiar }: { onCambiar: (idioma: IdiomaVisible) => void }) {
+  const t = useT();
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLSpanElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  const puesto = idiomaActivo();
+
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => {
+      if (!caja.current?.contains(e.target as Node)) setAbierto(false);
+    };
+    const teclas = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        // Que no le llegue a la ventana: Escape aquí solo cierra la lista.
+        e.stopImmediatePropagation();
+        setAbierto(false);
+        boton.current?.focus();
+        return;
+      }
+      const paso = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (paso === 0) return;
+      e.preventDefault();
+      const filas = [...(caja.current?.querySelectorAll<HTMLButtonElement>("[role=menuitemradio]") ?? [])];
+      const donde = filas.indexOf(document.activeElement as HTMLButtonElement);
+      filas[(donde + paso + filas.length) % filas.length]?.focus();
+    };
+    caja.current?.querySelector<HTMLButtonElement>("[aria-checked=true]")?.focus();
+    document.addEventListener("pointerdown", fuera);
+    window.addEventListener("keydown", teclas, true);
+    return () => {
+      document.removeEventListener("pointerdown", fuera);
+      window.removeEventListener("keydown", teclas, true);
+    };
+  }, [abierto]);
+
+  return (
+    <span ref={caja} className="relative flex">
+      <button
+        ref={boton}
+        type="button"
+        onClick={() => setAbierto((a) => !a)}
+        aria-label={`${t("Idioma")}: ${IDIOMAS.find((i) => i.value === puesto)?.label}`}
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        className="flex items-center gap-1 text-[13px] font-semibold whitespace-nowrap text-titulo"
+      >
+        {IDIOMAS.find((i) => i.value === puesto)?.label}
+        <ChevronDown
+          aria-hidden="true"
+          className={`size-3.5 text-apagado transition-transform duration-150 ${abierto ? "" : "rotate-180"}`}
+        />
+      </button>
+      {abierto && (
+        <span
+          role="menu"
+          aria-label={t("Idioma")}
+          className="absolute bottom-full left-0 z-30 mb-2.5 flex min-w-36 flex-col rounded-lg border border-linea bg-flotante py-1 shadow-xl shadow-black/20"
+        >
+          {IDIOMAS.map((i) => (
+            <button
+              key={i.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={i.value === puesto}
+              onClick={() => {
+                setAbierto(false);
+                boton.current?.focus();
+                if (i.value !== puesto) onCambiar(i.value);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 text-left text-[14px] whitespace-nowrap text-titulo outline-none transition-colors hover:bg-realce focus-visible:bg-realce"
+            >
+              <Check
+                aria-hidden="true"
+                className={`size-4 shrink-0 ${i.value === puesto ? "text-marca" : "text-transparent"}`}
+              />
+              {i.label}
+            </button>
+          ))}
+        </span>
+      )}
     </span>
   );
 }

@@ -406,15 +406,16 @@ for (const tema of ["oscuro", "claro"]) {
   await pagina.close();
 }
 
-// S26: la caja de buscar en inglés y en chino, que miden distinto: que siga cabiendo en la
+// S26: la caja de buscar en los demás idiomas, que miden distinto: que siga cabiendo en la
 // fila de los filtros y que lo de sin resultados salga traducido.
-for (const idioma of ["en", "zh"]) {
+const HISTORIAL_EN = { en: "History", zh: "历史记录", ru: "История" };
+for (const idioma of Object.keys(HISTORIAL_EN)) {
   console.log(`\nLa caja de buscar del historial, en ${idioma}`);
   const pagina = await navegador.newPage({ viewport: { width: 900, height: 760 } });
   pagina.on("pageerror", (e) => fallos.push(`error en la página: ${e.message}`));
   await pagina.addInitScript((i) => localStorage.setItem("winshotx.idioma", i), idioma);
   await pagina.goto(`${base}/index.html`);
-  await pagina.getByRole("button", { name: idioma === "en" ? "History" : "历史记录", exact: true }).click();
+  await pagina.getByRole("button", { name: HISTORIAL_EN[idioma], exact: true }).click();
   await pagina.locator("[data-entrada]").first().waitFor();
   const fila = await pagina.evaluate(() => {
     const caja = document.querySelector("[role=searchbox]").closest("label").getBoundingClientRect();
@@ -431,9 +432,9 @@ for (const idioma of ["en", "zh"]) {
 }
 
 // ── 3. «Después de capturar», su apartado ──────────────────────────────────────────
-// En los dos idiomas: las frases inglesas miden distinto, y lo que cabe en uno puede pedir
-// rueda en el otro.
-for (const idioma of ["es", "en"]) {
+// En tres idiomas: las frases inglesas y las rusas miden distinto, y lo que cabe en uno puede
+// pedir rueda en el otro.
+for (const idioma of ["es", "en", "ru"]) {
   console.log(`
 Después de capturar, en su apartado, en ${idioma}`);
   const pagina = await navegador.newPage({ viewport: { width: 900, height: 760 } });
@@ -451,7 +452,7 @@ Después de capturar, en su apartado, en ${idioma}`);
   });
   comprueba(rueda <= 0, `con el fondo puesto, el apartado cabe sin rueda en 900 x 760 (${rueda} px de más)`);
   // Por su nombre: el marco y el color son dos grupos de opciones, y solo el color va en muestras.
-  const color = pagina.getByRole("radiogroup", { name: idioma === "es" ? "Color del fondo" : "Background color" });
+  const color = pagina.getByRole("radiogroup", { name: { es: "Color del fondo", en: "Background color", ru: "Цвет фона" }[idioma] });
   comprueba(await color.isVisible(), "con fondo puesto sale la fila del color");
   const conFondo = await pagina.locator('[data-dibujo-de] [data-dibujo="fondo"]').count();
   comprueba(conFondo === 1, "y el dibujo de «Así va a salir» enseña la foto sobre su fondo");

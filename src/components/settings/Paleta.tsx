@@ -1,8 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { useT } from "../../lib/i18n";
-import { EN } from "../../lib/textos-en";
-import { ZH } from "../../lib/textos-zh";
+import { DICCIONARIOS, useT } from "../../lib/i18n";
 import { apartado, buscarAjustes, type AjusteBuscable } from "./mapaDeAjustes";
 
 interface Props {
@@ -24,7 +22,7 @@ interface Props {
  * las flechas se elige, con Enter se va y con Esc se cierra. Ir es saltar al apartado e
  * iluminar la fila, no filtrar la página: así el ajuste se ve en su sitio, con sus vecinos.
  *
- * Busca en los tres idiomas a la vez (el nombre de cada fila y sus palabras), porque quien
+ * Busca en todos los idiomas a la vez (el nombre de cada fila y sus palabras), porque quien
  * tiene la app en inglés también puede escribir en español.
  */
 export function Paleta({ version, hay, enLinux = false, onElegir, onCerrar }: Props) {
@@ -39,10 +37,10 @@ export function Paleta({ version, hay, enLinux = false, onElegir, onCerrar }: Pr
     () =>
       buscarAjustes(
         consulta,
-        // El nombre de la pantalla primero, y luego los de los otros dos idiomas.
+        // El nombre de la pantalla primero, y luego los de los otros idiomas.
         (b) => {
           const nombre = (enLinux && b.nombreEnLinux) || b.nombre;
-          return [t(nombre, { version }), nombre, EN[nombre] ?? "", ZH[nombre] ?? ""];
+          return [t(nombre, { version }), nombre, ...Object.values(DICCIONARIOS).map((d) => d[nombre] ?? "")];
         },
         hay,
       ),

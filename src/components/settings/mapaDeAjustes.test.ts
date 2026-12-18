@@ -1,13 +1,12 @@
 /**
- * El buscador de los ajustes (S36): que encuentre en los tres idiomas, sin tildes, con varias
+ * El buscador de los ajustes (S36): que encuentre en todos los idiomas, sin tildes, con varias
  * palabras en cualquier orden, y que ponga primero lo que lo lleva en el nombre.
  */
 import { describe, expect, it } from "vitest";
-import { EN } from "../../lib/textos-en";
-import { ZH } from "../../lib/textos-zh";
+import { DICCIONARIOS } from "../../lib/i18n";
 import { APARTADOS, BUSCABLES, buscarAjustes, type AjusteBuscable } from "./mapaDeAjustes";
 
-const nombres = (b: AjusteBuscable) => [b.nombre, EN[b.nombre] ?? "", ZH[b.nombre] ?? ""];
+const nombres = (b: AjusteBuscable) => [b.nombre, ...Object.values(DICCIONARIOS).map((d) => d[b.nombre] ?? "")];
 const ids = (consulta: string, hay?: (id: string) => boolean) => buscarAjustes(consulta, nombres, hay).map((b) => b.id);
 
 describe("buscar un ajuste", () => {
@@ -29,11 +28,13 @@ describe("buscar un ajuste", () => {
     expect(sonido.indexOf("graSonido")).toBeLessThan(sonido.indexOf("graAudio"));
   });
 
-  it("en inglés y en chino, aunque la app esté en otro idioma", () => {
+  it("en inglés, en chino y en ruso, aunque la app esté en otro idioma", () => {
     expect(ids("folder")).toContain("appCarpeta");
     expect(ids("shutter")).toContain("desSonido");
     expect(ids("文件夹")).toContain("appCarpeta");
     expect(ids("摄像头")).toContain("graCamara");
+    expect(ids("папка")).toContain("appCarpeta");
+    expect(ids("КАМЕРУ")).toContain("graCamara");
   });
 
   it("con varias palabras, todas tienen que estar, en cualquier orden", () => {
@@ -52,8 +53,8 @@ describe("buscar un ajuste", () => {
     expect(new Set(BUSCABLES.map((b) => b.id)).size).toBe(BUSCABLES.length);
   });
 
-  it("cada nombre está traducido en los dos diccionarios, salvo el que se escribe igual", () => {
-    const faltan = BUSCABLES.filter((b) => b.nombre !== "winshotx {version}" && (!EN[b.nombre] || !ZH[b.nombre]));
+  it("cada nombre está traducido en todos los diccionarios, salvo el que se escribe igual", () => {
+    const faltan = BUSCABLES.filter((b) => b.nombre !== "winshotx {version}" && Object.values(DICCIONARIOS).some((d) => !d[b.nombre]));
     expect(faltan.map((b) => b.nombre)).toEqual([]);
   });
 });

@@ -456,7 +456,7 @@ fn motor_de(etiqueta: &str) -> Result<windows::Media::Ocr::OcrEngine> {
 /// Lo que se le dice a quien no tiene en Windows ningún idioma con lector de texto.
 ///
 /// Las dos frases de aquí llegan a la pantalla tal cual, y `t()` las traduce si están,
-/// letra por letra, en `src/lib/textos-en.ts` y `textos-zh.ts`: lo vigila la prueba
+/// letra por letra, en `src/lib/textos-en.ts` y sus hermanos: lo vigila la prueba
 /// `las_frases_del_lector_estan_traducidas`. Y van **en una sola línea**: `i18n.test.ts`
 /// busca cada clave de los diccionarios tal cual en este código, y partida no la encuentra
 /// (por eso esta estuvo sin traducir hasta la issue #16).
@@ -1130,6 +1130,7 @@ pub(crate) mod pruebas {
         let diccionarios = [
             ("textos-en.ts", include_str!("../../../src/lib/textos-en.ts")),
             ("textos-zh.ts", include_str!("../../../src/lib/textos-zh.ts")),
+            ("textos-ru.ts", include_str!("../../../src/lib/textos-ru.ts")),
         ];
         for (archivo, contenido) in diccionarios {
             for frase in [NO_SE_ABRE, SIN_IDIOMA] {

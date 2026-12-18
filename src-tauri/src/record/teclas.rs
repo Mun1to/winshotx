@@ -256,7 +256,7 @@ impl Nombres {
         use crate::settings::Language;
         match idioma {
             Language::Es => Self::Es,
-            Language::En | Language::Zh => Self::En,
+            Language::En | Language::Zh | Language::Ru => Self::En,
             Language::Sistema if sistema_en_espanol() => Self::Es,
             Language::Sistema => Self::En,
         }
@@ -933,6 +933,7 @@ mod tests {
         assert_eq!(Nombres::de(Language::Es), Nombres::Es);
         assert_eq!(Nombres::de(Language::En), Nombres::En);
         assert_eq!(Nombres::de(Language::Zh), Nombres::En);
+        assert_eq!(Nombres::de(Language::Ru), Nombres::En);
         // El de Windows depende de esta máquina: aquí solo que conteste sin reventar.
         let _ = Nombres::de(Language::Sistema);
     }
