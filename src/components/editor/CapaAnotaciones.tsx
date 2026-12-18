@@ -16,6 +16,7 @@ import {
   ESCALA_MINIMA,
   escalaDe,
   FOCO_OSCURECE,
+  puntoDeCurva,
   simplificarTrazo,
   type Anotacion,
   type Herramienta,
@@ -496,7 +497,7 @@ export function CapaAnotaciones({
               fill={LLENAS.has(a.kind) ? "transparent" : "none"}
               style={{ pointerEvents: coger ?? (LLENAS.has(a.kind) ? "all" : "stroke"), cursor: "move" }}
             >
-              <Silueta anotacion={a} />
+              <Silueta anotacion={a} deLaPunta={2 * MARGEN} />
             </g>
           </g>
         ),
@@ -659,17 +660,16 @@ function conCamino(marca: Anotacion, camino: Punto[], final = false): Anotacion 
  * Sirve para dos cosas que tienen que caer justo encima de lo dibujado: la silueta invisible
  * que se pulsa para coger la marca y el halo de la elegida. El texto y el paso no están,
  * porque van en HTML y se cogen y se marcan ellos solos.
+ *
+ * `deLaPunta` es el trazo de la punta de las flechas: es un triángulo macizo, sin trazo propio,
+ * así que el suyo sobresale lo mismo que el de la línea con uno más fino.
  */
-function Silueta({ anotacion: a }: { anotacion: Anotacion }) {
+function Silueta({ anotacion: a, deLaPunta }: { anotacion: Anotacion; deLaPunta: number }) {
   const proporcion = useContext(Proporcion);
   const [x1, y1, x2, y2] = [a.x1 * 1000, a.y1 * 1000, a.x2 * 1000, a.y2 * 1000];
   const [izq, arr] = [Math.min(x1, x2), Math.min(y1, y2)];
   const [ancho, alto] = [Math.abs(x2 - x1), Math.abs(y2 - y1)];
   const ve = "non-scaling-stroke";
-  const puntas = (desdeX: number, desdeY: number) =>
-    puntaDeFlecha(desdeX, desdeY, x2, y2, proporcion).map(([px, py], i) => (
-      <line key={i} x1={x2} y1={y2} x2={px} y2={py} vectorEffect={ve} />
-    ));
   switch (a.kind) {
     case "box":
     case "highlight":
@@ -681,19 +681,12 @@ function Silueta({ anotacion: a }: { anotacion: Anotacion }) {
     case "line":
       return <line x1={x1} y1={y1} x2={x2} y2={y2} vectorEffect={ve} />;
     case "arrow":
-      return (
-        <>
-          <line x1={x1} y1={y1} x2={x2} y2={y2} vectorEffect={ve} />
-          {puntas(x1, y1)}
-        </>
-      );
     case "curve": {
-      const [cx, cy] = a.puntos?.[0] ? [a.puntos[0][0] * 1000, a.puntos[0][1] * 1000] : [(x1 + x2) / 2, (y1 + y2) / 2];
-      const [dx, dy] = Math.hypot(x2 - cx, y2 - cy) > 0.5 ? [cx, cy] : [x1, y1];
+      const { linea, punta } = flecha(a, proporcion);
       return (
         <>
-          <path d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`} vectorEffect={ve} />
-          {puntas(dx, dy)}
+          <path d={linea} vectorEffect={ve} />
+          <polygon points={punta} strokeWidth={deLaPunta} vectorEffect={ve} />
         </>
       );
     }
@@ -725,10 +718,10 @@ function Halo({ anotacion: a }: { anotacion: Anotacion }) {
   return (
     <g data-halo="" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
       <g stroke="rgba(0, 0, 0, 0.45)" strokeWidth={trazo + 10}>
-        <Silueta anotacion={a} />
+        <Silueta anotacion={a} deLaPunta={10} />
       </g>
       <g stroke="#ffffff" strokeWidth={trazo + 6}>
-        <Silueta anotacion={a} />
+        <Silueta anotacion={a} deLaPunta={6} />
       </g>
     </g>
   );
@@ -849,33 +842,19 @@ function Marca({ anotacion: a }: { anotacion: Anotacion }) {
         </g>
       );
     case "arrow":
-      return (
-        <g stroke={a.color} strokeWidth={6} fill="none" vectorEffect="non-scaling-stroke">
-          <line x1={x1} y1={y1} x2={x2} y2={y2} vectorEffect="non-scaling-stroke" />
-          {puntaDeFlecha(x1, y1, x2, y2, proporcion).map(([px, py], i) => (
-            <line
-              key={i}
-              x1={x2}
-              y1={y2}
-              x2={px}
-              y2={py}
-              vectorEffect="non-scaling-stroke"
-              strokeLinecap="round"
-            />
-          ))}
-        </g>
-      );
     case "curve": {
-      // La misma cuadrática que pinta Rust (`punto_de_curva`): la `Q` del SVG es esa curva.
-      // La punta mira desde el punto de control, que es hacia donde llega la curva.
-      const [cx, cy] = a.puntos?.[0] ? [a.puntos[0][0] * 1000, a.puntos[0][1] * 1000] : [(x1 + x2) / 2, (y1 + y2) / 2];
-      const [dx, dy] = Math.hypot(x2 - cx, y2 - cy) > 0.5 ? [cx, cy] : [x1, y1];
+      const { linea, punta } = flecha(a, proporcion);
       return (
-        <g data-marca="curve" stroke={a.color} strokeWidth={6} fill="none" strokeLinecap="round">
-          <path d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`} vectorEffect="non-scaling-stroke" />
-          {puntaDeFlecha(dx, dy, x2, y2, proporcion).map(([px, py], i) => (
-            <line key={i} x1={x2} y1={y2} x2={px} y2={py} vectorEffect="non-scaling-stroke" />
-          ))}
+        <g data-marca={a.kind}>
+          <path
+            d={linea}
+            fill="none"
+            stroke={a.color}
+            strokeWidth={GROSOR}
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <polygon points={punta} fill={a.color} />
         </g>
       );
     }
@@ -943,22 +922,59 @@ function Marca({ anotacion: a }: { anotacion: Anotacion }) {
 const Proporcion = createContext(1);
 
 /**
- * Los dos extremos de la punta, a 0,52 rad (unos 30 grados) a cada lado de la línea, como los
- * pinta Rust (`encode::anotacion::punta`).
+ * La punta de las flechas: un triángulo macizo, como las de la issue #24. Antes eran dos rayas
+ * abiertas. Lo que mide de alto, en milésimas del ancho de la imagen; el medio lado de su base,
+ * en partes de ese alto; y hasta dónde llega la línea, que se para dentro de ella para que la
+ * punta acabe en punta y no en el canto del trazo. Las dos últimas son las de Rust
+ * (`encode::anotacion::punta`), y `marcas-de-prueba.json` las lleva escritas para las dos pruebas.
+ *
+ * El alto no: la vista previa dibuja todos los trazos más gruesos que el archivo, para que se
+ * vean, y la punta va a juego con el suyo.
+ */
+const ALTO_DE_LA_PUNTA = 36;
+const MEDIA_BASE = 0.4;
+const ENTRA_LA_LINEA = 0.8;
+
+/**
+ * Una flecha, recta o curva, lista para el SVG: el camino de su línea y las esquinas de su punta.
  *
  * Las cuentas van en píxeles de la imagen y no en el sistema de 1000 x 1000, que va estirado
  * (`preserveAspectRatio="none"`): ahí, en una captura apaisada una flecha horizontal salía con
  * la punta más cerrada y una vertical más abierta que en el archivo (lo avisó ProNotion en la
  * #19, «otras herramientas tienen fallos parecidos»). `proporcion` es alto / ancho de la imagen.
- * El largo es el de siempre en horizontal, un 4,8 % del ancho, a juego con el trazo de la vista
- * previa, que es más gordo que el del archivo para que se vea.
+ *
+ * La punta mira desde donde se para la línea, también en la curva: así la línea le entra
+ * siempre por el centro de la base, por cerrada que sea la vuelta.
  */
-function puntaDeFlecha(x1: number, y1: number, x2: number, y2: number, proporcion = 1): [number, number][] {
-  // Con el eje vertical en las mismas unidades que el horizontal, los ángulos son los de verdad.
-  const angulo = Math.atan2((y2 - y1) * proporcion, x2 - x1);
-  const largo = 48;
-  return [-0.52, 0.52].map((lado) => {
-    const a = angulo + Math.PI + lado;
-    return [x2 + Math.cos(a) * largo, y2 + (Math.sin(a) * largo) / proporcion] as [number, number];
-  });
+function flecha(a: Anotacion, proporcion: number): { linea: string; punta: string } {
+  const px = ([x, y]: Punto): Punto => [x * 1000, y * 1000 * proporcion];
+  const svg = ([x, y]: Punto) => `${x} ${y / proporcion}`;
+  const [p0, p2] = [px([a.x1, a.y1]), px([a.x2, a.y2])];
+  const c = a.kind === "curve" && a.puntos?.[0] ? px(a.puntos[0]) : null;
+  const lejos = (p: Punto) => Math.hypot(p2[0] - p[0], p2[1] - p[1]);
+  // En una flecha más corta que su punta, la punta es toda la flecha. Una curva se aleja al
+  // menos la mitad de lo que su control: la que vuelve al principio la lleva entera.
+  const alto = Math.min(ALTO_DE_LA_PUNTA, Math.max(lejos(p0), c ? lejos(c) / 2 : 0));
+  if (alto === 0) return { linea: `M ${svg(p0)} L ${svg(p2)}`, punta: "" };
+
+  // Hasta dónde llega la línea. En la curva se busca hacia atrás desde la punta, como en Rust.
+  let t = 1 - (alto * ENTRA_LA_LINEA) / lejos(p0);
+  if (c) {
+    t = 1;
+    while (t > 0 && lejos(puntoDeCurva(p0, c, p2, t)) < alto * ENTRA_LA_LINEA) t -= 1 / 4096;
+    t = Math.max(0, t);
+  }
+  const entre = (p: Punto, q: Punto): Punto => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const fin = c ? puntoDeCurva(p0, c, p2, t) : entre(p0, p2);
+  const desde = lejos(fin) > 0.001 ? fin : p0;
+  const [ux, uy] = [(p2[0] - desde[0]) / lejos(desde), (p2[1] - desde[1]) / lejos(desde)];
+  const ala = (lado: number): Punto => [
+    p2[0] - ux * alto - uy * alto * MEDIA_BASE * lado,
+    p2[1] - uy * alto + ux * alto * MEDIA_BASE * lado,
+  ];
+  return {
+    // Partir una cuadrática en `t` deja el mismo principio y el control a `t` del camino.
+    linea: c ? `M ${svg(p0)} Q ${svg(entre(p0, c))} ${svg(fin)}` : `M ${svg(p0)} L ${svg(fin)}`,
+    punta: [p2, ala(1), ala(-1)].map((p) => svg(p).replace(" ", ",")).join(" "),
+  };
 }

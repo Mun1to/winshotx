@@ -606,51 +606,65 @@ describe("el paso y sus topes, contra la prueba compartida", () => {
 });
 
 /**
- * Lo que avisó ProNotion en la #19: otras marcas tenían el mismo fallo que el paso. La punta de
- * la flecha se calculaba en el SVG estirado a 1000 x 1000, y en una captura apaisada salía más
- * cerrada en horizontal y más abierta en vertical que en el archivo, donde Rust la pinta a
- * 0,52 rad de la línea (`encode::anotacion::punta`). Ahora abre eso mismo y sus dos alas miden
- * igual. Lo que mide no es lo del archivo, y a propósito: la vista previa dibuja todos los
- * trazos más gruesos (6 px de pantalla), y su punta va a juego, un 4,8 % del ancho.
+ * La punta de las flechas, maciza como las de la issue #24, y con su forma de verdad en una
+ * captura apaisada: lo avisó ProNotion en la #19, calculada en el SVG estirado a 1000 x 1000
+ * salía más cerrada en horizontal y más abierta en vertical que en el archivo. Sus proporciones
+ * son las de Rust (`encode::anotacion::punta`) y se leen de `marcas-de-prueba.json`. Lo que mide
+ * no, y a propósito: la vista previa dibuja todos los trazos más gruesos y la punta va a juego.
  */
-describe("la punta de la flecha en una captura apaisada", () => {
+describe("la punta de las flechas", () => {
   const [ancho, alto] = [1920, 1080];
   const enPx = ([x, y]: number[]) => [(x * ancho) / 1000, (y * alto) / 1000];
-  const num = (l: Element, a: string) => Number(l.getAttribute(a));
+  const entre = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const numeros = (texto: string) => texto.match(/-?[\d.]+(?:e-?\d+)?/g)!.map(Number);
 
-  /** Las alas de la punta, en píxeles de la imagen: el ángulo con la línea y lo que miden. */
-  function alas(marca: Anotacion, selector: string) {
-    const { container } = pintar({ herramienta: null, anotaciones: [marca], anchoImagen: ancho, altoImagen: alto });
-    const lineas = [...container.querySelectorAll(selector)];
-    // La última línea de la marca acaba en la punta, y las dos alas salen de ella.
-    const alasSvg = lineas.slice(-2);
-    const [px2, py2] = enPx([num(alasSvg[0], "x1"), num(alasSvg[0], "y1")]);
-    return { alas: alasSvg.map((l) => enPx([num(l, "x2"), num(l, "y2")]).map((v, k) => v - [px2, py2][k])), punta: [px2, py2] };
+  /** Sus tres esquinas y el final de la línea, en píxeles de la imagen. */
+  function leer(marca: Partial<Anotacion>) {
+    const entera = { kind: "arrow", color: "#ffffff", text: "", ...marca } as Anotacion;
+    const { container } = pintar({ herramienta: null, anotaciones: [entera], anchoImagen: ancho, altoImagen: alto });
+    const dibujo = container.querySelector(`[data-marca="${entera.kind}"]`)!;
+    const n = numeros(dibujo.querySelector("polygon")!.getAttribute("points")!);
+    const linea = numeros(dibujo.querySelector("path")!.getAttribute("d")!);
+    return {
+      dibujo,
+      punta: enPx(n.slice(0, 2)),
+      alas: [enPx(n.slice(2, 4)), enPx(n.slice(4, 6))],
+      fin: enPx(linea.slice(-2)),
+    };
   }
 
-  function comprueba(desde: number[], { alas: [a, b], punta }: ReturnType<typeof alas>) {
-    // De la punta hacia atrás, por donde llega la línea.
-    const atras = Math.atan2(desde[1] - punta[1], desde[0] - punta[0]);
-    for (const ala of [a, b]) {
-      expect(Math.hypot(ala[0], ala[1])).toBeCloseTo(0.048 * ancho, 1);
-      const abre = Math.abs(Math.atan2(Math.sin(Math.atan2(ala[1], ala[0]) - atras), Math.cos(Math.atan2(ala[1], ala[0]) - atras)));
-      expect(abre).toBeCloseTo(0.52, 2);
-    }
+  /** Que sea el mismo triángulo en cualquier dirección, y que la línea le entre por el centro. */
+  function comprueba({ punta, alas: [a, b], fin }: ReturnType<typeof leer>, largo = 0.036 * ancho) {
+    const base = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    expect(entre(base, punta)).toBeCloseTo(largo, 1);
+    expect(entre(a, base)).toBeCloseTo(largo * prueba.punta.mediaBase, 1);
+    expect(entre(a, punta)).toBeCloseTo(entre(b, punta), 1);
+    // La línea se para dentro de la punta, en su eje: del final a la base, lo que falta.
+    expect(entre(fin, punta)).toBeCloseTo(largo * prueba.punta.entraLaLinea, 0);
+    expect(entre(fin, base)).toBeCloseTo(largo * (1 - prueba.punta.entraLaLinea), 0);
   }
 
-  it("la recta, en horizontal y en vertical, abre lo mismo que en el archivo", () => {
-    const horizontal: Anotacion = { kind: "arrow", x1: 0.1, y1: 0.5, x2: 0.9, y2: 0.5, color: "#ef4444", text: "" };
-    comprueba([0.1 * ancho, 0.5 * alto], alas(horizontal, '[data-agarre="0"] > g:not([data-silueta]) > line'));
-    const vertical: Anotacion = { kind: "arrow", x1: 0.5, y1: 0.1, x2: 0.5, y2: 0.9, color: "#ef4444", text: "" };
-    comprueba([0.5 * ancho, 0.1 * alto], alas(vertical, '[data-agarre="0"] > g:not([data-silueta]) > line'));
-    const diagonal: Anotacion = { kind: "arrow", x1: 0.2, y1: 0.2, x2: 0.7, y2: 0.8, color: "#ef4444", text: "" };
-    comprueba([0.2 * ancho, 0.2 * alto], alas(diagonal, '[data-agarre="0"] > g:not([data-silueta]) > line'));
+  it("en horizontal, en vertical y en diagonal es el mismo triángulo", () => {
+    comprueba(leer({ x1: 0.1, y1: 0.5, x2: 0.9, y2: 0.5 }));
+    comprueba(leer({ x1: 0.5, y1: 0.1, x2: 0.5, y2: 0.9 }));
+    comprueba(leer({ x1: 0.2, y1: 0.2, x2: 0.7, y2: 0.8 }));
   });
 
-  it("y la curva, mirando desde su punto de control", () => {
-    const curva: Anotacion = {
-      kind: "curve", x1: 0.1, y1: 0.8, x2: 0.9, y2: 0.8, color: "#ef4444", text: "", puntos: [[0.5, 0.2]],
-    };
-    comprueba([0.5 * ancho, 0.2 * alto], alas(curva, '[data-marca="curve"] > line'));
+  it("va rellena del color de la flecha, y acaba justo donde se soltó el ratón", () => {
+    const { dibujo, punta } = leer({ x1: 0.1, y1: 0.5, x2: 0.9, y2: 0.25 });
+    expect(dibujo.querySelector("polygon")!.getAttribute("fill")).toBe("#ffffff");
+    expect(punta[0]).toBeCloseTo(0.9 * ancho, 3);
+    expect(punta[1]).toBeCloseTo(0.25 * alto, 3);
+  });
+
+  it("en la curva también, por cerrada que sea la vuelta", () => {
+    comprueba(leer({ kind: "curve", x1: 0.1, y1: 0.8, x2: 0.9, y2: 0.8, puntos: [[0.5, 0.2]] }));
+    comprueba(leer({ kind: "curve", x1: 0.4, y1: 0.5, x2: 0.5, y2: 0.5, puntos: [[0.45, 0.9]] }));
+  });
+
+  it("una flecha más corta que su punta es toda punta, sin darse la vuelta", () => {
+    const { punta, alas: [a, b] } = leer({ x1: 0.5, y1: 0.5, x2: 0.51, y2: 0.5 });
+    expect(entre([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [0.5 * ancho, 0.5 * alto])).toBeLessThan(0.01);
+    expect(punta[0]).toBeCloseTo(0.51 * ancho, 3);
   });
 });

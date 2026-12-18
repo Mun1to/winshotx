@@ -5,6 +5,7 @@
   "focoOscurece": 0.55,
   "escalaMinima": 0.5,
   "escalaMaxima": 4,
+  "punta": { "mediaBase": 0.4, "entraLaLinea": 0.8 },
   "pasos": [
     { "ancho": 1300, "escala": 1, "radio": 50, "aro": 51.8, "letra": 58 },
     { "ancho": 1300, "escala": 2, "radio": 100, "aro": 103.6, "letra": 115 },

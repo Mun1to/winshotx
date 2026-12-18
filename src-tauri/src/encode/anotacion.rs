@@ -364,25 +364,68 @@ fn marco(imagen: &mut RgbaImage, x1: i32, y1: i32, x2: i32, y2: i32, color: [u8;
 fn flecha(imagen: &mut RgbaImage, caja: &(i32, i32, i32, i32), color: [u8; 3]) {
     let (x1, y1, x2, y2) = *caja;
     let radio = grosor(imagen.width()) as f32 / 2.0;
-    linea(imagen, x1, y1, x2, y2, radio, color);
-    let angulo = ((y2 - y1) as f32).atan2((x2 - x1) as f32);
-    punta(imagen, x2, y2, angulo, color);
+    let (p0, p2) = ([x1 as f32, y1 as f32], [x2 as f32, y2 as f32]);
+    let largo = entre(p0, p2);
+    let alto = alto_de_la_punta(imagen.width()).min(largo);
+    if alto == 0.0 {
+        linea(imagen, x1, y1, x2, y2, radio, color);
+        return;
+    }
+    let t = 1.0 - alto * ENTRA_LA_LINEA / largo;
+    let fin = [p0[0] + (p2[0] - p0[0]) * t, p0[1] + (p2[1] - p0[1]) * t];
+    linea(imagen, x1, y1, fin[0].round() as i32, fin[1].round() as i32, radio, color);
+    punta(imagen, p0, p2, alto, color);
 }
 
-/// Lo que se abre cada raya de la punta, en radianes: treinta grados.
-const ABRE_LA_PUNTA: f32 = 0.52;
+/// El medio lado de la base de la punta, en partes de su alto, y hasta donde entra la linea en
+/// ella: se para antes, para que la flecha acabe en punta y no en el canto del trazo. Son las
+/// mismas de la vista previa (`flecha` en `CapaAnotaciones.tsx`), y las dos pruebas las leen de
+/// `marcas-de-prueba.json`.
+const MEDIA_BASE: f32 = 0.4;
+const ENTRA_LA_LINEA: f32 = 0.8;
 
-/// La punta de una flecha en (x, y), mirando hacia `angulo`: dos rayas hacia atrás,
-/// abiertas treinta grados a cada lado. La comparten la flecha recta y la curva, para que
+/// Lo que mide la punta de alto: cinco veces el grosor del trazo, como en la vista previa, para
+/// que la flecha se vea igual de proporcionada en los dos sitios.
+fn alto_de_la_punta(ancho: u32) -> f32 {
+    (grosor(ancho) * 5).max(15) as f32
+}
+
+/// Lo que hay de un punto a otro.
+fn entre(a: [f32; 2], b: [f32; 2]) -> f32 {
+    (b[0] - a[0]).hypot(b[1] - a[1])
+}
+
+/// La punta de una flecha en `p`, mirando desde `desde`: un triangulo macizo, como las de la
+/// issue #24 (antes eran dos rayas abiertas). La comparten la flecha recta y la curva, para que
 /// las dos se vean de la misma familia.
-fn punta(imagen: &mut RgbaImage, x: i32, y: i32, angulo: f32, color: [u8; 3]) {
-    let radio = grosor(imagen.width()) as f32 / 2.0;
-    let largo = (grosor(imagen.width()) * 4).max(12) as f32;
-    for lado in [-ABRE_LA_PUNTA, ABRE_LA_PUNTA] {
-        let a = angulo + std::f32::consts::PI + lado;
-        let px = x as f32 + a.cos() * largo;
-        let py = y as f32 + a.sin() * largo;
-        linea(imagen, x, y, px.round() as i32, py.round() as i32, radio, color);
+///
+/// Cada pixel se tapa segun lo que le falte hasta el lado mas cercano, con medio pixel de
+/// margen: son los mismos bordes suaves que los del trazo (`disco`).
+fn punta(imagen: &mut RgbaImage, desde: [f32; 2], p: [f32; 2], alto: f32, color: [u8; 3]) {
+    let largo = entre(desde, p);
+    if largo == 0.0 {
+        return;
+    }
+    let (ux, uy) = ((p[0] - desde[0]) / largo, (p[1] - desde[1]) / largo);
+    // Lo que hay que alejarse de un lado inclinado por cada pixel de separacion en horizontal.
+    let inclinado = (1.0 + MEDIA_BASE * MEDIA_BASE).sqrt();
+    let media = alto * MEDIA_BASE;
+    let alcance = alto.hypot(media).ceil() as i32 + 1;
+    let (cx, cy) = (p[0].round() as i32, p[1].round() as i32);
+    let Some((x1, y1, x2, y2)) = dentro(imagen, cx - alcance, cy - alcance, cx + alcance, cy + alcance) else {
+        return;
+    };
+    for y in y1..=y2 {
+        for x in x1..=x2 {
+            let (dx, dy) = (x as f32 - p[0], y as f32 - p[1]);
+            // Hacia atras desde la punta, y hacia el lado desde su eje.
+            let atras = -(dx * ux + dy * uy);
+            let lado = (dy * ux - dx * uy).abs();
+            let hasta_el_lado = (atras * MEDIA_BASE - lado) / inclinado;
+            let hasta_la_base = alto - atras;
+            let alfa = (hasta_el_lado.min(hasta_la_base) + 0.5).clamp(0.0, 1.0);
+            punto(imagen, x, y, color, alfa);
+        }
     }
 }
 
@@ -402,9 +445,10 @@ pub fn punto_de_curva(p0: [f32; 2], c: [f32; 2], p2: [f32; 2], t: f32) -> [f32; 
 
 /// Una flecha que se dobla: la curva entera y la punta mirando hacia donde llega.
 ///
-/// La punta sigue la TANGENTE del final, que en una cuadrática es la recta del punto de
-/// control a la punta. Con la dirección del origen a la punta, en una curva cerrada la
-/// punta saldría torcida, señalando un sitio por donde la curva no pasa.
+/// La punta mira desde donde se para la curva, que es donde la línea le entra: así le entra
+/// siempre por el centro de la base. Con la dirección del origen a la punta, en una curva
+/// cerrada saldría torcida, señalando un sitio por donde la curva no pasa; y con la tangente
+/// del final justo, la línea le entraba por un lado.
 ///
 /// Sin punto de control (una marca rara, o escrita a mano) sale recta.
 fn flecha_curva(imagen: &mut RgbaImage, marca: &Anotacion, color: [u8; 3]) {
@@ -423,11 +467,19 @@ fn flecha_curva(imagen: &mut RgbaImage, marca: &Anotacion, color: [u8; 3]) {
     let radio = grosor(ancho) as f32 / 2.0;
     // Un tramo cada tres píxeles de recorrido: con menos se ven las esquinas de la línea
     // quebrada, y con más se pintan los mismos discos dos veces.
-    let largo = (c[0] - p0[0]).hypot(c[1] - p0[1]) + (p2[0] - c[0]).hypot(p2[1] - c[1]);
+    let largo = entre(p0, c) + entre(c, p2);
     let pasos = ((largo / 3.0).ceil() as usize).clamp(8, 4000);
+    // La curva se aleja de la punta al menos la mitad de lo que su control: una que vuelve al
+    // punto de partida también lleva la punta entera.
+    let alto = alto_de_la_punta(ancho).min(entre(p0, p2).max(entre(c, p2) / 2.0));
+    let mut hasta = 1.0f32;
+    while hasta > 0.0 && entre(punto_de_curva(p0, c, p2, hasta), p2) < alto * ENTRA_LA_LINEA {
+        hasta -= 1.0 / 4096.0;
+    }
+    let hasta = hasta.max(0.0);
     let mut antes = p0;
     for i in 1..=pasos {
-        let ahora = punto_de_curva(p0, c, p2, i as f32 / pasos as f32);
+        let ahora = punto_de_curva(p0, c, p2, hasta * i as f32 / pasos as f32);
         linea(
             imagen,
             antes[0].round() as i32,
@@ -439,12 +491,7 @@ fn flecha_curva(imagen: &mut RgbaImage, marca: &Anotacion, color: [u8; 3]) {
         );
         antes = ahora;
     }
-    let (dx, dy) = if (p2[0] - c[0]).hypot(p2[1] - c[1]) > 0.5 {
-        (p2[0] - c[0], p2[1] - c[1])
-    } else {
-        (p2[0] - p0[0], p2[1] - p0[1])
-    };
-    punta(imagen, p2[0].round() as i32, p2[1].round() as i32, dy.atan2(dx), color);
+    punta(imagen, punto_de_curva(p0, c, p2, hasta), p2, alto, color);
 }
 
 /// Una elipse hueca, metida en la caja: el rectángulo de señalar, para lo que es redondo.
@@ -1017,6 +1064,47 @@ mod tests {
         );
     }
 
+    /// La punta es maciza (issue #24) y con la forma de la vista previa, en cualquier dirección.
+    #[test]
+    fn la_punta_es_un_triangulo_macizo_que_acaba_en_el_destino() {
+        let forma = la_prueba_compartida().punta;
+        assert_eq!((forma.media_base, forma.entra_la_linea), (MEDIA_BASE, ENTRA_LA_LINEA));
+        // 1920 de ancho: trazo de 5 y punta de 25.
+        let alto = alto_de_la_punta(1920);
+        for (dx, dy) in [(1.0f32, 0.0f32), (0.0, 1.0), (-1.0, 0.0), (0.6, -0.8)] {
+            let mut imagen = lienzo(1920, 1080);
+            let (x2, y2) = (960.0 + dx * 400.0, 540.0 + dy * 400.0);
+            pintar(&mut imagen, &[marca("arrow", 0.5, 0.5, x2 / 1920.0, y2 / 1080.0)]);
+            // Un punto a tanto de la punta hacia atrás y tanto de su eje hacia el lado.
+            let rojo = |atras: f32, lado: f32| {
+                let (x, y) = (x2 - dx * atras - dy * lado, y2 - dy * atras + dx * lado);
+                imagen.get_pixel(x.round() as u32, y.round() as u32).0[1] < 150
+            };
+            for parte in [0.3, 0.5, 0.7, 0.9] {
+                let (atras, borde) = (alto * parte, alto * parte * MEDIA_BASE);
+                for lado in [0.0, 0.5, -0.5] {
+                    assert!(rojo(atras, borde * 2.0 * lado * 0.8), "hueca a {atras} px, hacia ({dx}, {dy})");
+                }
+                assert!(!rojo(atras, borde + 2.5) && !rojo(atras, -borde - 2.5), "ancha de más a {atras} px, hacia ({dx}, {dy})");
+            }
+            assert!(!rojo(-2.5, 0.0), "se pasa del destino, hacia ({dx}, {dy})");
+            assert!(!rojo(alto + 2.5, alto * MEDIA_BASE * 0.8), "más larga de la cuenta, hacia ({dx}, {dy})");
+        }
+    }
+
+    /// Más corta que su punta, la flecha es toda punta: ni se da la vuelta ni se sale por detrás.
+    #[test]
+    fn una_flecha_muy_corta_no_se_sale_de_su_sitio() {
+        let mut imagen = lienzo(1920, 200);
+        pintar(&mut imagen, &[marca("arrow", 960.0 / 1920.0, 0.5, 972.0 / 1920.0, 0.5)]);
+        let columnas: Vec<u32> = (0..1920).filter(|&x| (0..200).any(|y| imagen.get_pixel(x, y).0[1] < 150)).collect();
+        assert!(columnas.first().is_some_and(|x| *x >= 956) && columnas.last().is_some_and(|x| *x <= 973), "{columnas:?}");
+        // Y una de un clic, sin arrastrar, deja su punto como siempre.
+        let mut clic = lienzo(200, 200);
+        pintar(&mut clic, &[marca("arrow", 0.5, 0.5, 0.5, 0.5)]);
+        assert!(tocados(&clic) > 0);
+    }
+
     #[test]
     fn una_marca_que_se_sale_del_lienzo_no_revienta() {
         let mut imagen = lienzo(50, 50);
@@ -1424,6 +1512,15 @@ mod tests {
         escala_maxima: f32,
         casos: Vec<Caso>,
         pasos: Vec<MedidaDePaso>,
+        punta: FormaDeLaPunta,
+    }
+
+    /// La forma de la punta de las flechas, en partes de su alto.
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct FormaDeLaPunta {
+        media_base: f32,
+        entra_la_linea: f32,
     }
 
     /// Lo que mide un paso en una imagen de ese ancho y a ese tamaño.
@@ -1550,11 +1647,11 @@ mod tests {
         let mut curva = marca("curve", 0.1, 0.9, 0.8, 0.8);
         curva.puntos = vec![[0.8, 0.1]];
         pintar(&mut imagen, &[curva]);
-        // Tangente final: de (320, 40) a (320, 320), hacia abajo. Las rayas de la punta
-        // suben desde (320, 320) abiertas treinta grados: a 12 px por encima y 6 a cada
-        // lado tiene que haber color; a la izquierda de la punta, en su misma fila, no.
+        // Tangente final: de (320, 40) a (320, 320), hacia abajo. La punta se ensancha desde
+        // (320, 320) hacia arriba: a 12 px por encima tiene que haber color a los dos lados de
+        // donde llega la línea; a la izquierda de la punta, en su misma fila, no.
         let rojo = |x: u32, y: u32| imagen.get_pixel(x, y).0[1] < 150;
-        assert!(rojo(314, 309) || rojo(326, 309), "la punta no se abre hacia arriba");
+        assert!(rojo(317, 308) && rojo(323, 308), "la punta no se abre hacia arriba");
         assert!(!rojo(300, 320), "la punta se ha abierto hacia el origen");
     }
 
@@ -1606,12 +1703,16 @@ mod tests {
             })
             .collect();
         lapiz.color = "#22c55e".into();
+        let mut diagonal = marca("arrow", 0.3, 0.95, 0.46, 0.72);
+        diagonal.color = "#f97316".into();
         pintar(
             &mut imagen,
             &[
                 marca("focus", 0.5, 0.35, 0.95, 0.65),
                 marca("ellipse", 0.55, 0.38, 0.9, 0.62),
                 marca("line", 0.5, 0.8, 0.95, 0.8),
+                marca("arrow", 0.5, 0.9, 0.95, 0.9),
+                diagonal,
                 curva,
                 lapiz,
             ],
