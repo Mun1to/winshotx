@@ -421,7 +421,7 @@ export const EN: Record<string, string> = {
   "Motor FFmpeg": "FFmpeg engine",
   "el vídeo de vista previa no se ha podido abrir": "the preview video would not open",
   "Exportar a la carpeta elegida (Ctrl+S)": "Export to the chosen folder (Ctrl+S)",
-  "Exportar y copiar al portapapeles": "Export and copy to the clipboard",
+  "Exportar y copiar al portapapeles (Ctrl+C)": "Export and copy to the clipboard (Ctrl+C)",
   "abrir carpeta": "open folder",
 
   // El panel de exportar del editor

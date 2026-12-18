@@ -66,7 +66,7 @@ export function FloatingToolbar({
             <IconButton
               icon={Copy}
               label={t("Copiar")}
-              shortcut="Enter"
+              shortcut="Ctrl+C, Enter"
               showLabel
               accent
               onClick={onCopy}

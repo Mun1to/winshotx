@@ -98,6 +98,30 @@ function recorte(): string | null {
   return screen.queryByText(/^\d+ × \d+$/)?.textContent ?? null;
 }
 
+/** Issue #23: Ctrl+C caía en la C de copiar el color y la imagen no llegaba al portapapeles. */
+describe("Ctrl+C copia la imagen", () => {
+  const pedido = (comando: string) => llamadas.filter((l) => l.comando === comando);
+
+  it("con un recorte hecho, y no toca el color", async () => {
+    const lienzo = await abrir();
+    arrastrar(lienzo, { x: 200, y: 300 }, { x: 500, y: 500 });
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+    await waitFor(() => expect(pedido("capture_still")).toHaveLength(1));
+    expect(pedido("capture_still")[0].args).toMatchObject({ action: "copy" });
+    expect(pedido("copy_color")).toHaveLength(0);
+  });
+
+  it("sin recorte no copia nada, y la C sola sigue llevándose el color", async () => {
+    await abrir();
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(pedido("capture_still")).toHaveLength(0);
+    expect(pedido("copy_color")).toHaveLength(0);
+    fireEvent.keyDown(window, { key: "c" });
+    await waitFor(() => expect(pedido("copy_color")).toHaveLength(1));
+  });
+});
+
 describe("salir de la captura", () => {
   it("con UN solo Escape, aunque haya un recorte hecho", async () => {
     // Hasta el 31 de agosto de 2026 el primer Escape solo borraba el recorte y hacía

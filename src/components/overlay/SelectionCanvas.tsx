@@ -1040,6 +1040,11 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
       } else if (key === "t") {
         // El texto de la captura al portapapeles, leido por el motor de Windows.
         void runStill("text");
+      } else if (key === "c" && (e.ctrlKey || e.metaKey)) {
+        // Ctrl+C copia la imagen, como en cualquier sitio (issue #23). Sin mirar el Ctrl caía
+        // en la C de aquí abajo y en el portapapeles acababa el código del color.
+        e.preventDefault();
+        if (modoRef.current === "still" && !conScrollRef.current) void runStill("copy");
       } else if (key === "c") {
         // El color que hay debajo del cursor. La lupa ya lo ensennaba y no habia forma de
         // llevarselo; asi el cuentagotas no es una herramienta mas, es una tecla.

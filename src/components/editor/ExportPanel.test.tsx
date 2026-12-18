@@ -343,6 +343,27 @@ describe("guardar donde uno quiera", () => {
     await waitFor(() => expect(loExportado()).toBeTruthy());
     expect(loExportado().copyToClipboard).toBe(true);
   });
+
+  it("Ctrl+C hace lo mismo que «Copiar», y dejarla pulsada no guarda dos veces (issue #23)", async () => {
+    pintar();
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true, repeat: true });
+    await waitFor(() => expect(loExportado()).toBeTruthy());
+    expect(loExportado().copyToClipboard).toBe(true);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Copiar" })).toBeEnabled());
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true, repeat: true });
+    expect(llamadas.filter((l) => l.comando === "export_media")).toHaveLength(1);
+  });
+
+  it("y en un campo, Ctrl+C copia lo escrito en él y no exporta nada", async () => {
+    pintar();
+    const campo = document.querySelector("input")!;
+    const evento = fireEvent.keyDown(campo, { key: "c", ctrlKey: true });
+    // `true` es que nadie ha parado la tecla: el navegador copia el texto del campo.
+    expect(evento).toBe(true);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(llamadas.some((l) => l.comando === "export_media")).toBe(false);
+  });
 });
 
 describe("JPG, la captura que se puede mandar por correo", () => {

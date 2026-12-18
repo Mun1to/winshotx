@@ -578,12 +578,24 @@ export function ExportPanel({
   };
 
   // Ctrl+S exporta sin ir al raton, igual que en el overlay, y Ctrl+Mayús+S pregunta
-  // dónde. El ref evita volver a registrar el listener en cada tecleo del panel.
+  // dónde. Ctrl+C es el botón «Copiar» (issue #23). El ref evita volver a registrar el
+  // listener en cada tecleo del panel.
   const runRef = useRef({ run, runAs });
   runRef.current = { run, runAs };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const tecla = e.key.toLowerCase();
+      if (tecla === "c" && !e.shiftKey && !e.altKey) {
+        // En un campo, o con texto seleccionado en la ventana, Ctrl+C copia ese texto.
+        const donde = e.target instanceof HTMLElement ? e.target : null;
+        if (donde?.closest("input, textarea, [contenteditable]") || window.getSelection()?.toString()) return;
+        e.preventDefault();
+        // Dejarla pulsada la repite, y cada vez guardaría otro archivo.
+        if (!e.repeat) void runRef.current.run(true);
+        return;
+      }
+      if (tecla !== "s") return;
       e.preventDefault();
       if (e.shiftKey) void runRef.current.runAs(false);
       else void runRef.current.run(false);
@@ -1057,7 +1069,7 @@ export function ExportPanel({
           <BotonSegundo
             onClick={() => void run(true)}
             apagado={ocupado || sinMp4}
-            titulo={t("Exportar y copiar al portapapeles")}
+            titulo={t("Exportar y copiar al portapapeles (Ctrl+C)")}
             icono={<Clipboard className="size-4" />}
           >
             {t("Copiar")}

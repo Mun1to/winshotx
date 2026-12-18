@@ -415,7 +415,7 @@ export const ZH: Record<string, string> = {
   "El archivo": "文件",
   "el vídeo de vista previa no se ha podido abrir": "无法打开预览视频",
   "Exportar a la carpeta elegida (Ctrl+S)": "导出到所选文件夹 (Ctrl+S)",
-  "Exportar y copiar al portapapeles": "导出并复制到剪贴板",
+  "Exportar y copiar al portapapeles (Ctrl+C)": "导出并复制到剪贴板（Ctrl+C）",
   "abrir carpeta": "打开文件夹",
 
   // 编辑器导出面板
