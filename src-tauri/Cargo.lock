@@ -6446,7 +6446,7 @@ dependencies = [
 
 [[package]]
 name = "winshotx"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "ab_glyph",
  "ashpd",

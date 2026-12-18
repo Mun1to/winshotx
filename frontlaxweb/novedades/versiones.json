@@ -1,6 +1,33 @@
 {
   "versiones": [
     {
+      "version": "0.6.4",
+      "desde": "0.6.3",
+      "fecha": "2026-12-18",
+      "es": {
+        "titulo": "En ruso, con Ctrl+C y más colores en el editor",
+        "puntos": [
+          "**winshotx habla ruso** (#25), de los ajustes al editor. Se pone solo si tu Windows está en ruso, y con cuatro idiomas, el de la barra de abajo de los ajustes es ahora una lista que se despliega.",
+          "**Ctrl+C copia la imagen** (#23), mientras eliges la zona y en el editor. Antes, al elegir la zona, copiaba el código del color que había debajo del ratón.",
+          "**Más colores para dibujar** (#23): naranja, morado, rosa, gris y blanco, y una paleta para poner cualquier otro o pegar su código.",
+          "**Las flechas acaban en una punta rellena** (#24), las rectas y las curvas, igual en el editor que en el archivo.",
+          "**Gasta menos memoria en reposo** (#26): al copiar, guardar o cancelar una captura suelta la pantalla congelada, que antes se quedaba guardada hasta la captura siguiente.",
+          "**Cerrar el editor mientras se guarda un vídeo o un GIF ya no lo estropea**: la ventana se cierra y el archivo se termina de guardar por detrás."
+        ]
+      },
+      "en": {
+        "titulo": "In Russian, with Ctrl+C and more colours in the editor",
+        "puntos": [
+          "**winshotx speaks Russian** (#25), from the settings to the editor. It turns on by itself if your Windows is in Russian, and with four languages, the one in the bottom bar of the settings is now a drop-down list.",
+          "**Ctrl+C copies the image** (#23), while you select and in the editor. Before, while selecting, it copied the code of the colour under the pointer.",
+          "**More colours to draw with** (#23): orange, purple, pink, grey and white, plus a palette to pick any other or paste its code.",
+          "**Arrows end in a solid head** (#24), straight and curved ones, the same in the editor and in the saved file.",
+          "**It uses less memory when idle** (#26): copying, saving or cancelling a capture now lets go of the frozen screen, which used to stay in memory until the next capture.",
+          "**Closing the editor while a video or a GIF is being saved no longer breaks it**: the window closes and the file finishes saving in the background."
+        ]
+      }
+    },
+    {
       "version": "0.6.3",
       "desde": "0.6.2",
       "fecha": "2026-12-07",
