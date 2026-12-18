@@ -913,6 +913,13 @@ pub async fn clear_cache(app: AppHandle) -> Result<CacheStats> {
             "hay una grabación en curso; párala antes de vaciar la caché".into(),
         ));
     }
+    // Cerrar el editor con un «Guardar» a medias lo deja acabando por detras: sin editor
+    // abierto, sus fotogramas siguen haciendo falta.
+    if state.exportaciones.alguna() {
+        return Err(AppError::Msg(
+            "se está guardando un archivo; espera a que acabe antes de vaciar la caché".into(),
+        ));
+    }
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root)?;
     state.sessions.write().clear();
@@ -1539,10 +1546,7 @@ pub async fn is_store_build() -> bool {
 
 #[tauri::command]
 pub async fn discard_session(app: AppHandle, session_id: String) -> Result<()> {
-    let state = app.state::<AppState>();
-    if let Some(session) = state.sessions.write().remove(&session_id) {
-        let _ = std::fs::remove_dir_all(&session.dir);
-    }
+    app.state::<AppState>().tirar_sesion(&session_id);
     Ok(())
 }
 

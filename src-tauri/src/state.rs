@@ -85,12 +85,74 @@ pub fn tiempo_grabado(
         .saturating_sub(pausa_en_curso.map(|p| p.as_millis() as u64).unwrap_or(0))
 }
 
+/// Las exportaciones en marcha, contadas por grabacion, para no borrarle los fotogramas a
+/// una que todavia los esta leyendo.
+///
+/// Cerrar el editor tira la carpeta de la grabacion. Con un «Guardar» a medias, el archivo se
+/// quedaba sin acabar y sin decirlo, porque la ventana que lo habria contado ya no estaba.
+/// Ahora la ventana se cierra igual, la exportacion acaba por detras y la carpeta se borra
+/// cuando termina la ultima que la usa.
+#[derive(Default)]
+pub struct Exportaciones(Mutex<HashMap<String, EnMarcha>>);
+
+#[derive(Default)]
+struct EnMarcha {
+    cuantas: usize,
+    /// La carpeta que hay que borrar al acabar, si alguien la tiro mientras tanto.
+    tirar: Option<PathBuf>,
+}
+
+impl Exportaciones {
+    /// Apunta una exportacion de `id` hasta que se suelte lo que devuelve, acabe como acabe.
+    pub fn empezar(&self, id: &str) -> Exportando<'_> {
+        self.0.lock().entry(id.to_string()).or_default().cuantas += 1;
+        Exportando { todas: self, id: id.to_string() }
+    }
+
+    pub fn alguna(&self) -> bool {
+        !self.0.lock().is_empty()
+    }
+
+    /// Borra la carpeta de `id`: ya mismo, o al acabar si se esta exportando.
+    fn tirar(&self, id: &str, carpeta: PathBuf) {
+        match self.0.lock().get_mut(id) {
+            Some(en_marcha) => en_marcha.tirar = Some(carpeta),
+            None => {
+                let _ = std::fs::remove_dir_all(&carpeta);
+            }
+        }
+    }
+}
+
+/// Una exportacion en marcha. Al soltarla, si era la ultima, se borra lo que estaba esperando.
+pub struct Exportando<'a> {
+    todas: &'a Exportaciones,
+    id: String,
+}
+
+impl Drop for Exportando<'_> {
+    fn drop(&mut self) {
+        let mut todas = self.todas.0.lock();
+        let Some(en_marcha) = todas.get_mut(&self.id) else {
+            return;
+        };
+        en_marcha.cuantas -= 1;
+        if en_marcha.cuantas > 0 {
+            return;
+        }
+        if let Some(carpeta) = todas.remove(&self.id).and_then(|e| e.tirar) {
+            let _ = std::fs::remove_dir_all(&carpeta);
+        }
+    }
+}
+
 pub struct AppState {
     pub settings: RwLock<Settings>,
     /// Pantallas congeladas de la captura en curso, una por monitor. Vacio sin ninguna
     /// abierta: se sueltan al cerrarla (`windows_mgr::close_overlays`).
     pub freezes: RwLock<Vec<Freeze>>,
     pub sessions: RwLock<HashMap<String, SessionData>>,
+    pub exportaciones: Exportaciones,
     pub shortcuts: RwLock<crate::hotkeys::ShortcutStatus>,
     /// Los atajos que hemos pedido al sistema, para poder soltarlos uno a uno.
     /// Sin esta lista hay que fiarse de `unregister_all`, y no se puede: ver hotkeys.rs.
@@ -140,6 +202,7 @@ impl AppState {
             settings: RwLock::new(settings),
             freezes: RwLock::new(Vec::new()),
             sessions: RwLock::new(HashMap::new()),
+            exportaciones: Exportaciones::default(),
             shortcuts: RwLock::new(crate::hotkeys::ShortcutStatus::default()),
             registered: RwLock::new(Vec::new()),
             intent: RwLock::new(OverlayIntent::Capture),
@@ -153,6 +216,14 @@ impl AppState {
 
     pub fn session_dir(&self, id: &str) -> PathBuf {
         self.temp_root.join("sessions").join(id)
+    }
+
+    /// Olvida una grabacion y borra su carpeta. Si se esta exportando, la carpeta espera.
+    pub fn tirar_sesion(&self, id: &str) {
+        let session = self.sessions.write().remove(id);
+        if let Some(session) = session {
+            self.exportaciones.tirar(id, session.dir);
+        }
     }
 
     pub fn is_recording(&self) -> bool {
@@ -203,5 +274,37 @@ mod tests {
             tiempo_grabado(Duration::from_millis(100), 150, Some(Duration::from_millis(10))),
             0
         );
+    }
+
+    fn carpeta(nombre: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("winshotx-exportaciones-{nombre}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn sin_exportar_nada_la_carpeta_se_borra_ya() {
+        let dir = carpeta("quieta");
+        Exportaciones::default().tirar("a", dir.clone());
+        assert!(!dir.exists());
+    }
+
+    /// Con dos a la vez (el editor y un agente) espera a la ultima, y la de otra grabacion no
+    /// la retiene.
+    #[test]
+    fn la_carpeta_espera_a_la_ultima_que_la_usa() {
+        let dir = carpeta("dos");
+        let exportaciones = Exportaciones::default();
+        let primera = exportaciones.empezar("a");
+        let segunda = exportaciones.empezar("a");
+        let otra = exportaciones.empezar("b");
+        exportaciones.tirar("a", dir.clone());
+        drop(primera);
+        assert!(dir.exists(), "la segunda todavia la esta leyendo");
+        drop(segunda);
+        assert!(!dir.exists(), "ya no la usa nadie");
+        assert!(exportaciones.alguna());
+        drop(otra);
+        assert!(!exportaciones.alguna());
     }
 }

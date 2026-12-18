@@ -785,6 +785,9 @@ pub(crate) fn load_session(app: &AppHandle, id: &str) -> Result<SessionData> {
 
 pub fn export(app: &AppHandle, request: ExportRequest) -> Result<ExportResult> {
     let started = Instant::now();
+    // Hasta que se suelte, cerrar el editor no borra los fotogramas que se leen aqui.
+    let state = app.state::<AppState>();
+    let _exportando = state.exportaciones.empezar(&request.session_id);
     let session = load_session(app, &request.session_id)?;
     // Sin fotogramas no hay nada que exportar, y los caminos de abajo lo dan por hecho.
     // Un error aqui se lee; un panic a mitad de exportar deja la ventana esperando.
@@ -3407,6 +3410,41 @@ mod exportar_de_verdad {
         assert!(salen.len() >= 4, "el GIF ha salido con {} fotogramas", salen.len());
         let dura: u32 = salen.iter().map(|(d, _)| u32::from(*d) * 10).sum();
         assert!((2_800..=3_200).contains(&dura), "el GIF dura {dura} ms y la grabacion 3000");
+    }
+
+    /// Cerrar el editor con un «Guardar» a medias: lo pide en cuanto se ha leido el primer
+    /// fotograma, y aun asi el GIF sale entero. La carpeta se borra al acabar, no antes.
+    #[test]
+    fn cerrar_el_editor_a_medias_no_estropea_lo_que_se_guarda() {
+        let colores = [[220, 40, 40], [40, 200, 60], AZUL, [230, 210, 40]];
+        let fotogramas: Vec<(u64, [u8; 3])> =
+            (0..60).map(|i| (i * 50, colores[(i as usize / 15) % 4])).collect();
+        let session = sesion("gif-cerrado-a-medias", &fotogramas, 3_000);
+        let carpeta = session.dir.clone();
+        let destino = carpeta.with_extension("gif");
+        let state = AppState::new(crate::settings::Settings::default(), carpeta.clone(), false);
+        state.sessions.write().insert(session.id.clone(), session.clone());
+
+        let cerrado = std::cell::Cell::new(false);
+        let resultado = {
+            let _exportando = state.exportaciones.empezar(&session.id);
+            escribir(&session, &peticion_gif(&session), &destino, &|_, hechos, _| {
+                if hechos > 0 && !cerrado.replace(true) {
+                    state.tirar_sesion(&session.id);
+                }
+            })
+        };
+        let salen = resultado.as_ref().ok().map(|_| fotogramas_del_gif(&destino));
+        let (quedan_los_fotogramas, en_marcha) = (carpeta.exists(), state.exportaciones.alguna());
+        let _ = std::fs::remove_dir_all(&carpeta);
+        let _ = std::fs::remove_file(&destino);
+
+        assert!(cerrado.get(), "no se ha llegado a cerrar a medias");
+        resultado.expect("cerrar el editor ha roto lo que se estaba guardando");
+        let dura: u32 = salen.unwrap().iter().map(|(d, _)| u32::from(*d) * 10).sum();
+        assert!((2_800..=3_200).contains(&dura), "el GIF dura {dura} ms y la grabacion 3000");
+        assert!(!quedan_los_fotogramas, "la carpeta de la grabacion se ha quedado en el disco");
+        assert!(!en_marcha, "la exportacion se ha quedado apuntada");
     }
 
     /// El marco del estudio de punta a punta: fondo, aire y esquinas redondeadas en el GIF
