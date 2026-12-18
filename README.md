@@ -9,14 +9,14 @@
 A free and open source **Snipping Tool alternative for Windows**: region screenshots with a pixel
 magnifier, **GIF and MP4 screen recording**, and an editor with a studio. It shows the selection
 already painted 114 ms after the shortcut with three screens, uses 33 MB of memory and fits in a
-3.05 MB installer. No account, no cloud, no telemetry and no bundled FFmpeg.
+3.07 MB installer. No account, no cloud, no telemetry and no bundled FFmpeg.
 
 <a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/download-windows-dark.svg"><img src=".github/readme/download-windows-light.svg" alt="Download for Windows"></picture></a>
 <a href="https://github.com/Mun1to/winshotx/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/download-linux-dark.svg"><img src=".github/readme/download-linux-light.svg" alt="Download for Linux"></picture></a>
 <a href="https://winshotx.com/en/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/download-web-dark.svg"><img src=".github/readme/download-web-light.svg" alt="Try it in your browser"></picture></a>
 <a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z"><picture><source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download from the Microsoft Store" height="52"></picture></a>
 
-Licence MIT · Windows 10 and 11, and Linux · Installer 3.05 MB
+Licence MIT · Windows 10 and 11, and Linux · Installer 3.07 MB
 
 [Compare with the Snipping Tool](#snipping-tool-against-winshotx) · [home page](https://winshotx.com/en/) · [Latest version](https://github.com/Mun1to/winshotx/releases/latest) · [Español](README.es.md)
 
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/2d87de58-39de-4752-aeb1-53ee16e9f41b
 <img src=".github/readme/how-it-works-light.svg" alt="Press the shortcut: The screen is captured, shown frozen, and the selection happens on top of that image. Drag over the area: Over a frozen screenshot, with a 6× magnifier that shows the exact colour in hex, copied with C and snapping to system windows: one click takes the whole window. Let go: A toolbar appears over the selection: copy, save, edit Export: GIF, MP4, PNG or JPG, to disk and to the clipboard: an image pastes as an image, and a GIF or MP4 pastes as a file into Slack, Discord or Explorer.">
 </picture></p>
 
-**The interface speaks English, Spanish and Chinese**, and follows whichever one Windows is set to;
+**The interface speaks English, Spanish, Chinese and Russian**, and follows whichever one Windows is set to;
 the bar at the bottom of the settings pins another. The identifiers and comments in the source are in
 Spanish; the commits, this page and the [home page](https://winshotx.com/en/) are in English.
 
@@ -116,7 +116,7 @@ Every one of them changes in the settings: click the field and type the new comb
 
 | Key | What it does |
 |---|---|
-| <kbd>Enter</kbd> | Copy the selection |
+| <kbd>Enter</kbd> / <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copy the selection |
 | <kbd>Ctrl</kbd> + <kbd>S</kbd> | Save it to the shots folder |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Save it wherever you want |
 | <kbd>E</kbd> | Open it in the editor |
@@ -150,6 +150,7 @@ Every one of them changes in the settings: click the field and type the new comb
 | <kbd>T</kbd> | Copy the text in the picture |
 | <kbd>D</kbd> | Cover up the personal data it finds |
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo the last mark |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copy it with what the panel has set |
 | <kbd>Ctrl</kbd> + <kbd>S</kbd> | Export with what the panel has set |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Export, asking where first |
 | <kbd>Esc</kbd> | Let go of the crop or the tool, then close |
@@ -172,7 +173,7 @@ To remove the Snipping Tool altogether, the app opens the Windows screen where t
 ## Install
 
 [**Download the installer**](https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe)
-· 3.05 MB · it installs for your user only, so Windows never asks for administrator rights. Older
+· 3.07 MB · it installs for your user only, so Windows never asks for administrator rights. Older
 versions are in [Releases](../../releases).
 
 Three other ways, same app:
@@ -248,7 +249,7 @@ pure Rust with a global palette, Floyd-Steinberg dithering and writing only the 
 changed between frames. If you happen to have `ffmpeg` on your `PATH`, the editor offers a maximum
 quality engine (`palettegen`) as well, but it is never downloaded and never shipped.
 
-[`docs/TRAMPAS.md`](docs/TRAMPAS.md) (in Spanish) collects the 52 traps of Tauri v2 and Windows that
+[`docs/TRAMPAS.md`](docs/TRAMPAS.md) (in Spanish) collects the 58 traps of Tauri v2 and Windows that
 cost hours of debugging, each with what it looks like, why it happens and how it was fixed: synchronous
 commands that freeze the interface, windows that must not be created from a global shortcut thread, a
 CSP that only fails in the installer, a window asking for a size it has no permission for, and the

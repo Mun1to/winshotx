@@ -9,14 +9,14 @@
 Una **alternativa libre a la Herramienta de Recortes de Windows**: captura de región con lupa de
 píxel, **grabación en GIF y MP4** y un editor con estudio. Enseña la selección ya pintada
 114 ms después del atajo con tres pantallas, gasta 33 MB de memoria y cabe en un instalador de
-3,05 MB. Sin cuenta, sin nube, sin telemetría y sin FFmpeg empaquetado.
+3,07 MB. Sin cuenta, sin nube, sin telemetría y sin FFmpeg empaquetado.
 
 <a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/download-windows-dark.es.svg"><img src=".github/readme/download-windows-light.es.svg" alt="Descargar para Windows"></picture></a>
 <a href="https://github.com/Mun1to/winshotx/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/download-linux-dark.es.svg"><img src=".github/readme/download-linux-light.es.svg" alt="Descargar para Linux"></picture></a>
 <a href="https://winshotx.com/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/download-web-dark.es.svg"><img src=".github/readme/download-web-light.es.svg" alt="Probarla en el navegador"></picture></a>
 <a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z"><picture><source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/es%20light.svg"><img src="https://get.microsoft.com/images/es%20dark.svg" alt="Descargar desde Microsoft Store" height="52"></picture></a>
 
-[Licencia MIT](LICENSE) · Windows 10 y 11, y Linux · Instalador 3,05 MB
+[Licencia MIT](LICENSE) · Windows 10 y 11, y Linux · Instalador 3,07 MB
 
 [Comparar con la Herramienta de Recortes](#herramienta-de-recortes-contra-winshotx) · [Última versión](https://github.com/Mun1to/winshotx/releases/latest) · [English](README.md)
 
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/2a3ba06b-3d6c-4e22-9379-8a0e89b5d258
 <img src=".github/readme/how-it-works-light.es.svg" alt="Pulsa el atajo: Se captura la pantalla, se muestra congelada y se selecciona encima. Arrastra sobre la zona: Sobre la pantalla congelada, con lupa 6× que da el color exacto en hexadecimal y ajuste a las ventanas: un clic coge la ventana entera. Suelta: Aparece una barra sobre la selección: copiar, guardar, editar Exporta: GIF, MP4, PNG o JPG, a disco y al portapapeles: la imagen se pega como imagen y el GIF o el MP4 se pegan como archivo en Slack, Discord o el Explorador.">
 </picture></p>
 
-**La interfaz habla español, inglés y chino**, y arranca en el que tenga puesto Windows; la barra de
+**La interfaz habla español, inglés, chino y ruso**, y arranca en el que tenga puesto Windows; la barra de
 abajo de los ajustes fija otro. Los identificadores y los comentarios del código están en español; los
 commits y la portada en inglés van aparte.
 
@@ -116,7 +116,7 @@ Todos se cambian en los ajustes: pulsa el campo y teclea la combinación nueva. 
 
 | Tecla | Qué hace |
 |---|---|
-| <kbd>Intro</kbd> | Copiar la selección |
+| <kbd>Intro</kbd> / <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copiar la selección |
 | <kbd>Ctrl</kbd> + <kbd>S</kbd> | Guardarla en la carpeta de capturas |
 | <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>S</kbd> | Guardarla donde quieras |
 | <kbd>E</kbd> | Abrirla en el editor |
@@ -150,6 +150,7 @@ Todos se cambian en los ajustes: pulsa el campo y teclea la combinación nueva. 
 | <kbd>T</kbd> | Copiar el texto de la imagen |
 | <kbd>D</kbd> | Tapar los datos personales que encuentre |
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Deshacer la última marca |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copiar con lo que tenga puesto el panel |
 | <kbd>Ctrl</kbd> + <kbd>S</kbd> | Exportar con lo que tenga puesto el panel |
 | <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>S</kbd> | Exportar preguntando antes dónde |
 | <kbd>Esc</kbd> | Soltar el encuadre o la herramienta, y luego cerrar |
@@ -172,7 +173,7 @@ Para quitar la Herramienta de Recortes del todo, la app abre la pantalla de Wind
 ## Instalación
 
 [**Descarga el instalador**](https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe)
-· 3,05 MB · se instala solo para tu usuario, así que Windows nunca pide permisos de administrador. Las
+· 3,07 MB · se instala solo para tu usuario, así que Windows nunca pide permisos de administrador. Las
 versiones anteriores están en [Releases](../../releases).
 
 Otras tres formas, la misma app:
@@ -248,7 +249,7 @@ en Rust puro con paleta global, dithering Floyd-Steinberg y escritura solo del r
 entre fotogramas. Si tienes `ffmpeg` en el `PATH`, el editor ofrece además un motor de máxima
 calidad (`palettegen`), pero nunca se descarga ni se distribuye.
 
-[`docs/TRAMPAS.md`](docs/TRAMPAS.md) recoge las 52 trampas de Tauri v2 y de Windows que costaron
+[`docs/TRAMPAS.md`](docs/TRAMPAS.md) recoge las 58 trampas de Tauri v2 y de Windows que costaron
 horas, cada una con cómo se ve, por qué pasa y cómo se arregló: comandos síncronos que congelan la
 interfaz, ventanas que no se pueden crear desde el hilo de un atajo global, una CSP que solo falla en
 el instalador, una ventana que pide un tamaño sin permiso para pedirlo, y la clave de firma que se pasa

@@ -10,7 +10,7 @@
  * «Sin dato oficial», nunca como «No», y una fila con ese valor no se enseña en esa pestaña.
  *
  * Caduca: los tamaños de los instaladores, las versiones y los idiomas cambian con cada
- * versión de cada una. El 3,05 MB es el instalador de la 0.6.1 (3.048.700 bytes).
+ * versión de cada una. El 3,07 MB es el instalador de la 0.6.4 (3.069.738 bytes).
  *
  * Cada valor es [estado, español, inglés]; estado: si | no | medio | nv (sin dato oficial) |
  * num (una cifra o un texto).
@@ -170,7 +170,7 @@ export const FILAS = [
   {
     // No va en las listas: son las dos cifras grandes de cada pestaña.
     id: "instalador", es: "Instalador", en: "Installer",
-    v: { wx: NUM("3,05 MB", "3.05 MB"), recortes: NUM("Viene con Windows", "Comes with Windows"), gamebar: NUM("Viene con Windows", "Comes with Windows"), sharex: NUM("145 MB"), greenshot: NUM("4 MB"),
+    v: { wx: NUM("3,07 MB", "3.07 MB"), recortes: NUM("Viene con Windows", "Comes with Windows"), gamebar: NUM("Viene con Windows", "Comes with Windows"), sharex: NUM("145 MB"), greenshot: NUM("4 MB"),
       flameshot: NUM("19 MB"), screentogif: NUM("75 MB"), obs: NUM("187 MB"), lightshot: NUM("2,4 MB", "2.4 MB"), picpick: NUM("69 MB"), snagit: NUM("441 MB") },
   },
 
@@ -182,11 +182,12 @@ export const FILAS = [
     v: { wx: N(), recortes: S(), gamebar: S(), sharex: N(), greenshot: N(), flameshot: N(), screentogif: N(), obs: N(), lightshot: N(), picpick: N(), snagit: N() },
   },
   {
+    // PicPick no da cifra: su historial de versiones nombra más de veinte idiomas añadidos (18 de diciembre de 2026).
     id: "idiomas", pierde: true, es: "Idiomas", en: "Languages",
     vende: { es: "Habla más idiomas", en: "Speaks more languages" },
     icono: "i-languages",
-    v: { wx: ["no", "3", "3"], recortes: S("64", "64"), gamebar: S("63", "63"), sharex: S("29", "29"), greenshot: S("39", "39"), flameshot: S("43", "43"), screentogif: S("29", "29"),
-      obs: S("57", "57"), lightshot: NV, picpick: S("Más de 3", "More than 3"), snagit: S("6", "6") },
+    v: { wx: ["no", "4", "4"], recortes: S("64", "64"), gamebar: S("63", "63"), sharex: S("29", "29"), greenshot: S("39", "39"), flameshot: S("43", "43"), screentogif: S("29", "29"),
+      obs: S("57", "57"), lightshot: NV, picpick: S("Más de 20", "More than 20"), snagit: S("6", "6") },
   },
   {
     // Mac: lo que queda de la fila «También en Mac o Linux» de antes de la 0.6.0 (Linux, arriba).
@@ -250,7 +251,7 @@ export const TEXTOS = {
   nada: { es: "Nada de esta lista.", en: "Nothing on this list." },
   lasDos: { es: "Las dos:", en: "Both:" },
   ademas: { es: "Y además:", en: "And also:" },
-  idiomas: { es: "idiomas; winshotx, 3", en: "languages; winshotx, 3" },
+  idiomas: { es: "idiomas; winshotx, 4", en: "languages; winshotx, 4" },
   // Las tres cifras medidas, solo en la pestaña de la Herramienta de Recortes, que es contra la que se midieron.
   medido: {
     es: "Medido en un mismo equipo con Windows 11, tres veces seguidas y las dos arrancando desde cero. El cronómetro para cuando la selección ya se ve en pantalla.",

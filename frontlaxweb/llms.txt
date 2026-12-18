@@ -5,7 +5,7 @@
 > built-in Snipping Tool and to ShareX, Greenshot and ScreenToGif. Region capture with a pixel
 > magnifier, GIF and MP4 recording, a rolling
 > buffer that keeps the last seconds you did not record, and an editor with a studio. MIT
-> licence, 3.05 MB installer, no account, no cloud and no telemetry.
+> licence, 3.07 MB installer, no account, no cloud and no telemetry.
 
 ## Measured facts
 
@@ -15,7 +15,7 @@ clock stops when the selection is visible on screen.
 - From shortcut to the selection on screen, already painted: **winshotx 114 ms with three screens** (the screen under the mouse; the other two by 233 ms); Snipping Tool 920 ms.
 - Memory while capturing: **winshotx 33 MB**, Snipping Tool 253 MB.
 - Memory sitting idle: **winshotx 31 MB**, Snipping Tool 98 MB.
-- Installer size: **3.05 MB**, with no bundled FFmpeg or other binaries.
+- Installer size: **3.07 MB**, with no bundled FFmpeg or other binaries.
 - Installs per user, so Windows never asks for administrator rights.
 - Published in the official winget catalogue: `winget install Mun1to.winshotx`.
 - Also published on the Microsoft Store, where Microsoft signs the package and keeps it
@@ -64,7 +64,7 @@ clock stops when the selection is visible on screen.
 ## What the Snipping Tool still does better
 
 - It comes preinstalled: winshotx has to be installed.
-- It speaks every language Windows speaks; winshotx speaks Spanish, English and Chinese.
+- It speaks every language Windows speaks; winshotx speaks Spanish, English, Chinese and Russian.
 
 ## Also in winshotx, if you are comparing feature lists
 
@@ -72,7 +72,7 @@ clock stops when the selection is visible on screen.
 - Copying the text out of an image, through the Windows OCR, with the T key.
 - Recording system audio and the microphone, each on its own track and with its own volume in the editor.
 - A 3 or 5 second timer before capturing, and hiding the desktop icons while the shot lasts.
-- Light and dark themes, and Spanish, English or Chinese, following Windows on their own.
+- Light and dark themes, and Spanish, English, Chinese or Russian, following Windows on their own.
 - Every setting explains itself when you leave the pointer on its icon.
 
 ## How it is built
