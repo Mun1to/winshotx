@@ -7,7 +7,7 @@ use tauri::{
     WebviewWindowBuilder,
 };
 
-use parking_lot::Mutex;
+use parking_lot::{Mutex, RwLock};
 
 use crate::capture::{self, MonitorInfo, Rect};
 use crate::error::Result;
@@ -370,7 +370,11 @@ fn congelar_y_abrir(app: &AppHandle, candado: CandadoCaptura) -> Result<()> {
             };
             crate::crono::marca(&format!("congelado-{}", tanda.len()));
             let monitores: Vec<MonitorInfo> = freezes.iter().map(|f| f.monitor.clone()).collect();
-            app.state::<AppState>().freezes.write().extend(freezes);
+            // Si la captura se ha cerrado mientras se congelaba, no se guarda nada ni se
+            // prepara ninguna ventana: nadie lo iba a soltar.
+            if !guardar_congeladas(&app.state::<AppState>().freezes, freezes, || generacion_actual() == generacion) {
+                break;
+            }
             if numero == 1 {
                 // Las demas no se mandan hasta que la primera este A LA VISTA. Servirles
                 // sus PNG ocupa el hilo principal, que es el mismo que tiene que ensennar
@@ -381,6 +385,9 @@ fn congelar_y_abrir(app: &AppHandle, candado: CandadoCaptura) -> Result<()> {
             }
             let dentro = app.clone();
             let _ = app.run_on_main_thread(move || {
+                if generacion_actual() != generacion {
+                    return;
+                }
                 let state = dentro.state::<AppState>();
                 for monitor in &monitores {
                     if let Err(error) = preparar_overlay(&dentro, &state, monitor) {
@@ -401,6 +408,22 @@ fn congelar_y_abrir(app: &AppHandle, candado: CandadoCaptura) -> Result<()> {
     });
 
     Ok(())
+}
+
+/// Guarda las pantallas congeladas de una captura, solo si sigue siendo la de ahora. Devuelve
+/// si las ha guardado.
+///
+/// Se pregunta con el candado de las congeladas ya cogido, y quien cierra la captura cambia
+/// primero la generacion y vacia despues (`close_overlays`): asi, o se ve que ya es otra, o el
+/// vaciado espera y se lleva tambien estas. Al reves (preguntar y luego coger el candado) una
+/// tanda que llega justo al cerrar se quedaria en memoria hasta la captura siguiente.
+fn guardar_congeladas<T>(guardadas: &RwLock<Vec<T>>, nuevas: Vec<T>, sigue: impl FnOnce() -> bool) -> bool {
+    let mut guardadas = guardadas.write();
+    if !sigue() {
+        return false;
+    }
+    guardadas.extend(nuevas);
+    true
 }
 
 /// Le manda a la ventana de ese monitor su captura y la deja apuntada como pendiente de
@@ -871,12 +894,17 @@ fn cursor_position() -> Option<(i32, i32)> {
 /// captura, ver `open_overlays`.
 pub fn close_overlays(app: &AppHandle) {
     // Lo que estuviera esperando a ensennarse ya no se ensenna: la captura se ha cerrado.
-    {
+    let generacion = {
         let mut pendientes = PENDIENTES.lock();
         pendientes.generacion += 1;
         pendientes.ventanas.clear();
         pendientes.sin_pintar.clear();
-    }
+        pendientes.generacion
+    };
+    // Y las pantallas congeladas se sueltan ya (issue #26): son la imagen en crudo y su PNG,
+    // unos diez megas por pantalla Full HD, y se quedaban hasta la captura siguiente. Quien
+    // cierra ya tiene su recorte hecho: `entregar` recorta antes, y la grabacion no las usa.
+    app.state::<AppState>().freezes.write().clear();
     let monitores = capture::monitors().unwrap_or_default();
     for (label, window) in app.webview_windows() {
         let Some(id) = label
@@ -888,6 +916,7 @@ pub fn close_overlays(app: &AppHandle) {
         // En Linux, escondida de verdad: aparcarla no la saca de la pantalla.
         if !SE_PUEDE_APARCAR {
             let _ = window.hide();
+            let _ = window.emit_to(label.as_str(), crate::EVENT_OVERLAY_HIDE, generacion);
             continue;
         }
         // **Aparcada fuera de las pantallas, no escondida.**
@@ -914,8 +943,10 @@ pub fn close_overlays(app: &AppHandle) {
         // empezar la captura siguiente, en `preparar_overlay`.
         crate::platform::window_style::apartada_de_la_vista(&window, true);
         // Aparcada sigue recibiendo el raton del arrastre que llevara: que lo suelte, o el
-        // boton soltado despues de un Escape captura igual (ver `EVENT_OVERLAY_HIDE`).
-        let _ = window.emit_to(label.as_str(), crate::EVENT_OVERLAY_HIDE, ());
+        // boton soltado despues de un Escape captura igual (ver `EVENT_OVERLAY_HIDE`). Y que
+        // suelte la imagen, que en el navegador ocupa otro tanto. Lleva la generacion para que,
+        // si ya hay otra captura en marcha, no vacie la nueva.
+        let _ = window.emit_to(label.as_str(), crate::EVENT_OVERLAY_HIDE, generacion);
     }
 }
 
@@ -1790,6 +1821,30 @@ mod tests {
         assert!(con_foco, "la unica que hay se lleva el foco");
         assert!(pendientes.sacar_las_que_falten(3).is_empty());
         assert!(!pendientes.queda_sin_pintar(3));
+    }
+
+    /// Issue #26: la segunda tanda (las otras pantallas) puede acabar de congelarse con la
+    /// captura ya cerrada. Guardarla seria dejarla en memoria hasta la captura siguiente.
+    #[test]
+    fn lo_congelado_con_la_captura_cerrada_no_se_guarda() {
+        let guardadas = RwLock::new(vec![1]);
+        assert!(guardar_congeladas(&guardadas, vec![2, 3], || true));
+        assert_eq!(*guardadas.read(), vec![1, 2, 3]);
+        guardadas.write().clear();
+        assert!(!guardar_congeladas(&guardadas, vec![4], || false));
+        assert!(guardadas.read().is_empty());
+    }
+
+    /// Y si se cierra en el mismo instante en que se guardan: quien pregunta ya tiene el
+    /// candado, asi que el vaciado de `close_overlays` va detras y se las lleva.
+    #[test]
+    fn se_pregunta_si_sigue_abierta_con_el_candado_cogido() {
+        let guardadas = RwLock::new(Vec::<u8>::new());
+        let guardado = guardar_congeladas(&guardadas, vec![1], || {
+            assert!(guardadas.try_write().is_none(), "se podia vaciar entre medias");
+            true
+        });
+        assert!(guardado);
     }
 
     #[test]

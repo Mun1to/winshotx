@@ -76,7 +76,10 @@ export function BootScreen({
         </>
       ) : (
         <>
-          <span className="size-5 animate-spin rounded-full border-2 border-white/15 border-t-white/70" />
+          {/* Sin captura no gira: aparcada no la ve nadie, y girando pinta a 60 por segundo. */}
+          <span
+            className={`size-5 rounded-full border-2 border-white/15 border-t-white/70 ${generacion === null ? "" : "animate-spin"}`}
+          />
           <span className="text-xs text-neutral-400">{t("Preparando la captura… · Esc para salir")}</span>
         </>
       )}

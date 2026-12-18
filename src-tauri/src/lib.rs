@@ -72,7 +72,9 @@ pub const EVENT_OVERLAY_SHOW: &str = "winshotx://overlay-show";
 
 /// La captura se ha cerrado: el overlay suelta el arrastre que tuviera a medias. Se aparca
 /// fuera de las pantallas sin esconderse, y sin esto, el botón soltado después de un Escape
-/// copiaba el recorte o empezaba a grabar.
+/// copiaba el recorte o empezaba a grabar. Suelta también la imagen congelada (issue #26), y
+/// lleva la generación con que se cerró, para que un aviso que llega tarde no vacíe la captura
+/// siguiente.
 pub const EVENT_OVERLAY_HIDE: &str = "winshotx://overlay-hide";
 
 /// Cuantos segundos le quedan al temporizador. Lo recibe la ventanita de la cuenta atras,

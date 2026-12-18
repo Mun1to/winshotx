@@ -210,17 +210,8 @@ fn dentro_de_su_monitor(region: Rect, pantallas: &[Rect]) -> Rect {
 }
 
 #[cfg(windows)]
-fn monitor_origin(app: &AppHandle, region: Rect) -> (i32, i32) {
-    let state = app.state::<AppState>();
+fn monitor_origin(region: Rect) -> (i32, i32) {
     let (cx, cy) = region.center();
-    if let Some(freeze) = state
-        .freezes
-        .read()
-        .iter()
-        .find(|f| f.monitor.contains(cx, cy))
-    {
-        return (freeze.monitor.x, freeze.monitor.y);
-    }
     xcap::Monitor::from_point(cx, cy)
         .ok()
         .and_then(|m| Some((m.x().ok()?, m.y().ok()?)))
@@ -480,7 +471,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
     }
 
     let fps = options.fps.clamp(5, 60);
-    let origin = monitor_origin(app, region);
+    let origin = monitor_origin(region);
     // Grabar UNA ventana es otro camino desde aqui abajo: se le pide a Windows esa ventana
     // y no un trozo de pantalla, asi que lo que pase por delante no sale.
     let ventana = options.window.filter(|h| *h != 0);

@@ -87,7 +87,8 @@ pub fn tiempo_grabado(
 
 pub struct AppState {
     pub settings: RwLock<Settings>,
-    /// Pantallas congeladas de la captura en curso, una por monitor.
+    /// Pantallas congeladas de la captura en curso, una por monitor. Vacio sin ninguna
+    /// abierta: se sueltan al cerrarla (`windows_mgr::close_overlays`).
     pub freezes: RwLock<Vec<Freeze>>,
     pub sessions: RwLock<HashMap<String, SessionData>>,
     pub shortcuts: RwLock<crate::hotkeys::ShortcutStatus>,

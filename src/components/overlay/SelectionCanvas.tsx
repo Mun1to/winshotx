@@ -629,6 +629,33 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
    * a medias, para que una llegada tardia de la vieja no pise el estado de la nueva.
    */
   const bootIdRef = useRef(0);
+  /** La captura que tiene entre manos, para no hacer caso del cierre de una anterior. */
+  const generacionRef = useRef(0);
+  /** El lienzo de la pantalla congelada, para poder vaciarlo. */
+  const lienzoRef = useRef<HTMLCanvasElement | null>(null);
+
+  /**
+   * Suelta la pantalla congelada (issue #26, «high memory use»).
+   *
+   * El lienzo se quedaba puesto hasta la captura siguiente, con la ventana aparcada. Y quitarlo
+   * del DOM no basta: su memoria vive en el proceso de la gráfica hasta que el navegador pase a
+   * recoger la basura, y aparcado y sin nada que hacer no pasa. A cero la suelta ya.
+   */
+  const soltarElLienzo = useCallback(() => {
+    if (lienzoRef.current) lienzoRef.current.width = lienzoRef.current.height = 0;
+    lienzoRef.current = null;
+    setFondoListo(false);
+    setSource(null);
+  }, []);
+
+  /** La captura se ha cerrado: se suelta todo lo suyo, y lo que viniera a medias no llega. */
+  const vaciar = useCallback(() => {
+    bootIdRef.current += 1;
+    soltarElGesto();
+    setPayload(null);
+    setSelection(null);
+    soltarElLienzo();
+  }, [soltarElGesto, soltarElLienzo]);
 
   const boot = useCallback(async (payloadListo?: OverlayPayload) => {
     const miId = ++bootIdRef.current;
@@ -638,9 +665,9 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
 
     // Se limpia lo de la vez anterior ANTES de pedir nada: si esta ventana se reutiliza,
     // sin esto se veria un instante la captura vieja antes de que llegue la nueva.
+    generacionRef.current = payloadListo?.generation ?? 0;
     setPayload(null);
-    setFondoListo(false);
-    setSource(null);
+    soltarElLienzo();
     setSelection(null);
     setMode({ kind: "idle" });
     cerrada.current = false;
@@ -663,6 +690,7 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
       // nadie nos lo ha dado, se pide.
       const data = payloadListo ?? (await overlayBootstrap(monitorId));
       if (!vigente()) return;
+      generacionRef.current = data.generation;
       // El idioma, el de los ajustes de ESTA captura. Esta ventana se crea al arrancar y se
       // reutiliza, así que lo que leyó del navegador al nacer es el idioma de entonces: con
       // un perfil nuevo, o cambiando de idioma en los ajustes, salía en el anterior hasta
@@ -701,20 +729,24 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
       // Un solo lienzo hace de fondo y de fuente para la lupa: decodificar una vez, no dos
       // (antes el fondo era un <img> con su propia decodificacion ademas de esta).
       const bitmap = await createImageBitmap(blob);
-      if (!vigente()) return;
+      if (!vigente()) {
+        bitmap.close?.();
+        return;
+      }
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width;
       canvas.height = bitmap.height;
       canvas.className = "pointer-events-none absolute inset-0 h-full w-full";
       canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
       bitmap.close?.();
+      lienzoRef.current = canvas;
       setSource(canvas);
       setFondoListo(true);
       void cronoMarca(`js-canvas-${quien}`);
     } catch (e) {
       if (vigente()) setBootError(String(e));
     }
-  }, [monitorId]);
+  }, [monitorId, soltarElLienzo]);
 
   useEffect(() => {
     void boot();
@@ -778,14 +810,21 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
     const unlisten = listen<OverlayPayload>(EVENTS.overlayShow, (e) => void boot(e.payload), {
       target: etiqueta,
     });
-    // Cerrada desde Rust (el Escape de otra pantalla, Guardar como...): si el arrastre era
-    // de esta, se suelta aquí también.
-    const cierre = listen(EVENTS.overlayHide, () => soltarElGesto(), { target: etiqueta });
+    // Cerrada desde Rust, que es como se cierran todas: se suelta el arrastre, si era de esta
+    // (el Escape de otra pantalla, Guardar como...), y la imagen. El aviso trae por qué captura
+    // va: si ya hay una más nueva en marcha, llega tarde y vaciaría la que se está enseñando.
+    const cierre = listen<number | null>(
+      EVENTS.overlayHide,
+      (e) => {
+        if (e.payload === null || generacionRef.current <= e.payload) vaciar();
+      },
+      { target: etiqueta },
+    );
     return () => {
       void unlisten.then((fn) => fn());
       void cierre.then((fn) => fn());
     };
-  }, [boot, soltarElGesto]);
+  }, [boot, vaciar]);
 
   const toPhysical = useCallback(
     (rect: Rect): Rect => aVirtual(rect, payload!.monitor, scale),

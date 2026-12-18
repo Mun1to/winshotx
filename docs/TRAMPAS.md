@@ -1591,3 +1591,29 @@ Desde la 0.6.3 el anillo tiene su propio interruptor (`replay_microphone`), apag
 cambiarlo reinicia el anillo para soltar el micro en el momento. Lo vigila la prueba de Vitest «el
 micro del anillo es suyo» y la de `settings.rs` de los ajustes viejos. Lo que corre en segundo plano
 no abre un dispositivo que se pueda ver o encender sin un interruptor propio.
+
+## 58. Una ventana aparcada no suelta nada sola, y la medida puede gastar más que la app
+
+Issue #26 (RendoXar, 2026-12): la memoria subía con cada captura y no bajaba. Al cerrar, las ventanas
+se aparcan fuera de las pantallas en vez de cerrarse, y con ellas se quedaba hasta la captura siguiente
+todo lo de la anterior: en Rust, la imagen en crudo y el PNG de cada pantalla (`AppState::freezes`); en
+la página, el lienzo con la pantalla congelada, que vive en el proceso de la gráfica. Ahora
+`close_overlays` vacía las congeladas y avisa a cada ventana, que pone su lienzo a cero. Quitarlo del
+DOM no basta: espera a que el navegador recoja la basura, y una página quieta no la recoge. Con tres
+pantallas, 20 capturas y un minuto quieta (tres pasadas, recién abierta 213 a 231 MB): antes 344, 364 y
+316 MB; después 263, 257 y 301. Una sola pasada engaña: la primera decía además que bajaba el pico
+durante la ráfaga, y en las otras no bajó.
+
+Dos cosas que despistan al medirlo:
+
+- **Playwright y cualquiera que encienda `Network` por CDP guardan cada respuesta.** El PNG de cada
+  pantalla llega por el canal de Tauri, que es un `fetch`, y se quedaba entero en la página: parecía una
+  fuga de 5 MB por captura y era de la medida. Se mide con un WebSocket a pelo y `Runtime.evaluate`.
+- **Chromium guarda en la gráfica una copia de cada imagen que se pinta** (`cc/image_memory`), unos 8 MB
+  por pantalla Full HD y captura, y la suelta al medio minuto sin usarla. Durante una ráfaga de capturas
+  la memoria sube por eso y después baja sola; vaciar el lienzo no la toca. Crear el lienzo y la lupa con
+  `willReadFrequently` dejaba menos copias en un banco suelto, pero en la app no ahorró nada (299, 327 y
+  300 MB en reposo), así que no está puesto.
+
+Quién guarda cada mega lo dice Chromium: `Tracing.start` con `disabled-by-default-memory-infra`,
+`Tracing.requestMemoryDump` y leer los `allocators` de cada proceso.

@@ -122,6 +122,69 @@ describe("Ctrl+C copia la imagen", () => {
   });
 });
 
+/**
+ * Issue #26: «high memory use after taking and copying various screenshots». El lienzo con la
+ * pantalla congelada no se soltaba al cerrar, y los de las capturas anteriores se quedaban en el
+ * proceso de la gráfica hasta que el navegador pasara a recoger: con tres pantallas, de 228 MB
+ * a 761 en quince capturas. Lo que devuelve la memoria en el momento es ponerlo a cero.
+ */
+describe("cerrada, no se queda con la imagen", () => {
+  const lienzoPuesto = () => document.querySelector("canvas");
+  /** Espera a que haya un lienzo distinto del anterior, ya colgado. */
+  const otroLienzo = (viejo: HTMLCanvasElement) =>
+    waitFor(() => {
+      const nuevo = lienzoPuesto();
+      expect(nuevo).not.toBeNull();
+      expect(nuevo).not.toBe(viejo);
+      return nuevo!;
+    });
+
+  it("al cerrarse vacía el lienzo y lo quita, y la siguiente trae el suyo", async () => {
+    await abrir();
+    const primero = lienzoPuesto()!;
+    expect(primero.width).toBe(ANCHO);
+    emite(EVENTS.overlayHide, 2);
+    await waitFor(() => expect(lienzoPuesto()).toBeNull());
+    expect([primero.width, primero.height]).toEqual([0, 0]);
+
+    emite(EVENTS.overlayShow, { ...PAYLOAD, generation: 3 });
+    const segundo = await otroLienzo(primero);
+    expect(segundo.width).toBe(ANCHO);
+  });
+
+  it("abrir otra sin haber cerrado la de antes también suelta la de antes", async () => {
+    await abrir();
+    const primero = lienzoPuesto()!;
+    emite(EVENTS.overlayShow, { ...PAYLOAD, generation: 2 });
+    await otroLienzo(primero);
+    expect([primero.width, primero.height]).toEqual([0, 0]);
+  });
+
+  it("un cierre que llega tarde no vacía la captura que ya está abierta", async () => {
+    await abrir();
+    const primero = lienzoPuesto()!;
+    emite(EVENTS.overlayShow, { ...PAYLOAD, generation: 3 });
+    const segundo = await otroLienzo(primero);
+    emite(EVENTS.overlayHide, 2);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(lienzoPuesto()).toBe(segundo);
+    expect(segundo.width).toBe(ANCHO);
+  });
+
+  it("cerrada mientras cargaba, la imagen que llega después se tira", async () => {
+    let llega!: (png: ArrayBuffer) => void;
+    responde("freeze_png", new Promise<ArrayBuffer>((r) => (llega = r)));
+    render(<SelectionCanvas monitorId={1} />);
+    await waitFor(() => expect(llamadas.some((l) => l.comando === "freeze_png")).toBe(true));
+    emite(EVENTS.overlayHide, 2);
+    llega(new Uint8Array([137, 80, 78, 71]).buffer);
+    await new Promise((r) => setTimeout(r, 60));
+    expect(lienzoPuesto()).toBeNull();
+    // Y no le dice a Rust que la enseñe.
+    expect(llamadas.some((l) => l.comando === "overlay_listo")).toBe(false);
+  });
+});
+
 describe("salir de la captura", () => {
   it("con UN solo Escape, aunque haya un recorte hecho", async () => {
     // Hasta el 31 de agosto de 2026 el primer Escape solo borraba el recorte y hacía
