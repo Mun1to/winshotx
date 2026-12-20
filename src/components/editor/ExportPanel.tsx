@@ -10,6 +10,7 @@ import {
   revealInExplorer,
 } from "../../lib/ipc";
 import { formatBytes } from "../../lib/format";
+import { letraDeTecla } from "../../lib/letraDeTecla";
 import {
   EVENTS,
   type ExportFormat,
@@ -585,7 +586,7 @@ export function ExportPanel({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
-      const tecla = e.key.toLowerCase();
+      const tecla = letraDeTecla(e);
       if (tecla === "c" && !e.shiftKey && !e.altKey) {
         // En un campo, o con texto seleccionado en la ventana, Ctrl+C copia ese texto.
         const donde = e.target instanceof HTMLElement ? e.target : null;

@@ -265,6 +265,19 @@ describe("la barra de arriba: cada botón con su tecla", () => {
     await waitFor(() => expect(llamadas.some((l) => l.comando === "tapar_datos")).toBe(true));
   });
 
+  /** Issue #29: con el teclado en ruso la T escribe «е» y la D «в»; son las mismas teclas. */
+  it("T y D también con el teclado en ruso", async () => {
+    responde("copiar_texto", "привет");
+    responde("tapar_datos", { marcas: [], resumen: [] });
+    await abrir();
+    fireEvent.keyDown(window, { key: "е", code: "KeyT" });
+    await waitFor(() => expect(llamadas.some((l) => l.comando === "copiar_texto")).toBe(true));
+    // Mientras lee el texto, la D espera: igual que con sus botones.
+    await screen.findByText(/Texto copiado/);
+    fireEvent.keyDown(window, { key: "в", code: "KeyD" });
+    await waitFor(() => expect(llamadas.some((l) => l.comando === "tapar_datos")).toBe(true));
+  });
+
   it("los colores plegados en uno se abren, eligen y se cierran; Escape los cierra sin cerrar el editor", async () => {
     await abrir();
     const plegados = screen.getByRole("button", { name: "Color" });

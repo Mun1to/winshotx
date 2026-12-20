@@ -30,6 +30,7 @@ import {
   type Proporcion,
 } from "../../lib/proporcion";
 import { clamp } from "../../lib/format";
+import { letraDeTecla } from "../../lib/letraDeTecla";
 import { aplicarIdioma, tError, useT } from "../../lib/i18n";
 import { TextoDeAviso } from "../ui/Orden";
 import {
@@ -1054,7 +1055,7 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
           nudge(0, step, e.altKey);
           return;
       }
-      const key = e.key.toLowerCase();
+      const key = letraDeTecla(e);
       if (key === "s" && e.ctrlKey && e.shiftKey) {
         e.preventDefault();
         void runStill("save_as");

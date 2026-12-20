@@ -120,6 +120,16 @@ describe("Ctrl+C copia la imagen", () => {
     fireEvent.keyDown(window, { key: "c" });
     await waitFor(() => expect(pedido("copy_color")).toHaveLength(1));
   });
+
+  /** Issue #29: con el teclado en ruso la C escribe «с», y Ctrl+C no hacía nada. */
+  it("con el teclado en ruso también", async () => {
+    const lienzo = await abrir();
+    arrastrar(lienzo, { x: 200, y: 300 }, { x: 500, y: 500 });
+    fireEvent.keyDown(window, { key: "с", code: "KeyC", ctrlKey: true });
+    await waitFor(() => expect(pedido("capture_still")).toHaveLength(1));
+    expect(pedido("capture_still")[0].args).toMatchObject({ action: "copy" });
+    expect(pedido("copy_color")).toHaveLength(0);
+  });
 });
 
 /**

@@ -34,6 +34,7 @@ import {
 } from "../../lib/types";
 import { BarraAnotar } from "./BarraAnotar";
 import { TECLA_COPIAR_TEXTO, TECLA_TAPAR_DATOS, herramientaDeTecla } from "./teclas";
+import { letraDeTecla } from "../../lib/letraDeTecla";
 import { CapaAnotaciones } from "./CapaAnotaciones";
 import { CapaEstudio } from "./CapaEstudio";
 import { CapaRecorte } from "./CapaRecorte";
@@ -631,7 +632,7 @@ export function EditorApp({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === "INPUT") return;
-      const key = e.key.toLowerCase();
+      const key = letraDeTecla(e);
       if (e.key === " ") {
         e.preventDefault();
         togglePlay();

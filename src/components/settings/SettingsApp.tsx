@@ -23,6 +23,7 @@ import {
   type CamaraConectada,
 } from "../../lib/ipc";
 import { useT } from "../../lib/i18n";
+import { letraDeTecla } from "../../lib/letraDeTecla";
 import { Historial } from "../historial/Historial";
 import {
   EVENTS,
@@ -182,7 +183,7 @@ export function SettingsApp({ onVerBienvenida, arrancarTour = false }: SettingsA
   // Con el tour delante no: el tour tapa la ventana y el buscador saldría debajo.
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "f" && !enTour.current) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && letraDeTecla(e) === "f" && !enTour.current) {
         e.preventDefault();
         setPaleta(true);
       }
