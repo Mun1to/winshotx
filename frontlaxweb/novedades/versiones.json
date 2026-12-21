@@ -1,6 +1,25 @@
 {
   "versiones": [
     {
+      "version": "0.6.5",
+      "desde": "0.6.4",
+      "fecha": "2026-12-21",
+      "es": {
+        "titulo": "Menos memoria en reposo y atajos con cualquier teclado",
+        "puntos": [
+          "**En reposo, winshotx gasta mucha menos memoria.** Unos segundos después de cerrar una captura, las páginas que tiene preparadas para que el atajo abra al instante pasan a modo de poca memoria, y se despiertan al pulsar el atajo. Con tres pantallas, de unos 232 MB a unos 35 MB, y el atajo tarda lo mismo.",
+          "**Los atajos de una letra funcionan con cualquier idioma de teclado.** Con el teclado en ruso, griego o hebreo, Ctrl+C, la T del texto, la X de la proporción y las demás no hacían nada; ahora van por el sitio de la tecla."
+        ]
+      },
+      "en": {
+        "titulo": "Less memory at rest and shortcuts with any keyboard",
+        "puntos": [
+          "**winshotx uses far less memory at rest.** A few seconds after a capture closes, the pages it keeps ready so the shortcut opens instantly switch to low-memory mode, and they wake up when you press the shortcut. With three screens, from about 232 MB to about 35 MB, and the shortcut is just as fast.",
+          "**Single-key shortcuts work with any keyboard layout.** With a Russian, Greek or Hebrew layout, Ctrl+C, T for text, X for the ratio and the rest did nothing; now they go by the key's position."
+        ]
+      }
+    },
+    {
       "version": "0.6.4",
       "desde": "0.6.3",
       "fecha": "2026-12-18",
