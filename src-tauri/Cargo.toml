@@ -47,6 +47,11 @@ quircs = "0.10"
 # S5 (scroll)
 
 [target.'cfg(windows)'.dependencies]
+# El nivel de memoria de las paginas escondidas (`memoria.rs`): la interfaz `ICoreWebView2_19` y el
+# `Interface::cast` de la misma version de windows-core con la que la trae Tauri (0.61), distinta de
+# la `windows` 0.62 de abajo. Las dos ya estan en el Cargo.lock: no entra nada nuevo.
+webview2-com = "0.38"
+windows-core-061 = { package = "windows-core", version = "0.61" }
 windows-capture = "2"
 clipboard-win = "5"
 # El `.join()` que espera a un `IAsyncOperation` de WinRT vive en un trait de este crate,
