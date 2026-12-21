@@ -217,6 +217,7 @@ pub fn open_overlays(app: &AppHandle, intent: OverlayIntent) -> Result<()> {
         return Ok(());
     };
     crate::crono::marca("atajo");
+    crate::memoria::despertar(app);
     *state.intent.write() = intent;
 
     // La espera es solo del atajo de capturar, aunque el overlay sea el mismo. Al grabar,
@@ -445,6 +446,7 @@ fn preparar_overlay(app: &AppHandle, state: &AppState, monitor: &MonitorInfo) ->
         // #20, y no hay forma de que su `overlay_listo` llegue y se ensenne todavia apartada,
         // que seria una ventana invisible a pantalla completa quedandose el raton. Cuesta unos
         // 0,35 ms por ventana (medido el 25-nov-2026), el 0,3 % de lo que tarda el atajo.
+        crate::memoria::al_usar(&existente);
         crate::platform::window_style::apartada_de_la_vista(&existente, false);
         if let Ok(payload) = crate::commands::build_overlay_payload(state, monitor.id) {
             let _ = existente.emit_to(label.as_str(), crate::EVENT_OVERLAY_SHOW, payload);
@@ -859,6 +861,9 @@ pub fn precrear_overlays(app: &AppHandle) {
         // Y apartada de la vista hasta la primera captura, como entre captura y captura.
         crate::platform::window_style::apartada_de_la_vista(&window, true);
     }
+    // Y con las paginas ya montadas, en bajo: con tres pantallas son unos 170 MB de memoria en uso
+    // que nadie esta tocando hasta el primer atajo (issue #27).
+    crate::memoria::bajar_las_escondidas(app, generacion_actual(), crate::memoria::AL_ARRANCAR);
 }
 
 /// Si el error es el portal diciendo que no (sin permiso, o el dialogo que no pudo salir), y no
@@ -948,6 +953,8 @@ pub fn close_overlays(app: &AppHandle) {
         // si ya hay otra captura en marcha, no vacie la nueva.
         let _ = window.emit_to(label.as_str(), crate::EVENT_OVERLAY_HIDE, generacion);
     }
+    // Unos segundos despues, y si no ha empezado otra captura, las paginas aparcadas en bajo.
+    crate::memoria::bajar_las_escondidas(app, generacion, crate::memoria::TRAS_CERRAR);
 }
 
 /// Donde aparcar el overlay de ESE monitor: fuera de todas las pantallas, pero de forma
@@ -1426,6 +1433,7 @@ fn sitio_del_ancla(region: Rect, monitor: Option<MonitorSitio>) -> (i32, i32) {
 pub fn show_settings(app: &AppHandle) -> Result<()> {
     crate::crono::marca("ajustes-pedidos");
     if let Some(window) = app.get_webview_window("main") {
+        crate::memoria::al_usar(&window);
         window.show()?;
         let _ = window.unminimize();
         let _ = window.set_focus();

@@ -29,6 +29,7 @@ import {
 } from "../../lib/tramo";
 import { anadir, bloqueNuevo, cambiar, estirar, mover, NIVEL_NUEVO, quitar } from "../../lib/zooms";
 import { useT } from "../../lib/i18n";
+import { letraDeTecla } from "../../lib/letraDeTecla";
 import { AjustesDelTrozo, AjustesDelZoom } from "./AjustesDeLaPista";
 import { AjustesDeLaTapa, PistaDeTapar } from "./PistaDeTapar";
 import { quitarTapa } from "../../lib/tapar";
@@ -385,7 +386,7 @@ export function LineaDeTiempo({
   useEffect(() => {
     if (!conCortes) return;
     const tecla = (e: KeyboardEvent) => {
-      if (e.key.toUpperCase() !== TECLA_CORTAR || e.altKey || e.shiftKey || e.repeat) return;
+      if (letraDeTecla(e).toUpperCase() !== TECLA_CORTAR || e.altKey || e.shiftKey || e.repeat) return;
       const donde = e.target as HTMLElement | null;
       if (donde?.tagName === "INPUT" || donde?.tagName === "TEXTAREA" || donde?.isContentEditable) return;
       e.preventDefault();

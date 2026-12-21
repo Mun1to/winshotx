@@ -3,6 +3,7 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Copy, Download, Type, X } from "lucide-react";
 import { copyPinned, pinnedText, savePinned } from "../../lib/ipc";
+import { letraDeTecla } from "../../lib/letraDeTecla";
 import { DURA_CON_ORDEN, partirOrden, tError, useT } from "../../lib/i18n";
 import { TextoDeAviso } from "../ui/Orden";
 
@@ -63,7 +64,7 @@ export function PinWindow({ imagen }: { imagen: string }) {
     // Escape cierra, que es lo que hace todo lo demas de winshotx. Las otras tres son las
     // mismas teclas que en la barra de captura.
     const alPulsar = (e: KeyboardEvent) => {
-      const tecla = e.key.toLowerCase();
+      const tecla = letraDeTecla(e);
       if (e.key === "Escape") {
         cerrar();
       } else if ((e.ctrlKey || e.metaKey) && tecla === "c") {

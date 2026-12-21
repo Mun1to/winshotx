@@ -10,6 +10,8 @@ mod exporter;
 mod hotkeys;
 // S44 (Linux, grabar): el servidor de 127.0.0.1 por el que el editor lee el video y el sonido.
 mod medios;
+// Issue #27: menos memoria con las paginas escondidas.
+mod memoria;
 mod platform;
 pub mod record;
 mod recorder;
@@ -448,6 +450,11 @@ pub fn run() {
                 if window.label() == "main" {
                     api.prevent_close();
                     let _ = window.hide();
+                    memoria::bajar_las_escondidas(
+                        window.app_handle(),
+                        windows_mgr::generacion_actual(),
+                        memoria::AL_ARRANCAR,
+                    );
                 }
             }
         })
