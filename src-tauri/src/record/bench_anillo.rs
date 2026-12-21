@@ -102,6 +102,10 @@ mod tests {
         /// S29: textura guardada, comparar en la GPU, solo las zonas que cambian,
         /// `ImagenDelAnillo`.
         Nueva,
+        /// Issue #28: lo de S29 para saber si algo cambio, pero lo que cambia no baja a la CPU:
+        /// se copia en la tarjeta a una textura del codificador y se guarda en H.264
+        /// (`anillo_video::AnilloVideo`).
+        Video,
     }
 
     /// Que se graba: la pantalla de mentira (sin tocar la de nadie) o una pantalla de verdad.
@@ -156,6 +160,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("winshotx-s29-anillo-{version:?}"));
         let _ = std::fs::remove_dir_all(&dir);
         let mut anillo = Anillo::nuevo(&dir, 60_000, fps, crate::record::buffer::bytes_max(60, fps, ANCHO, ALTO)).unwrap();
+        let mf = crate::record::anillo_video::MfEnHilo::nuevo();
+        let mut video = (version == Version::Video).then(|| {
+            crate::record::anillo_video::AnilloVideo::nuevo(&dir.join("video"), 60_000, fps, (ANCHO, ALTO), (ANCHO, ALTO)).unwrap()
+        });
         let reciclados = win::Reciclados::default();
         let (sender, receiver) = std::sync::mpsc::channel::<CapturedFrame>();
         let stop = Arc::new(AtomicBool::new(false));
@@ -168,7 +176,8 @@ mod tests {
             min_interval_ms: 0,
             start: Instant::now(),
             reciclados: reciclados.clone(),
-            solo_cambios: version == Version::Nueva,
+            solo_cambios: version != Version::Vieja,
+            video: (version == Version::Video).then(crate::record::anillo_video::SinVideo::default),
         };
         enum Control {
             Vieja(crate::record::viejo_s29::Control),
@@ -178,11 +187,13 @@ mod tests {
             (Version::Vieja, Some(p), _) => {
                 Control::Vieja(crate::record::viejo_s29::start_window(p.hwnd, ANCHO, ALTO, true, fps, flags))
             }
-            (Version::Nueva, Some(p), _) => Control::Nueva(win::start_window(p.hwnd, true, fps, flags).expect("no arranca")),
+            (Version::Nueva | Version::Video, Some(p), _) => {
+                Control::Nueva(win::start_window(p.hwnd, true, fps, flags).expect("no arranca"))
+            }
             (Version::Vieja, None, Some(m)) => {
                 Control::Vieja(crate::record::viejo_s29::start(region, (m.x, m.y), true, fps, flags))
             }
-            (Version::Nueva, None, Some(m)) => {
+            (Version::Nueva | Version::Video, None, Some(m)) => {
                 Control::Nueva(win::start(region, (m.x, m.y), true, fps, flags).expect("no arranca"))
             }
             _ => unreachable!(),
@@ -191,7 +202,7 @@ mod tests {
         let mut m = Medida { cpu: 0.0, recibidos: 0, con_zonas: 0, guardados: 0, bytes: 0 };
 
         // Lo mismo que hace `replay::Cocina::trabajar` con cada tanda, en las dos versiones.
-        let mut tragar = |primero: CapturedFrame, anillo: &mut Anillo, m: &mut Medida| {
+        let mut tragar = |primero: CapturedFrame, anillo: &mut Anillo, m: &mut Medida, video: &mut Option<crate::record::anillo_video::AnilloVideo>| {
             let mut lote = vec![primero];
             while let Ok(siguiente) = receiver.try_recv() {
                 lote.push(siguiente);
@@ -214,6 +225,14 @@ mod tests {
                     }
                     reciclados.devolver(rgba);
                 }
+                Version::Video => {
+                    let video = video.as_mut().expect("sin anillo de video");
+                    for f in lote {
+                        let fotograma = f.video.expect("la captura ha dejado el video: el banco no mide lo que dice");
+                        video.escribir(&fotograma.muestra, &fotograma.tarjeta, f.ts_ms).expect("el codificador ha fallado");
+                        m.guardados += 1;
+                    }
+                }
                 Version::Nueva => {
                     let desde = lote.iter().rposition(|f| f.zonas.is_none()).unwrap_or(0);
                     for (i, f) in lote.into_iter().enumerate() {
@@ -231,23 +250,32 @@ mod tests {
         while calentando.elapsed() < Duration::from_secs(1) {
             if let Ok(f) = receiver.recv_timeout(Duration::from_millis(50)) {
                 let mut basura = Medida { cpu: 0.0, recibidos: 0, con_zonas: 0, guardados: 0, bytes: 0 };
-                tragar(f, &mut anillo, &mut basura);
+                tragar(f, &mut anillo, &mut basura, &mut video);
             }
         }
-        let bytes0 = anillo.escritos();
+        let escritos = |anillo: &Anillo, video: &Option<crate::record::anillo_video::AnilloVideo>| {
+            video.as_ref().map_or_else(|| anillo.escritos(), |v| v.escritos())
+        };
+        let bytes0 = escritos(&anillo, &video);
         let cpu0 = cpu_del_proceso();
         let pintor = || pantalla.as_ref().map_or(Duration::ZERO, Pantalla::cpu_pintor);
         let pintor0 = pintor();
         let t0 = Instant::now();
         while t0.elapsed() < Duration::from_secs(segundos) {
             if let Ok(f) = receiver.recv_timeout(Duration::from_millis(50)) {
-                tragar(f, &mut anillo, &mut m);
+                tragar(f, &mut anillo, &mut m, &mut video);
             }
         }
+        traza("medido");
         let real = t0.elapsed().as_secs_f64();
         let cpu = (cpu_del_proceso() - cpu0).as_secs_f64() - (pintor() - pintor0).as_secs_f64();
         m.cpu = cpu / real;
-        m.bytes = anillo.escritos() - bytes0;
+        m.bytes = escritos(&anillo, &video) - bytes0;
+        if let Some(video) = &video {
+            if let Some((nombre, por_tarjeta)) = video.codificador() {
+                assert!(por_tarjeta, "el codificador ({nombre}) no es el de la tarjeta");
+            }
+        }
         stop.store(true, Ordering::Relaxed);
         match control {
             Control::Vieja(c) => {
@@ -257,9 +285,48 @@ mod tests {
                 let _ = c.stop();
             }
         }
+        traza("captura parada");
         while receiver.try_recv().is_ok() {}
+        if let Some(video) = video {
+            video.limpiar();
+        }
+        traza("anillo limpio");
         anillo.limpiar();
+        drop(mf);
+        traza("media foundation suelto");
         m
+    }
+
+    /// Con `WINSHOTX_TRAZA`, por donde va el banco (para cazar donde revienta).
+    fn traza(paso: &str) {
+        if std::env::var_os("WINSHOTX_TRAZA").is_some() {
+            eprintln!("[banco] {paso}");
+        }
+    }
+
+    /// Una escena y una version sueltas, dos vueltas seguidas en el mismo proceso, con su traza:
+    /// `WINSHOTX_ESCENA` (Raton de fabrica, Quieta, Parpadeo, Video o Todo) y `WINSHOTX_VERSION`
+    /// (Video de fabrica, o Nueva para el de QOI). Las dos vueltas son a proposito: la segunda
+    /// reventaba cuando Media Foundation se apagaba entre una y otra (ver `MfEnHilo`).
+    #[test]
+    #[ignore = "abre una ventana invisible detras de todo y la graba"]
+    fn sondear_una_escena() {
+        use crate::record::banco_ventana::Escena;
+        let escena = match std::env::var("WINSHOTX_ESCENA").as_deref() {
+            Ok("Quieta") => Escena::Quieta,
+            Ok("Parpadeo") => Escena::Parpadeo,
+            Ok("Video") => Escena::Video,
+            Ok("Todo") => Escena::Todo,
+            _ => Escena::Raton,
+        };
+        let version = if std::env::var("WINSHOTX_VERSION").as_deref() == Ok("Nueva") { Version::Nueva } else { Version::Video };
+        for vuelta in 1..=2 {
+            let m = correr_el_anillo(Fuente::Mentira(escena), version, 2);
+            println!("{escena:?} {version:?} vuelta {vuelta}: {:.3} nucleos, {} recibidos, {} guardados, {} KB", m.cpu, m.recibidos, m.guardados, m.bytes / 1024);
+            if escena != Escena::Quieta {
+                assert!(m.guardados > 0, "en la vuelta {vuelta} no se ha guardado nada");
+            }
+        }
     }
 
     /// **S29: lo que gasta el anillo antes y despues, sin grabar la pantalla de nadie.**
@@ -292,6 +359,45 @@ mod tests {
                         m.guardados as f64 / s,
                         m.bytes as f64 / 1024.0 / s,
                         m.con_zonas
+                    );
+                }
+            }
+        }
+    }
+
+    /// **Issue #28: lo que gasta el anillo en video frente al de QOI, sin grabar la pantalla de
+    /// nadie.** Los dos graban la pantalla de mentira (`banco_ventana`, invisible, detras de
+    /// todo) con la captura de Windows de verdad, a 60 fps y 1920x1080, por turnos y en varias
+    /// tandas por el ruido del PC. La CPU es la del proceso entero (tambien los hilos de Media
+    /// Foundation y del codificador) menos la del pintor; el disco, lo escrito por segundo.
+    ///
+    ///     cargo test --release --lib medir_el_anillo_en_video -- --ignored --nocapture --test-threads=1
+    ///
+    /// `WINSHOTX_SEGUNDOS` (5 de fabrica) y `WINSHOTX_TANDAS` (2) lo alargan.
+    #[test]
+    #[ignore = "abre una ventana invisible detras de todo y la graba; es una medida"]
+    fn medir_el_anillo_en_video_sin_pantalla() {
+        use crate::record::banco_ventana::Escena;
+        let numero = |nombre: &str, de_fabrica: u64| std::env::var(nombre).ok().and_then(|s| s.parse().ok()).unwrap_or(de_fabrica);
+        let (segundos, tandas) = (numero("WINSHOTX_SEGUNDOS", 5), numero("WINSHOTX_TANDAS", 2));
+        println!(
+            "{:<10} {:<6} {:>6} {:>9} {:>9} {:>9} {:>10}",
+            "escena", "vers.", "tanda", "nucleos", "recib/s", "guard/s", "KB/s disco"
+        );
+        for escena in [Escena::Quieta, Escena::Parpadeo, Escena::Raton, Escena::Video, Escena::Todo] {
+            for tanda in 1..=tandas {
+                for version in [Version::Nueva, Version::Video] {
+                    let m = correr_el_anillo(Fuente::Mentira(escena), version, segundos);
+                    let s = segundos as f64;
+                    println!(
+                        "{:<10} {:<6} {:>6} {:>9.3} {:>9.1} {:>9.1} {:>10.0}",
+                        format!("{escena:?}"),
+                        if version == Version::Video { "video" } else { "QOI" },
+                        tanda,
+                        m.cpu,
+                        m.recibidos as f64 / s,
+                        m.guardados as f64 / s,
+                        m.bytes as f64 / 1024.0 / s,
                     );
                 }
             }
@@ -762,6 +868,7 @@ mod tests {
                     start: Instant::now(),
                     reciclados: reciclados.clone(),
                     solo_cambios: false,
+                    video: None,
                 },
             )
             .expect("no ha arrancado la captura");

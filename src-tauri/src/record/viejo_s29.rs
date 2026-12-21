@@ -89,6 +89,7 @@ impl GraphicsCaptureApiHandler for CapturaVieja {
             bgra: data,
             ts_ms,
             zonas: None,
+            video: None,
         });
         Ok(())
     }

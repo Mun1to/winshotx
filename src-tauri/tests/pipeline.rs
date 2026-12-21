@@ -234,6 +234,7 @@ fn la_grabacion_en_vivo_entrega_fotogramas_recortados() {
             start: std::time::Instant::now(),
             reciclados: Default::default(),
             solo_cambios: false,
+            video: None,
         },
     )
     .expect("no se ha podido iniciar la captura");
@@ -295,6 +296,7 @@ fn de_la_pantalla_al_gif_y_al_mp4() {
             start: std::time::Instant::now(),
             reciclados: Default::default(),
             solo_cambios: false,
+            video: None,
         },
     )
     .expect("no se ha podido iniciar la captura");

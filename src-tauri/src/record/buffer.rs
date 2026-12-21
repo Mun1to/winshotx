@@ -536,7 +536,7 @@ impl ImagenDelAnillo {
 pub struct Copia(Arc<AtomicUsize>);
 
 impl Copia {
-    fn nueva(contador: &Arc<AtomicUsize>) -> Self {
+    pub(crate) fn nueva(contador: &Arc<AtomicUsize>) -> Self {
         contador.fetch_add(1, Ordering::AcqRel);
         Self(Arc::clone(contador))
     }

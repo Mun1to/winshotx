@@ -75,6 +75,9 @@ pub struct CapturedFrame {
     /// tirar uno es quedarse con un trozo de pantalla viejo para siempre (hasta el siguiente
     /// entero).
     pub zonas: Option<Vec<Parche>>,
+    /// Issue #28: con `CaptureFlags::video`, el fotograma entero no viene en `bgra` (que va
+    /// vacio) sino aqui, en una textura de la tarjeta camino del codificador de video.
+    pub video: Option<super::anillo_video::FotogramaDeVideo>,
 }
 
 #[derive(Clone)]
@@ -99,6 +102,10 @@ pub struct CaptureFlags {
     /// en la que solo se mueve el raton. La grabacion normal no: su codificador quiere el
     /// fotograma entero en cada vuelta.
     pub solo_cambios: bool,
+    /// Issue #28: el anillo en video. Puesto (y mientras su interruptor no diga lo contrario),
+    /// lo que cambia no se lee a la CPU: se copia de textura a textura en la tarjeta y va al
+    /// codificador de video (`CapturedFrame::video`). Solo lo pide el anillo de Windows.
+    pub video: Option<super::anillo_video::SinVideo>,
 }
 
 /// Bufers de fotograma que van y vuelven, para no reservar ocho megabytes nuevos sesenta
@@ -185,6 +192,13 @@ pub struct RegionCapture {
     /// Si crear el comparador fallo una vez, no se reintenta en cada fotograma: se sigue
     /// leyendo entero, como siempre.
     sin_comparador: bool,
+    /// Con `CaptureFlags::video`: la tarjeta de esta captura, ya prestada al codificador, y
+    /// las texturas en las que se le dejan los fotogramas. Se crean con el primero.
+    video: Option<(Arc<super::anillo_video::Tarjeta>, super::anillo_video::Piscina)>,
+    /// Si el ultimo fotograma fue a la tarjeta: al volver a la CPU, el primero va entero.
+    en_video: bool,
+    /// Cuantos se han saltado por no quedar texturas libres (el codificador va por detras).
+    saltados: u64,
 }
 
 impl GraphicsCaptureApiHandler for RegionCapture {
@@ -198,6 +212,9 @@ impl GraphicsCaptureApiHandler for RegionCapture {
             lector: None,
             comparador: None,
             sin_comparador: false,
+            video: None,
+            en_video: false,
+            saltados: 0,
         })
     }
 
@@ -238,13 +255,31 @@ impl GraphicsCaptureApiHandler for RegionCapture {
         }
         let pedido = ((x2 - x1) as usize, (y2 - y1) as usize);
         let hay = (hasta_x - x1, hasta_y - y1);
-        if self.lector.as_ref().is_none_or(|l| (l.ancho, l.alto) != hay) {
+        let entera = hay == (pedido.0 as u32, pedido.1 as u32);
+
+        // Issue #28: a la tarjeta (el anillo en video) o a la CPU (todo lo demas, y el anillo
+        // si el video no vale). El codificador no puede cambiar de medida a mitad: si la
+        // pantalla cambia de resolucion, el anillo sigue en QOI.
+        let quiere_video = self.flags.video.as_ref().is_some_and(|sin| !sin.puesto());
+        if quiere_video && !entera {
+            eprintln!("[captura] la pantalla ha cambiado de medida: el anillo sigue sin video");
+            self.dejar_el_video();
+        }
+        let a_la_tarjeta = quiere_video && entera;
+        if self.en_video && !a_la_tarjeta {
+            // El anillo de QOI empieza vacio: lo primero que le llegue tiene que ir entero.
+            self.en_video = false;
+            self.video = None;
+            if let Some(comparador) = self.comparador.as_mut() {
+                comparador.olvidar();
+            }
+        }
+        if !a_la_tarjeta && self.lector.as_ref().is_none_or(|l| (l.ancho, l.alto) != hay) {
             self.lector = Some(Lector::nuevo(frame, hay.0, hay.1)?);
         }
 
         // Que se lee: solo lo que cambio, o todo. El comparador solo cuando se pidio y la
         // region esta entera (una ventana que encogio va entera, rellena de negro).
-        let entera = hay == (pedido.0 as u32, pedido.1 as u32);
         if self.flags.solo_cambios && entera && !self.sin_comparador {
             if self.comparador.as_ref().is_none_or(|c| c.medida() != hay) {
                 match Comparador::nuevo(frame.device(), frame.desc().Format, hay.0, hay.1) {
@@ -274,6 +309,38 @@ impl GraphicsCaptureApiHandler for RegionCapture {
             },
             None => None,
         };
+        let elapsed = now.duration_since(self.flags.start).as_millis() as u64;
+        let ts_ms = elapsed.saturating_sub(self.flags.paused_ms.load(Ordering::Relaxed));
+
+        if a_la_tarjeta {
+            match self.a_la_tarjeta(frame, (x1, y1), hay) {
+                Ok(Some(video)) => {
+                    self.last_emit = Some(now);
+                    self.en_video = true;
+                    let _ = self.flags.sender.send(CapturedFrame { bgra: Vec::new(), ts_ms, zonas: None, video: Some(video) });
+                }
+                Ok(None) => {
+                    // El codificador va por detras y no queda textura libre. Este se salta, y
+                    // el siguiente va entero aunque no cambie nada: si no, lo que cambio aqui
+                    // se quedaria fuera hasta que algo volviera a moverse.
+                    self.saltados += 1;
+                    if self.saltados % 300 == 1 {
+                        eprintln!("[captura] {} fotogramas saltados: el codificador de video no da abasto", self.saltados);
+                    }
+                    if let Some(comparador) = self.comparador.as_mut() {
+                        comparador.olvidar();
+                    }
+                }
+                Err(error) => {
+                    eprintln!("[captura] el video de la tarjeta ha fallado, el anillo sigue sin video: {error}");
+                    self.dejar_el_video();
+                    if let Some(comparador) = self.comparador.as_mut() {
+                        comparador.olvidar();
+                    }
+                }
+            }
+            return Ok(());
+        }
         self.last_emit = Some(now);
 
         // De donde se lee: de la copia que ya hizo el comparador (la region recortada, en
@@ -289,12 +356,11 @@ impl GraphicsCaptureApiHandler for RegionCapture {
             verificacion::comparar(frame, lector, (x1, y1));
         }
 
-        let elapsed = now.duration_since(self.flags.start).as_millis() as u64;
-        let ts_ms = elapsed.saturating_sub(self.flags.paused_ms.load(Ordering::Relaxed));
         let _ = self.flags.sender.send(CapturedFrame {
             bgra: data,
             ts_ms,
             zonas,
+            video: None,
         });
         Ok(())
     }
@@ -302,6 +368,66 @@ impl GraphicsCaptureApiHandler for RegionCapture {
     fn on_closed(&mut self) -> std::result::Result<(), Self::Error> {
         self.flags.stop.store(true, Ordering::Relaxed);
         Ok(())
+    }
+}
+
+impl RegionCapture {
+    /// Copia la region del fotograma a una textura libre del codificador, sin salir de la
+    /// tarjeta, y la deja lista para mandar. `None` si no queda ninguna libre.
+    ///
+    /// La region sale de la copia que ya hizo el comparador (recortada, en 0,0, de la misma
+    /// medida y formato que las del codificador), o del fotograma de Windows si no lo hay.
+    /// **Despues, `Flush`**: el codificador lee la textura desde sus hilos, y sin el lee lo de
+    /// antes de la copia y graba negro (`anillo_video::Trozo::escribir`).
+    fn a_la_tarjeta(
+        &mut self,
+        frame: &Frame,
+        (x1, y1): (u32, u32),
+        (ancho, alto): (u32, u32),
+    ) -> crate::error::Result<Option<super::anillo_video::FotogramaDeVideo>> {
+        use super::anillo_video::{FotogramaDeVideo, Piscina, Tarjeta};
+        use windows::Win32::Graphics::Direct3D11::D3D11_BOX;
+
+        if self.video.as_ref().is_none_or(|(_, piscina)| (piscina.ancho, piscina.alto) != (ancho, alto)) {
+            // La tarjeta de la captura, tal cual: el codificador la acepta sin el soporte de video
+            // con el que la crea el banco (`la_textura_de_la_captura_llega_al_codificador_...`).
+            let tarjeta = Arc::new(Tarjeta::de(frame.device())?);
+            let piscina = Piscina::nueva(&tarjeta, ancho, alto)?;
+            self.video = Some((tarjeta, piscina));
+        }
+        let (tarjeta, piscina) = self.video.as_ref().expect("se acaba de crear");
+        // El procesador de video las suelta enseguida: se espera un poco antes de saltar este.
+        let mut libre = None;
+        for _ in 0..10 {
+            libre = piscina.coger()?;
+            if libre.is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        let Some((muestra, destino)) = libre else {
+            return Ok(None);
+        };
+        let contexto = frame.device_context();
+        unsafe {
+            match self.comparador.as_ref().and_then(Comparador::ultimo) {
+                Some(region) => contexto.CopyResource(&destino, region),
+                None => {
+                    let caja = D3D11_BOX { left: x1, top: y1, front: 0, right: x1 + ancho, bottom: y1 + alto, back: 1 };
+                    contexto.CopySubresourceRegion(&destino, 0, 0, 0, 0, frame.as_raw_texture(), 0, Some(&caja));
+                }
+            }
+            contexto.Flush();
+        }
+        Ok(Some(FotogramaDeVideo { muestra, tarjeta: tarjeta.clone() }))
+    }
+
+    /// Deja el video para el resto de la captura: el anillo vuelve a QOI.
+    fn dejar_el_video(&mut self) {
+        if let Some(sin_video) = &self.flags.video {
+            sin_video.poner();
+        }
+        self.video = None;
     }
 }
 
@@ -637,6 +763,7 @@ mod tests {
                 start: Instant::now(),
                 reciclados: Reciclados::default(),
                 solo_cambios: false,
+                video: None,
             },
         )
         .expect("no se ha podido arrancar la captura");
@@ -699,6 +826,7 @@ mod tests {
                 start: Instant::now(),
                 reciclados: Reciclados::default(),
                 solo_cambios: false,
+                video: None,
             },
         )
         .expect("no se ha podido arrancar la captura de la ventana");
