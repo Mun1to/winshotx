@@ -1617,3 +1617,52 @@ Dos cosas que despistan al medirlo:
 
 Quién guarda cada mega lo dice Chromium: `Tracing.start` con `disabled-by-default-memory-infra`,
 `Tracing.requestMemoryDump` y leer los `allocators` de cada proceso.
+
+## 59. Las páginas aparcadas gastan lo mismo quietas que en uso, y `MemoryUsageTargetLevel` lo arregla sin cerrarlas
+
+Issue #27 (gothprince, 2026-12): «más de 200 MB en segundo plano, por WebView2». Tenía razón. Con
+tres pantallas winshotx en reposo, recién abierta y sin hacer nada, tenía **232 MB de memoria en
+uso** (la columna «Memoria» del Administrador de tareas, `WorkingSetPrivate`): 89 el proceso de la
+gráfica, 76 las cuatro páginas (una por pantalla, más Ajustes escondida), 29 el navegador, 28 el
+propio `winshotx.exe` y 10 los de utilidad. Todo eso para que el atajo salga en 0,3 s.
+
+Lo que lo arregla es decirle a cada página aparcada que está inactiva:
+`ICoreWebView2_19::put_MemoryUsageTargetLevel(LOW)`, y devolverla a `NORMAL` al usarla (no vuelve
+sola). Edge suelta cachés y devuelve a Windows lo que la página no toca, sin parar sus scripts y sin
+cerrarla. Está en `memoria.rs`: tres segundos después de cerrar una captura (8 al arrancar), si no ha
+empezado otra, las páginas de la captura y la de Ajustes escondida pasan a bajo, y `winshotx.exe` le
+suelta a Windows su conjunto de trabajo (`SetProcessWorkingSetSize(-1, -1)`). Al pulsar el atajo,
+antes de congelar nada, las de la captura vuelven a normal (`despertar`), así que recuperan sus
+páginas mientras se hace la foto de las pantallas.
+
+Tres pasadas, tres pantallas, en release, la copia de antes y la de ahora a la vez (medianas):
+
+| | antes | ahora |
+|---|---|---|
+| en reposo, recién abierta | 232 MB | 35 MB |
+| tras 10 capturas y 40 s quieta | 258 MB | 23 MB |
+| atajo, una captura cada minuto (pulsar → todas las pantallas pintadas) | 311 ms | 312 ms |
+
+Cosas que no son obvias:
+
+- **Baja la memoria en uso, no la «confirmada» (commit):** esa se queda en unos 330 MB. Lo quitado
+  pasa a la lista de espera de Windows y vuelve sin ir a disco; es lo mismo que haría Windows solo si
+  le faltara memoria, pero lo hace ya. Quien mire la columna «Confirmado» no ve el cambio.
+- **El nivel bajo hay que aplicarlo con la ventana ya quieta.** Si se pone en el mismo instante de
+  cerrar, la página aún está soltando su lienzo. Y si empieza otra captura mientras tanto, `generacion`
+  cambia y no se baja nada (con capturas seguidas, una ráfaga, nunca llega a bajar entre una y otra).
+- **El atajo no pierde nada en la mediana, y alguna captura tras un rato quieta puede ir unos 30 a 60
+  ms más lenta.** Medianas de antes contra ahora, con una captura de cada copia cada 15 s, 33 s y 66 s:
+  317 contra 317, 305 contra 315 y 311 contra 312 ms (la última, con la versión final; ±25 ms de ruido
+  entre capturas). La primera captura tras arrancar y quedarse quieta fue 33 ms más lenta en la tanda
+  final y la segunda 62 (380 y 372 contra 347 y 310), y en una tanda de 4 capturas cada 93 s la mediana
+  salió 361 contra 305: es lo que cuesta traer de vuelta las páginas. Por eso `despertar` las sube en
+  el instante de pulsar el atajo, antes de congelar nada. Si alguien nota el atajo más lento tras un
+  rato sin usarlo, es lo primero que mirar.
+- **No sirve fijarse en la memoria de uno solo.** La winshotx instalada de Munito, tras horas
+  quieta, enseñaba 53 MB: Windows ya había recortado las páginas por su cuenta. Con la memoria
+  libre sobrando (como aquí), no lo hace nunca, y de ahí los 200 MB de quien abrió la issue.
+- **Midiéndolo sin enseñar nada:** el overlay se prepara y se pinta aparcado, y lo que lo pone
+  delante es `ensennar_overlay`. Con un gancho local que sale ahí al principio (no se versiona), se
+  pueden hacer 10 capturas de verdad con `winshotx.exe --capture` y `--cancel` sin que salga una sola
+  ventana en el escritorio de nadie. El banco, con su LEEME y el gancho, está en `C:\proyectos\_encargos\winshotx\0.6.5\banco-memoria-27\`.
