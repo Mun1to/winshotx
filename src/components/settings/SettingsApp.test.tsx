@@ -789,6 +789,18 @@ describe("elegir pantalla y calidad", () => {
   });
 
   /**
+   * Issue #28: con el codificador de la tarjeta, el anillo guarda en vídeo y el techo es el
+   * pico del codificador. Lo mismo de fábrica (30 s a 15 fps en 1920 × 1080) pasa de 987 MB a
+   * 26: 6,2 Mbps de pico por los 30 s y los 5 del trozo abierto (`anillo_video::bytes_max`).
+   */
+  it("en vídeo dice el techo del codificador, no el de fotograma a fotograma", async () => {
+    await abrirAjustes({ ...PARADO, enVideo: true }, TRES_PANTALLAS);
+    ir("Los últimos segundos");
+    expect(screen.getByText(/hasta 26,0 MB en disco/)).toBeInTheDocument();
+    expect(screen.queryByText(/hasta 98[0-9],\d MB en disco/)).toBeNull();
+  });
+
+  /**
    * «La pantalla 2» no dice nada si no sabes cuál es la 2. Enseñar el número EN esa
    * pantalla es la única forma que no admite duda, y es lo que pidió Munir al verlo.
    */

@@ -187,8 +187,24 @@ const ALTO_ANILLO = [
  */
 const PEOR_POR_PIXEL = 2_300_000 / (1920 * 1080);
 const TECHO = 4 * 1024 * 1024 * 1024;
-export const loQuePuedeOcupar = (segundos: number, fps: number, ancho: number, alto: number) =>
-  Math.min(ancho * alto * PEOR_POR_PIXEL * fps * segundos, TECHO);
+
+/**
+ * Issue #28: en vídeo H.264 (Windows con codificador en la tarjeta) el techo es el pico del
+ * codificador por los segundos, más el trozo de cinco segundos que se está escribiendo. Es
+ * `anillo_video::bytes_max` de Rust y tiene que dar lo mismo: media de 0,1 bits por píxel y
+ * fotograma (entre 2 y 30 Mbps) y pico del doble, que el codificador no deja pasar.
+ */
+const BITS_POR_PIXEL = 0.1;
+const MEDIA_MINIMA = 2_000_000;
+const PICO_MAXIMO = 60_000_000;
+const SEGUNDOS_DEL_TROZO = 5;
+const techoEnVideo = (segundos: number, fps: number, ancho: number, alto: number) => {
+  const media = Math.min(Math.max(ancho * alto * Math.max(fps, 1) * BITS_POR_PIXEL, MEDIA_MINIMA), PICO_MAXIMO / 2);
+  return Math.floor(Math.floor(media * 2) / 8) * (segundos + SEGUNDOS_DEL_TROZO);
+};
+
+export const loQuePuedeOcupar = (segundos: number, fps: number, ancho: number, alto: number, enVideo = false) =>
+  enVideo ? techoEnVideo(segundos, fps, ancho, alto) : Math.min(ancho * alto * PEOR_POR_PIXEL * fps * segundos, TECHO);
 
 /**
  * Lo que cuesta el anillo, dicho de las dos combinaciones que se midieron de verdad.
@@ -837,7 +853,13 @@ export function ApartadoUltimos({
             ancho: medidaGrabada.ancho,
             alto: medidaGrabada.alto,
             "tamaño": formatBytes(
-              loQuePuedeOcupar(settings.replaySeconds, settings.replayFps, medidaGrabada.ancho, medidaGrabada.alto),
+              loQuePuedeOcupar(
+                settings.replaySeconds,
+                settings.replayFps,
+                medidaGrabada.ancho,
+                medidaGrabada.alto,
+                replay.enVideo === true,
+              ),
             ),
           })}
           control={
