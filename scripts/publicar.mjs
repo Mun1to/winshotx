@@ -52,7 +52,8 @@ for (const archivo of [instalador, firma]) {
     console.error(`Falta ${archivo}`);
     console.error(
       "Compila antes con la clave de firma puesta:\n" +
-        '  TAURI_SIGNING_PRIVATE_KEY_PATH="$HOME/.tauri/winshotx.key" pnpm tauri build',
+        '  export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.tauri/winshotx.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""\n' +
+        "  pnpm tauri build",
     );
     process.exit(1);
   }
