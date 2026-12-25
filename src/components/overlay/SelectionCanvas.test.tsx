@@ -5,6 +5,7 @@
  * en un componente y acaban en otro: salir con Escape, y empezar a recortar justo donde
  * está la barra de arriba.
  */
+import { Profiler } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -192,6 +193,62 @@ describe("cerrada, no se queda con la imagen", () => {
     expect(lienzoPuesto()).toBeNull();
     // Y no le dice a Rust que la enseñe.
     expect(llamadas.some((l) => l.comando === "overlay_listo")).toBe(false);
+  });
+
+  /**
+   * Munito, 25-dic-2026: «se pone en negro la pantalla del portátil cuando lo uso». El lienzo se
+   * vaciaba con la lupa todavía puesta: con un movimiento del ratón pintado y su efecto por
+   * correr, la lupa dibujaba desde un lienzo de tamaño cero, el navegador lanzaba un error y
+   * React quitaba la página entera. Todas las capturas siguientes en esa pantalla salían en
+   * negro hasta reiniciar.
+   */
+  it("cerrada justo al mover el ratón, con la lupa puesta, la página sigue viva", async () => {
+    // Como el navegador de verdad: dibujar desde un lienzo de tamaño cero es un error.
+    HTMLCanvasElement.prototype.getContext = (() => ({
+      drawImage: (de: { width: number; height: number }) => {
+        if (de.width === 0 || de.height === 0) throw new Error("InvalidStateError: lienzo de 0");
+      },
+      getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) }),
+      clearRect: () => {},
+      beginPath: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      stroke: () => {},
+      strokeRect: () => {},
+    })) as unknown as HTMLCanvasElement["getContext"];
+    const conLupa = { ...PAYLOAD, settings: { ...AJUSTES, showMagnifier: true } };
+    responde("overlay_bootstrap", conLupa);
+
+    // El cierre llega entre el pintado del ratón y los efectos de ese pintado.
+    let cerrar = false;
+    const { container } = render(
+      <Profiler
+        id="overlay"
+        onRender={() => {
+          if (!cerrar) return;
+          cerrar = false;
+          queueMicrotask(() => emite(EVENTS.overlayHide, 1));
+        }}
+      >
+        <SelectionCanvas monitorId={1} />
+      </Profiler>,
+    );
+    await screen.findByLabelText("Foto");
+    const lienzo = lienzoPuesto()!;
+    const fondo = container.firstElementChild!;
+    // Sin `fireEvent`, que corre los efectos en el acto y no deja sitio a la carrera.
+    fondo.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: 300, clientY: 300 }));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(screen.getByText("300, 300")).toBeInTheDocument();
+    cerrar = true;
+    fondo.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: 320, clientY: 310 }));
+    await waitFor(() => expect(lienzo.width).toBe(0));
+
+    expect(container.firstElementChild, "la página se ha quedado vacía").not.toBeNull();
+    emite(EVENTS.overlayShow, { ...conLupa, generation: 3 });
+    await waitFor(() =>
+      expect(llamadas).toContainEqual({ comando: "overlay_listo", args: { monitorId: 1, generation: 3 } }),
+    );
   });
 });
 

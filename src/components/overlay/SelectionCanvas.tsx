@@ -632,22 +632,29 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
   const bootIdRef = useRef(0);
   /** La captura que tiene entre manos, para no hacer caso del cierre de una anterior. */
   const generacionRef = useRef(0);
-  /** El lienzo de la pantalla congelada, para poder vaciarlo. */
-  const lienzoRef = useRef<HTMLCanvasElement | null>(null);
 
-  /**
-   * Suelta la pantalla congelada (issue #26, «high memory use»).
-   *
-   * El lienzo se quedaba puesto hasta la captura siguiente, con la ventana aparcada. Y quitarlo
-   * del DOM no basta: su memoria vive en el proceso de la gráfica hasta que el navegador pase a
-   * recoger la basura, y aparcado y sin nada que hacer no pasa. A cero la suelta ya.
-   */
+  /** Suelta la pantalla congelada (issue #26, «high memory use»): ver el efecto de abajo. */
   const soltarElLienzo = useCallback(() => {
-    if (lienzoRef.current) lienzoRef.current.width = lienzoRef.current.height = 0;
-    lienzoRef.current = null;
     setFondoListo(false);
     setSource(null);
   }, []);
+
+  /**
+   * El lienzo que se suelta se pone a cero. Quitarlo del DOM no basta: su memoria vive en el
+   * proceso de la gráfica hasta que el navegador pase a recoger la basura, y aparcado y sin nada
+   * que hacer no pasa.
+   *
+   * **Aquí y no en `soltarElLienzo`** (trampa 60): esto corre cuando React ya ha quitado lo que
+   * lo usaba. Vaciado antes, a la lupa le podía quedar un dibujo pendiente desde un lienzo de
+   * tamaño cero, que es un error, y React quitaba la página entera: esa pantalla salía en negro
+   * en todas las capturas hasta reiniciar la app.
+   */
+  useLayoutEffect(() => {
+    if (!source) return;
+    return () => {
+      source.width = source.height = 0;
+    };
+  }, [source]);
 
   /** La captura se ha cerrado: se suelta todo lo suyo, y lo que viniera a medias no llega. */
   const vaciar = useCallback(() => {
@@ -740,7 +747,6 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
       canvas.className = "pointer-events-none absolute inset-0 h-full w-full";
       canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
       bitmap.close?.();
-      lienzoRef.current = canvas;
       setSource(canvas);
       setFondoListo(true);
       void cronoMarca(`js-canvas-${quien}`);

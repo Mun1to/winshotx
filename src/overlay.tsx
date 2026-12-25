@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BarraScroll } from "./components/overlay/BarraScroll";
+import { RedDelOverlay } from "./components/overlay/RedDelOverlay";
 import { SelectionCanvas } from "./components/overlay/SelectionCanvas";
 import { PARAMETRO_BARRA } from "./lib/scroll";
 import "./styles.css";
@@ -15,6 +16,12 @@ const esBarraScroll = parametros.get(PARAMETRO_BARRA) === "scroll";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {esBarraScroll ? <BarraScroll /> : <SelectionCanvas monitorId={monitorId} />}
+    {esBarraScroll ? (
+      <BarraScroll />
+    ) : (
+      <RedDelOverlay>
+        <SelectionCanvas monitorId={monitorId} />
+      </RedDelOverlay>
+    )}
   </StrictMode>,
 );

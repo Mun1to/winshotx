@@ -1666,3 +1666,31 @@ Cosas que no son obvias:
   delante es `ensennar_overlay`. Con un gancho local que sale ahí al principio (no se versiona), se
   pueden hacer 10 capturas de verdad con `winshotx.exe --capture` y `--cancel` sin que salga una sola
   ventana en el escritorio de nadie. El banco, con su LEEME y el gancho, está en `C:\proyectos\_encargos\winshotx\0.6.5\banco-memoria-27\`.
+
+## 60. Vaciar un lienzo que React todavía está usando deja la página entera en negro
+
+Munito, 25-dic-2026: «se pone en negro la pantalla del portátil cuando lo uso». Lo llevan la 0.6.4 y
+la 0.6.5, desde el arreglo de la #26. Para soltar la memoria, al cerrar una captura se ponía el
+lienzo congelado a cero (`width = 0`) y después se le decía a React que lo quitara. Pero los efectos
+de React van con retraso: si el ratón se acababa de mover, a la lupa le quedaba uno por correr, y
+`drawImage` desde un lienzo de tamaño cero no pinta nada raro, **lanza un error**
+(`InvalidStateError`). Un error en un efecto, sin nada que lo recoja, hace que React quite la página
+entera.
+
+Lo que quedaba era el `bg-black` del `body`. Y como la ventana del overlay se reutiliza, esa pantalla
+salía en negro en **todas** las capturas siguientes: la página ya no avisa de que está pintada, el
+rescate de los 900 ms la enseña igual, y no hay quien escuche el Escape. Pasa en la pantalla del
+ratón, que es la que pinta la lupa, así que parecía cosa del monitor.
+
+- **Lo que se destruye a mano se destruye en la limpieza de un `useLayoutEffect`**, que corre cuando
+  React ya ha quitado lo que lo usaba y ha pasado los efectos pendientes. No antes de `setState`.
+- **`RedDelOverlay` recoge cualquier otro error**: lo enseña, Escape sale y la captura siguiente
+  vuelve a montar la página.
+- **Las pruebas lo tenían delante y no lo veían**: el `AJUSTES` de `SelectionCanvas.test.tsx` lleva
+  la lupa apagada, y de fábrica viene encendida. Además `fireEvent` corre los efectos en el acto, así
+  que esa carrera no existe con él: hay que mandar el evento a pelo.
+- **Verlo sin tocar la app abierta:** `PrintWindow` sobre la ventana aparcada. Sana da `#111113` (su
+  pantalla de espera); rota, `#000000` entero.
+
+`node scripts/probar-overlay.mjs` lo repite en Edge sin ventana: con la página de la 0.6.4 se rompe
+en la vuelta 1 o 2; con la lupa apagada o con el arreglo, aguanta todas.
