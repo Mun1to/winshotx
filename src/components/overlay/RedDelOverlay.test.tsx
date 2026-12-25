@@ -24,6 +24,10 @@ it("rota, enseña el error, Escape sale, y la captura siguiente la recupera", as
   );
   expect(screen.getByText("No se ha podido preparar la captura")).toBeInTheDocument();
   expect(screen.getByText(/se ha roto/)).toBeInTheDocument();
+  expect(screen.getByText("Pulsa Esc y vuelve a capturar.")).toBeInTheDocument();
+  // Y queda apuntado, que con la ventana aparcada el cartel no lo ve nadie.
+  const apunte = llamadas.find((l) => l.comando === "apuntar_de_la_captura");
+  expect(JSON.stringify(apunte?.args)).toContain("se ha roto");
   fireEvent.keyDown(window, { key: "Escape" });
   await waitFor(() => expect(llamadas.some((l) => l.comando === "cancel_capture")).toBe(true));
 

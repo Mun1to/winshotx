@@ -987,6 +987,13 @@ pub fn apuntar_del_editor(texto: String) {
     eprintln!("[editor] {}", linea_del_editor(&crate::medios::sin_ficha(&texto)));
 }
 
+/// Lo mismo, de la pantalla de captura que se ha roto (`RedDelOverlay`). Va a un archivo,
+/// `captura.log`: si se rompe entre captura y captura, con la ventana aparcada, no lo ve nadie.
+#[tauri::command]
+pub fn apuntar_de_la_captura(app: AppHandle, texto: String) {
+    crate::registro::apuntar(&app, crate::registro::CAPTURA, &linea_del_editor(&texto));
+}
+
 /// Lo que se apunta de lo que manda la pagina: una sola linea y corta, venga lo que venga.
 fn linea_del_editor(texto: &str) -> String {
     texto.chars().map(|c| if c.is_control() { ' ' } else { c }).take(300).collect()

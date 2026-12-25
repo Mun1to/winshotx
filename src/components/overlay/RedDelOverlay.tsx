@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { apuntarDeLaCaptura } from "../../lib/ipc";
 import { EVENTS } from "../../lib/types";
 import { BootScreen } from "./BootScreen";
 
@@ -18,6 +19,11 @@ export class RedDelOverlay extends Component<{ children: ReactNode }, { error: s
 
   static getDerivedStateFromError(error: unknown) {
     return { error: String(error) };
+  }
+
+  componentDidCatch(error: unknown) {
+    // Si se rompe con la ventana aparcada, entre captura y captura, el cartel no lo ve nadie.
+    apuntarDeLaCaptura(`${getCurrentWindow().label}: ${String(error)}`);
   }
 
   componentDidMount() {

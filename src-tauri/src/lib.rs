@@ -48,6 +48,8 @@ mod arranque;
 mod historial_texto;
 // Las teclas de Windows: quitárselas y devolvérselas (también al desinstalar).
 mod teclas_windows;
+// Los registros cortos de lo que falla solo en el equipo de quien la usa.
+mod registro;
 
 use std::time::{Duration, SystemTime};
 
@@ -507,6 +509,7 @@ pub fn run() {
             commands::sonido_disponible,
             commands::falta_para_el_mp4,
             commands::apuntar_del_editor,
+            commands::apuntar_de_la_captura,
             commands::cambiar_teclas_en_el_escritorio,
             commands::copiar_orden_del_atajo,
             commands::list_screens,

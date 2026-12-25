@@ -1695,6 +1695,13 @@ ratón, que es la que pinta la lupa, así que parecía cosa del monitor.
 `node scripts/probar-overlay.mjs` lo repite en Edge sin ventana: con la página de la 0.6.4 se rompe
 en la vuelta 1 o 2; con la lupa apagada o con el arreglo, aguanta todas.
 
+**Y una página que se muere entera no la recoge React.** Si se cae el proceso del navegador, no hay
+`RedDelOverlay` que valga, y ni wry ni Tauri avisan. Como la ventana se reutiliza, esa pantalla salía
+tapada en todas las capturas hasta reiniciar. Desde la 0.6.6, lo que sigue a la vista sin pintar a los
+8 s (`RESCATE`), o al volver a pulsar el atajo, se cierra **y se tira**: `rehacer_overlays` hace otra
+ventana, con una página nueva. Lo que se rompe queda apuntado en `captura.log`, en la carpeta temporal
+de la app.
+
 ## 61. Un gestor de ventanas de mosaico decide el monitor de una ventana nueva, digas lo que digas
 
 Issue #30, 25-dic-2026: con bspwm y dos monitores, la captura del segundo salía encima del primero, y

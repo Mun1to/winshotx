@@ -356,6 +356,7 @@ export const ZH: Record<string, string> = {
   "Salir sin capturar · Esc": "退出而不截图 · Esc",
   "No se ha podido preparar la captura": "无法准备截图",
   "Cerrar (Esc)": "关闭 (Esc)",
+  "Pulsa Esc y vuelve a capturar.": "按 Esc，然后重新截图。",
   "Preparando la captura… · Esc para salir": "正在准备截图… · Esc 退出",
   "Clic para": "点击可",
   "o clic para": "或点击可",

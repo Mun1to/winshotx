@@ -206,26 +206,10 @@ fn al_perder_el_foco(app: &AppHandle, menu: isize) {
     });
 }
 
-/// Un registro corto de lo que le pasa al foco del menu, en el temporal de la app
-/// (`bandeja.log`). Lo que falla aqui solo pasa con el clic de verdad de Munir en su
-/// bandeja, y sin esto cada intento es adivinar. Nunca pasa de 32 KB.
+/// Un registro corto de lo que le pasa al foco del menu (`bandeja.log`). Lo que falla aqui
+/// solo pasa con el clic de verdad de Munir en su bandeja, y sin esto cada intento es adivinar.
 fn apuntar(app: &AppHandle, que: &str) {
-    use std::io::Write;
-    use std::sync::OnceLock;
-
-    static ARRANQUE: OnceLock<Instant> = OnceLock::new();
-    let desde = ARRANQUE.get_or_init(Instant::now).elapsed().as_secs_f64();
-    let ruta = app.state::<crate::state::AppState>().temp_root.join("bandeja.log");
-    let lleno = std::fs::metadata(&ruta).is_ok_and(|m| m.len() > 32 * 1024);
-    let archivo = std::fs::OpenOptions::new()
-        .create(true)
-        .append(!lleno)
-        .write(true)
-        .truncate(lleno)
-        .open(&ruta);
-    if let Ok(mut archivo) = archivo {
-        let _ = writeln!(archivo, "{desde:9.3} s  {que}");
-    }
+    crate::registro::apuntar(app, crate::registro::BANDEJA, que);
 }
 
 /// La ventana del menu a pelo, guardada al crearla: se esconde desde los hilos de las

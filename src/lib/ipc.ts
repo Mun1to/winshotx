@@ -224,6 +224,10 @@ export const copiarOrdenDelAtajo = (accion: "capture" | "edit" | "record" | "rep
 export const apuntarDelEditor = (texto: string) =>
   void invoke<void>("apuntar_del_editor", { texto }).catch(() => undefined);
 
+/** Lo mismo, de la pantalla de captura que se ha roto: queda en `captura.log`. */
+export const apuntarDeLaCaptura = (texto: string) =>
+  void invoke<void>("apuntar_de_la_captura", { texto }).catch(() => undefined);
+
 /** Qué sonido se puede grabar aquí, o null donde no hay nada que avisar (Windows). */
 export const sonidoDisponible = () => invoke<SonidoDisponible | null>("sonido_disponible");
 

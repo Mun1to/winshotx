@@ -362,6 +362,7 @@ export const EN: Record<string, string> = {
   "Salir sin capturar · Esc": "Leave without capturing · Esc",
   "No se ha podido preparar la captura": "The capture could not be prepared",
   "Cerrar (Esc)": "Close (Esc)",
+  "Pulsa Esc y vuelve a capturar.": "Press Esc and capture again.",
   "Preparando la captura… · Esc para salir": "Getting the capture ready… · Esc to leave",
   "Clic para": "Click to",
   "o clic para": "or click to",

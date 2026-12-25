@@ -97,9 +97,12 @@ impl Pendientes {
         Some((label, monitor, con_foco))
     }
 
-    /// Si de ESA captura sigue a la vista alguna ventana que no ha pintado su imagen.
-    fn queda_sin_pintar(&self, generacion: u64) -> bool {
-        self.generacion == generacion && !self.sin_pintar.is_empty()
+    /// Los monitores de ESA captura cuya ventana sigue a la vista sin haber pintado su imagen.
+    fn siguen_sin_pintar(&self, generacion: u64) -> Vec<u32> {
+        if self.generacion != generacion {
+            return Vec::new();
+        }
+        self.sin_pintar.clone()
     }
 }
 
@@ -276,6 +279,11 @@ pub fn open_overlays(app: &AppHandle, intent: OverlayIntent) -> Result<()> {
 /// El candado entra por parametro y se suelta al terminar: con el temporizador puesto se
 /// cogio hace tres segundos, en otro hilo, y no se puede volver a pedir aqui.
 fn congelar_y_abrir(app: &AppHandle, candado: CandadoCaptura) -> Result<()> {
+    // Si la captura de antes sigue a la vista sin su imagen, volver a pulsar es la forma de
+    // quitarsela de encima: su pagina no contesta, asi que tampoco oye el Escape.
+    if cerrar_si_queda_sin_pintar(app, generacion_actual()) {
+        return Ok(());
+    }
     let state = app.state::<AppState>();
 
     // El anillo de los ultimos segundos se aparta mientras dura esto, y vuelve solo cuando
@@ -571,24 +579,60 @@ fn mostrar_las_que_falten(app: &AppHandle, generacion: u64) {
     std::thread::spawn(move || {
         std::thread::sleep(RESCATE);
         let dentro = app.clone();
-        let _ = app.run_on_main_thread(move || cerrar_si_queda_sin_pintar(&dentro, generacion));
+        let _ = app.run_on_main_thread(move || {
+            cerrar_si_queda_sin_pintar(&dentro, generacion);
+        });
     });
 }
 
 /// El rescate de `RESCATE`: cierra la captura si alguna de sus ventanas sigue a la vista sin
-/// haber pintado su imagen. Si la captura ya es otra, o todas han avisado, no hace nada.
-fn cerrar_si_queda_sin_pintar(app: &AppHandle, generacion: u64) {
+/// haber pintado su imagen, y rehace esas ventanas. Si la captura ya es otra, o todas han
+/// avisado, no hace nada. Devuelve si la ha cerrado.
+fn cerrar_si_queda_sin_pintar(app: &AppHandle, generacion: u64) -> bool {
     // El candado se suelta antes de cerrar: `close_overlays` lo vuelve a coger.
-    let queda = PENDIENTES.lock().queda_sin_pintar(generacion);
-    if !queda {
-        return;
+    let rotas = PENDIENTES.lock().siguen_sin_pintar(generacion);
+    if rotas.is_empty() {
+        return false;
     }
     crate::crono::marca("rescate-sin-pintar");
-    eprintln!(
-        "[overlay] una ventana lleva {} s a la vista sin su imagen: se cierra la captura",
-        RESCATE.as_secs()
-    );
+    let que = format!("la captura {generacion} se cierra: sin su imagen, las pantallas {rotas:?}");
+    eprintln!("[overlay] {que}");
+    crate::registro::apuntar(app, crate::registro::CAPTURA, &que);
     close_overlays(app);
+    rehacer_overlays(app, rotas);
+    true
+}
+
+/// Tira las ventanas de captura de esos monitores y las vuelve a hacer, con una pagina nueva.
+///
+/// Las ventanas se reutilizan entre capturas, asi que una pagina que ya no contesta (su proceso
+/// del navegador se ha caido, y ni wry ni Tauri avisan de eso) tapaba esa pantalla en TODAS las
+/// capturas siguientes, hasta reiniciar la app. Es lo mismo que hace el menu de la bandeja
+/// (`tray_menu::rehacer`).
+fn rehacer_overlays(app: &AppHandle, monitores: Vec<u32>) {
+    const VISTAZO: std::time::Duration = std::time::Duration::from_millis(50);
+    const VISTAZOS: u32 = 40;
+
+    let etiquetas: Vec<String> = monitores.iter().map(|id| format!("{OVERLAY_PREFIX}{id}")).collect();
+    for etiqueta in &etiquetas {
+        if let Some(window) = app.get_webview_window(etiqueta) {
+            let _ = window.destroy();
+        }
+    }
+    // La etiqueta no queda libre hasta que pasa el bucle de la app: se mira cada poco. Y si
+    // mientras tanto empieza otra captura, la ventana que falte la hace ella
+    // (`preparar_overlay`), y aqui ya no hay nada que crear.
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for _ in 0..VISTAZOS {
+            std::thread::sleep(VISTAZO);
+            if etiquetas.iter().all(|etiqueta| app.get_webview_window(etiqueta).is_none()) {
+                let dentro = app.clone();
+                let _ = app.run_on_main_thread(move || precrear_overlays(&dentro));
+                return;
+            }
+        }
+    });
 }
 
 /// Ensenna los segundos que faltan, abajo a la derecha de la pantalla donde esta el raton.
@@ -1817,7 +1861,7 @@ mod tests {
         let ensennadas = pendientes.sacar_las_que_falten(3);
         assert_eq!(ensennadas.len(), 1);
         assert!(ensennadas[0].3, "la unica que hay se lleva el foco");
-        assert!(pendientes.queda_sin_pintar(3));
+        assert!(!pendientes.siguen_sin_pintar(3).is_empty());
     }
 
     /// La que solo iba lenta: el rescate la ensenna, y cuando su imagen llega no se cierra nada.
@@ -1826,7 +1870,7 @@ mod tests {
         let mut pendientes = pendientes_de(3, &[0]);
         pendientes.sacar_las_que_falten(3);
         assert!(pendientes.avisa(0, 3).is_none(), "ya esta a la vista: no hay nada que ensennar");
-        assert!(!pendientes.queda_sin_pintar(3));
+        assert!(pendientes.siguen_sin_pintar(3).is_empty());
     }
 
     /// El camino de siempre: avisa antes del rescate, se ensenna con el foco y no queda apuntada.
@@ -1837,7 +1881,7 @@ mod tests {
         assert_eq!(label, format!("{OVERLAY_PREFIX}0"));
         assert!(con_foco, "la unica que hay se lleva el foco");
         assert!(pendientes.sacar_las_que_falten(3).is_empty());
-        assert!(!pendientes.queda_sin_pintar(3));
+        assert!(pendientes.siguen_sin_pintar(3).is_empty());
     }
 
     /// Issue #26: la segunda tanda (las otras pantallas) puede acabar de congelarse con la
@@ -1869,7 +1913,7 @@ mod tests {
         let mut pendientes = pendientes_de(3, &[0]);
         pendientes.sacar_las_que_falten(3);
         assert!(pendientes.avisa(0, 2).is_none());
-        assert!(pendientes.queda_sin_pintar(3));
+        assert!(!pendientes.siguen_sin_pintar(3).is_empty());
     }
 
     #[test]
@@ -1877,9 +1921,9 @@ mod tests {
         let mut pendientes = pendientes_de(3, &[0, 1]);
         assert_eq!(pendientes.sacar_las_que_falten(3).len(), 2);
         pendientes.avisa(1, 3);
-        assert!(pendientes.queda_sin_pintar(3), "la pantalla 0 sigue sin su imagen");
+        assert!(!pendientes.siguen_sin_pintar(3).is_empty(), "la pantalla 0 sigue sin su imagen");
         pendientes.avisa(0, 3);
-        assert!(!pendientes.queda_sin_pintar(3));
+        assert!(pendientes.siguen_sin_pintar(3).is_empty());
     }
 
     /// El reloj de una captura no puede cerrar la siguiente: es el fallo de la primera captura
@@ -1891,8 +1935,8 @@ mod tests {
         // Se cierra la captura y se abre otra, como hacen `close_overlays` y `congelar_y_abrir`.
         pendientes.generacion = 5;
         pendientes.sin_pintar.clear();
-        assert!(!pendientes.queda_sin_pintar(3));
-        assert!(!pendientes.queda_sin_pintar(5));
+        assert!(pendientes.siguen_sin_pintar(3).is_empty());
+        assert!(pendientes.siguen_sin_pintar(5).is_empty());
     }
 
     /// Las ventanas aparcadas sin captura no estan en la lista: no hay nada que ensennar ni
@@ -1901,11 +1945,11 @@ mod tests {
     fn sin_ventanas_esperando_no_hay_nada_que_cerrar() {
         let mut vacia = pendientes_de(3, &[]);
         assert!(vacia.sacar_las_que_falten(3).is_empty());
-        assert!(!vacia.queda_sin_pintar(3));
+        assert!(vacia.siguen_sin_pintar(3).is_empty());
 
         let mut nueva = pendientes_de(5, &[0]);
         assert!(nueva.sacar_las_que_falten(3).is_empty());
         assert_eq!(nueva.ventanas.len(), 1, "la captura nueva sigue esperando su aviso");
-        assert!(!nueva.queda_sin_pintar(5));
+        assert!(nueva.siguen_sin_pintar(5).is_empty());
     }
 }

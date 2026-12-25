@@ -63,6 +63,7 @@ export function BootScreen({
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <span>
               <span className="block font-medium">{t("No se ha podido preparar la captura")}</span>
+              <span className="mt-1 block text-xs">{t("Pulsa Esc y vuelve a capturar.")}</span>
               <span className="mt-1 block text-xs break-words text-red-300/90">{error}</span>
             </span>
           </div>

@@ -406,6 +406,7 @@ export const RU: Record<string, string> = {
   "Salir sin capturar · Esc": "Выйти без снимка · Esc",
   "No se ha podido preparar la captura": "Не удалось подготовить снимок",
   "Cerrar (Esc)": "Закрыть (Esc)",
+  "Pulsa Esc y vuelve a capturar.": "Нажмите Esc и сделайте снимок ещё раз.",
   "Preparando la captura… · Esc para salir": "Подготовка снимка… · Esc для выхода",
   "Clic para": "Щелчок, чтобы",
   "o clic para": "или щелчок, чтобы",
