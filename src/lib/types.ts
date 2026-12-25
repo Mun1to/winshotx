@@ -572,6 +572,12 @@ export interface ReplayStatus {
    * guardado, o porque el escritorio dejó de compartir la pantalla). En Windows no llega nunca.
    */
   apagadoPor?: "sin-permiso" | "cortado" | "fallo";
+  /**
+   * Issue #28: si guarda (o guardaría, encendido) en vídeo H.264 con la tarjeta gráfica en vez
+   * de fotograma a fotograma. Decide el «hasta X en disco»: de 3,9 GB a 104 MB con lo mismo.
+   * Falta en lo que no lo manda (versiones viejas, pruebas): entonces es lo de siempre.
+   */
+  enVideo?: boolean;
 }
 
 export interface PrintScreenState {

@@ -38,8 +38,13 @@ pub mod camara {
 pub mod punteros;
 #[cfg(windows)]
 pub mod audio;
+/// El anillo de los ultimos segundos en video (issue #28).
+#[cfg(windows)]
+pub mod anillo_video;
 #[cfg(test)]
 mod bench_anillo;
+#[cfg(test)]
+mod bench_anillo_video;
 #[cfg(all(test, windows))]
 pub(crate) mod banco_ventana;
 // TEMPORAL (S29): la captura de la 0.4.8 para medir antes y despues. Se borra al acabar.

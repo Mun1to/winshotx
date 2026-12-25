@@ -742,6 +742,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         start: reloj_inicio,
         reciclados,
         solo_cambios: false,
+        video: None,
     };
     let control = match ventana {
         Some(hwnd) => win::start_window(hwnd, false, fps, flags_base)?,

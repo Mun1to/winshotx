@@ -412,6 +412,12 @@ impl ImagenDelAnillo {
         self.ancho as usize * self.alto as usize * 4
     }
 
+    /// La pantalla como esta ahora, para los bancos.
+    #[cfg(test)]
+    pub(crate) fn actual_para_bancos(&self) -> &Vec<u8> {
+        &self.actual
+    }
+
     /// Pone al dia la pantalla con lo que llega de la captura, en BGRA: entero si `zonas`
     /// es `None`, o esas zonas una detras de otra. Devuelve el bufer para reciclarlo.
     ///
@@ -530,7 +536,7 @@ impl ImagenDelAnillo {
 pub struct Copia(Arc<AtomicUsize>);
 
 impl Copia {
-    fn nueva(contador: &Arc<AtomicUsize>) -> Self {
+    pub(crate) fn nueva(contador: &Arc<AtomicUsize>) -> Self {
         contador.fetch_add(1, Ordering::AcqRel);
         Self(Arc::clone(contador))
     }

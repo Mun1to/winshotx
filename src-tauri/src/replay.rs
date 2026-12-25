@@ -65,6 +65,9 @@ pub struct ReplayStatus {
     /// Windows no va nunca y lo que se manda a la interfaz es lo de siempre.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub apagado_por: Option<&'static str>,
+    /// Issue #28: si guarda (o guardaria, encendido) en video H.264 por la tarjeta y no en QOI.
+    /// Es lo que decide el «hasta X en disco» de Ajustes: de 3,9 GB a 104 MB con lo mismo.
+    pub en_video: bool,
 }
 
 impl ReplayStatus {
@@ -80,8 +83,18 @@ impl ReplayStatus {
             height: 0,
             buffered_ms: 0,
             apagado_por: None,
+            en_video: en_video_si_se_enciende(),
         }
     }
+}
+
+/// Si el anillo, al encenderlo, guardaria en video: en Windows con codificador H.264 en la
+/// tarjeta (`anillo_video::hay_codificador`). En Linux, de momento, siempre QOI.
+pub fn en_video_si_se_enciende() -> bool {
+    #[cfg(windows)]
+    return crate::record::anillo_video::hay_codificador();
+    #[cfg(not(windows))]
+    return false;
 }
 
 /// Lo que se le manda al hilo del anillo.
@@ -111,6 +124,9 @@ pub struct ReplayState {
     grabado_ms: Arc<AtomicU64>,
     #[cfg(windows)]
     control: Option<crate::record::win::Control>,
+    /// El interruptor del video (issue #28), si empezo en video: puesto, ya no lo esta.
+    #[cfg(windows)]
+    sin_video: Option<crate::record::anillo_video::SinVideo>,
     hilo: Option<JoinHandle<()>>,
 }
 
@@ -136,6 +152,10 @@ impl ReplayState {
             height: self.medida.1,
             buffered_ms: self.grabado_ms.load(Ordering::Relaxed),
             apagado_por: None,
+            #[cfg(windows)]
+            en_video: self.sin_video.as_ref().is_some_and(|sin| !sin.puesto()),
+            #[cfg(not(windows))]
+            en_video: false,
         }
     }
 }
@@ -381,6 +401,9 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
     let grabado_ms = Arc::new(AtomicU64::new(0));
     // El cero del reloj de los fotogramas, el mismo para la captura y para la cocina.
     let inicio = Instant::now();
+    // Issue #28: en video H.264 si hay codificador en la tarjeta; si no, o si falla por el
+    // camino, el QOI de siempre (el interruptor lo comparten la captura y la cocina).
+    let sin_video = record::anillo_video::hay_codificador().then(record::anillo_video::SinVideo::default);
 
     let hilo = {
         let app = app.clone();
@@ -389,7 +412,10 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
         let escritos = escritos.clone();
         let grabado_ms = grabado_ms.clone();
         let (apartado, apartado_ms) = (pause.clone(), paused_ms.clone());
+        let sin_video = sin_video.clone();
         std::thread::spawn(move || {
+            // El escritor de video y sus hilos son de Media Foundation, y viven en este.
+            let _mf = sin_video.as_ref().map(|_| record::anillo_video::MfEnHilo::nuevo());
             let ventana_ms = u64::from(segundos) * 1000;
             let anillo = match Anillo::nuevo(
                 &dir,
@@ -426,9 +452,27 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
                 };
                 (info, AnilloAudio::nuevo(info.bytes_por_ms(), info.channels, ventana_ms))
             });
+            if let Some(sin_video) = sin_video {
+                match record::anillo_video::AnilloVideo::nuevo(
+                    &dir.join("video"),
+                    ventana_ms,
+                    fps,
+                    (region.width, region.height),
+                    (ancho_guardado, alto_guardado),
+                ) {
+                    Ok(video) => cocina.con_video(video, sin_video),
+                    Err(error) => {
+                        eprintln!("[replay] el anillo sigue sin video, no se ha podido abrir su carpeta: {error}");
+                        sin_video.poner();
+                    }
+                }
+            }
             cocina.trabajar(&receiver, &buzon, &stop, &bytes, &escritos, &grabado_ms, audio.as_ref());
             if let Some(captura) = audio {
                 captura.parar();
+            }
+            if let Some(video) = cocina.video.take() {
+                video.limpiar();
             }
             cocina.anillo.limpiar();
         })
@@ -456,6 +500,8 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
             reciclados,
             // S29: el anillo pide solo lo que cambia. Ver `Cocina::tragar`.
             solo_cambios: true,
+            // Issue #28: y lo que cambia va a la tarjeta, no a la CPU, si el anillo es de video.
+            video: sin_video.clone(),
         },
     )?;
 
@@ -472,6 +518,7 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
         arranque: Instant::now(),
         grabado_ms,
         control: Some(control),
+        sin_video,
         hilo: Some(hilo),
     });
     avisar(app);
@@ -976,6 +1023,17 @@ struct Cocina {
     linux: DeLinux,
     /// La pantalla puesta al dia con lo que llega, y como se guarda. Ver `ImagenDelAnillo`.
     imagen: crate::record::buffer::ImagenDelAnillo,
+    /// Issue #28: el anillo en video H.264, mientras valga. Con el puesto, `anillo` (el de
+    /// QOI) se queda vacio esperando por si hay que volver a el.
+    #[cfg(windows)]
+    video: Option<record::anillo_video::AnilloVideo>,
+    /// El interruptor que comparte con la captura: al dejar el video se pone, y la captura
+    /// vuelve a mandar los pixeles.
+    #[cfg(windows)]
+    sin_video: Option<record::anillo_video::SinVideo>,
+    /// Si ya se ha mirado que codificador cogio el primer trozo.
+    #[cfg(windows)]
+    codificador_mirado: bool,
 }
 
 /// Que se graba y como se guarda: lo mismo en los dos sistemas.
@@ -1147,6 +1205,97 @@ impl Cocina {
             #[cfg(target_os = "linux")]
             linux,
             imagen: crate::record::buffer::ImagenDelAnillo::nueva(receta.region.width, receta.region.height, receta.destino),
+            #[cfg(windows)]
+            video: None,
+            #[cfg(windows)]
+            sin_video: None,
+            #[cfg(windows)]
+            codificador_mirado: false,
+        }
+    }
+
+    /// Issue #28: que guarde en video, con `sin_video` como interruptor compartido con la captura.
+    #[cfg(windows)]
+    fn con_video(&mut self, video: record::anillo_video::AnilloVideo, sin_video: record::anillo_video::SinVideo) {
+        self.video = Some(video);
+        self.sin_video = Some(sin_video);
+    }
+
+    /// Deja el video para el resto de la tarde y vuelve al QOI de siempre. Lo grabado en video
+    /// se pierde (pasa casi nunca: el codificador no abre, o la tarjeta se ha caido), y la
+    /// captura empieza a mandar pixeles con un fotograma entero.
+    #[cfg(windows)]
+    fn dejar_el_video(&mut self, motivo: &str) {
+        eprintln!("[replay] el anillo sigue en QOI, sin video: {motivo}");
+        if let Some(sin_video) = &self.sin_video {
+            sin_video.poner();
+        }
+        if let Some(video) = self.video.take() {
+            // Espera a que se cierren sus trozos para borrarlos: en otro hilo.
+            std::thread::spawn(move || {
+                let _mf = record::anillo_video::MfEnHilo::nuevo();
+                video.limpiar();
+            });
+        }
+    }
+
+    /// Lo que ocupa, lo escrito desde que se encendio y lo que hay guardado, del anillo que
+    /// este en uso.
+    fn bytes_del_anillo(&self) -> u64 {
+        #[cfg(windows)]
+        if let Some(video) = &self.video {
+            return video.bytes();
+        }
+        self.anillo.bytes()
+    }
+
+    fn escritos_del_anillo(&self) -> u64 {
+        #[cfg(windows)]
+        if let Some(video) = &self.video {
+            return video.escritos();
+        }
+        self.anillo.escritos()
+    }
+
+    #[cfg(windows)]
+    fn guardado_del_anillo(&self, ahora_ms: u64) -> u64 {
+        match &self.video {
+            Some(video) => video.guardado_ms(ahora_ms),
+            None => self.anillo.guardado_ms(ahora_ms),
+        }
+    }
+
+    /// Issue #28: escribe en el anillo de video lo que trae la captura, en orden. Cada uno es
+    /// la pantalla entera, ya en la tarjeta: no se pega nada en la CPU.
+    #[cfg(windows)]
+    fn tragar_video(&mut self, lote: Vec<crate::record::win::CapturedFrame>) {
+        let Some(video) = self.video.as_mut() else {
+            return;
+        };
+        let mut fallo = None;
+        for frame in lote {
+            let Some(fotograma) = frame.video else {
+                continue;
+            };
+            if let Err(error) = video.escribir(&fotograma.muestra, &fotograma.tarjeta, frame.ts_ms) {
+                fallo = Some(format!("el codificador ha fallado: {error}"));
+                break;
+            }
+        }
+        // El primer trozo dice que codificador ha cogido: si no es el de la tarjeta (el de
+        // Windows por CPU gasta mas que QOI), no vale.
+        if fallo.is_none() && !self.codificador_mirado {
+            if let Some((nombre, por_tarjeta)) = video.codificador() {
+                self.codificador_mirado = true;
+                if por_tarjeta {
+                    eprintln!("[replay] el anillo guarda en video con el codificador de la tarjeta ({nombre})");
+                } else {
+                    fallo = Some(format!("el codificador ({nombre}) no es de la tarjeta"));
+                }
+            }
+        }
+        if let Some(motivo) = fallo {
+            self.dejar_el_video(&motivo);
         }
     }
 
@@ -1216,25 +1365,35 @@ impl Cocina {
                     while let Ok(siguiente) = receiver.try_recv() {
                         lote.push(siguiente);
                     }
-                    let desde = lote.iter().rposition(|f| f.zonas.is_none()).unwrap_or(0);
-                    perdidos += (lote.len() - 1) as u64;
-                    for (i, frame) in lote.into_iter().enumerate() {
-                        ultimo_ts = frame.ts_ms;
-                        let bufer = if i < desde {
-                            frame.bgra
-                        } else {
-                            self.imagen.recibir(frame.bgra, frame.zonas)
-                        };
-                        self.reciclados.devolver(bufer);
+                    ultimo_ts = lote.last().map_or(ultimo_ts, |f| f.ts_ms);
+                    // Issue #28: uno con pixeles es que la captura ha dejado el video (no pudo
+                    // con su tarjeta, o la pantalla cambio de medida): el anillo tambien.
+                    if self.video.is_some() && lote.iter().any(|f| f.video.is_none()) {
+                        self.dejar_el_video("la captura ha vuelto a mandar pixeles");
                     }
-                    let antes = self.anillo.escritos();
-                    self.tragar(ultimo_ts);
-                    escritos.fetch_add(
-                        self.anillo.escritos().saturating_sub(antes),
-                        Ordering::Relaxed,
-                    );
-                    bytes.store(self.anillo.bytes(), Ordering::Relaxed);
-                    grabado_ms.store(self.anillo.guardado_ms(ultimo_ts), Ordering::Relaxed);
+                    let antes = self.escritos_del_anillo();
+                    if self.video.is_some() {
+                        // En video se escriben todos: cada uno ya es la pantalla entera y no
+                        // pueden amontonarse mas de los que caben en la piscina de la captura.
+                        self.tragar_video(lote);
+                    } else {
+                        // Los que venian camino del video cuando se dejo no traen pixeles.
+                        lote.retain(|f| f.video.is_none());
+                        let desde = lote.iter().rposition(|f| f.zonas.is_none()).unwrap_or(0);
+                        perdidos += lote.len().saturating_sub(1) as u64;
+                        for (i, frame) in lote.into_iter().enumerate() {
+                            let bufer = if i < desde {
+                                frame.bgra
+                            } else {
+                                self.imagen.recibir(frame.bgra, frame.zonas)
+                            };
+                            self.reciclados.devolver(bufer);
+                        }
+                        self.tragar(ultimo_ts);
+                    }
+                    escritos.fetch_add(self.escritos_del_anillo().saturating_sub(antes), Ordering::Relaxed);
+                    bytes.store(self.bytes_del_anillo(), Ordering::Relaxed);
+                    grabado_ms.store(self.guardado_del_anillo(ultimo_ts), Ordering::Relaxed);
                 }
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
@@ -1477,6 +1636,20 @@ impl Cocina {
 
     /// Se queda con lo ultimo que paso y abre el editor, sin dejar de grabar.
     fn cosechar(&mut self, ahora_ms: u64) -> Result<()> {
+        // Issue #28: del anillo de video salen sus trozos (el de ahora, cerrandose en otro
+        // hilo), que se pasan a QOI al montar la sesion.
+        #[cfg(windows)]
+        let (segmentos, video, corte, copia) = match self.video.as_mut() {
+            Some(video) => {
+                let (trozos, corte, copia) = video.instantanea(ahora_ms)?;
+                (Vec::new(), trozos, corte, copia)
+            }
+            None => {
+                let (segmentos, corte, copia) = self.anillo.instantanea(ahora_ms)?;
+                (segmentos, Vec::new(), corte, copia)
+            }
+        };
+        #[cfg(not(windows))]
         let (segmentos, corte, copia) = self.anillo.instantanea(ahora_ms)?;
         let sonido = self
             .audio_anillo
@@ -1487,6 +1660,8 @@ impl Cocina {
 
         let encargo = Encargo {
             segmentos,
+            #[cfg(windows)]
+            video,
             corte,
             ahora: ahora_ms,
             copia,
@@ -1510,6 +1685,9 @@ impl Cocina {
 /// Lo que se lleva el hilo que cose, para no tocar nada del anillo desde fuera.
 struct Encargo {
     segmentos: Vec<Segmento>,
+    /// Issue #28: con el anillo en video, sus trozos (y `segmentos` va vacio).
+    #[cfg(windows)]
+    video: record::anillo_video::TrozosDelRescate,
     corte: u64,
     /// El instante en el que se pulso la tecla. Es el final de lo que se guarda, y lo que
     /// le da su duracion al ultimo fotograma cuando la pantalla llevaba un rato quieta.
@@ -1760,13 +1938,25 @@ impl AvisoVistaPrevia {
 fn montar(dir: std::path::PathBuf, id: String, encargo: Encargo) -> Result<SessionData> {
     std::fs::create_dir_all(&dir)?;
 
-    let (frames, t0) = record::buffer::ensamblar(
-        &encargo.segmentos,
-        encargo.corte,
-        encargo.ahora,
-        encargo.fps,
-        &dir.join("frames.bin"),
-    )?;
+    // Issue #28: los trozos de video se leen (a la vez, uno por hilo) y se guardan en QOI, y
+    // desde ahi todo es lo de siempre: el editor, la vista previa y exportar no saben que hubo
+    // video. Lo intermedio se borra en cuanto esta cosido.
+    #[cfg(windows)]
+    let rescate = dir.join("rescate");
+    #[cfg(windows)]
+    let segmentos = if encargo.video.is_empty() {
+        Ok(encargo.segmentos)
+    } else {
+        record::anillo_video::rescatar(encargo.video, &rescate, encargo.fps)
+    };
+    #[cfg(not(windows))]
+    let segmentos: Result<Vec<Segmento>> = Ok(encargo.segmentos);
+    let cosido = segmentos.and_then(|segmentos| {
+        record::buffer::ensamblar(&segmentos, encargo.corte, encargo.ahora, encargo.fps, &dir.join("frames.bin"))
+    });
+    #[cfg(windows)]
+    let _ = std::fs::remove_dir_all(&rescate);
+    let (frames, t0) = cosido?;
     let duracion = frames
         .last()
         .map(|f| f.timestamp_ms + u64::from(f.duration_ms))
@@ -2116,6 +2306,7 @@ mod tests {
 
         let encargo = Encargo {
             segmentos,
+            video: Vec::new(),
             corte,
             ahora: 20_000,
             copia,
@@ -2528,6 +2719,7 @@ mod pruebas_con_pantalla {
                 start: Instant::now(),
                 reciclados: win::Reciclados::default(),
                 solo_cambios: false,
+                video: None,
             },
         )
         .expect("no ha arrancado la captura");
@@ -2572,6 +2764,7 @@ mod pruebas_con_pantalla {
             "pantalla".into(),
             Encargo {
                 segmentos,
+                video: Vec::new(),
                 corte,
                 ahora,
                 copia,
@@ -2849,7 +3042,7 @@ mod pruebas_con_pantalla {
                 // Cada uno distinto del anterior, para que el anillo no lo tire por repetido.
                 let mut bgra = vec![20u8; (ancho * alto * 4) as usize];
                 bgra[(*paso as usize * 4) % ((ancho * alto * 4) as usize)] = 200;
-                fotogramas.send(CapturedFrame { bgra, ts_ms: ts, zonas: None }).unwrap();
+                fotogramas.send(CapturedFrame { bgra, ts_ms: ts, zonas: None, video: None }).unwrap();
                 *paso += 1;
                 std::thread::sleep(Duration::from_millis(66));
             }
@@ -2906,6 +3099,204 @@ mod pruebas_con_pantalla {
         if atajos != ["Ctrl + Alt + K"] {
             mal.push(format!("los atajos apuntados son {atajos:?} y tenía que ser solo Ctrl + Alt + K"));
         }
+        assert!(mal.is_empty(), "{}", mal.join("\n"));
+    }
+
+    /// **Issue #28: lo rescatado del anillo en video se abre como siempre, con su sonido, sus
+    /// clics y sus teclas.** La prueba hace de captura como `record::win` en video: copia cada
+    /// fotograma (un color por segundo) a una textura de la `Piscina`, `Flush`, y lo manda. La
+    /// cocina lo escribe en trozos H.264 y, al pulsar la tecla, lo rescatado se cose en el
+    /// `frames.bin` de siempre: dura lo que la pantalla, lleva el sonido de esos segundos, el
+    /// clic y el atajo, y cada instante tiene su color.
+    #[test]
+    fn en_video_lo_rescatado_lleva_su_sonido_sus_clics_y_sus_teclas() {
+        use crate::record::anillo_video::{AnilloVideo, FotogramaDeVideo, MfEnHilo, Piscina, SinVideo, Tarjeta};
+        use crate::record::win::CapturedFrame;
+        use std::sync::mpsc::channel;
+        use std::time::Duration;
+        use windows::Win32::Graphics::Direct3D11::{
+            D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_SUBRESOURCE_DATA, D3D11_TEXTURE2D_DESC,
+            D3D11_USAGE_DEFAULT,
+        };
+        use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC};
+
+        let _mf = MfEnHilo::nuevo();
+        let (ancho, alto) = (320u32, 192u32);
+        let raiz = std::env::temp_dir().join(format!("winshotx-replay-video-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&raiz);
+        let region = Rect { x: 0, y: 0, width: ancho, height: alto };
+        let mando = Mando::default();
+        mando.0.lock().donde = (10, 10);
+
+        // La tarjeta como la crea la captura, y un color por segundo en BGRA.
+        let (dispositivo, _) = windows_capture::d3d11::create_d3d_device().unwrap();
+        let tarjeta = Arc::new(Tarjeta::de(&dispositivo).unwrap());
+        let colores: [[u8; 4]; 3] = [[0, 0, 255, 255], [0, 255, 0, 255], [255, 0, 0, 255]];
+        let texturas: Vec<_> = colores
+            .iter()
+            .map(|color| {
+                let bgra: Vec<u8> = color.iter().copied().cycle().take((ancho * alto * 4) as usize).collect();
+                let desc = D3D11_TEXTURE2D_DESC {
+                    Width: ancho,
+                    Height: alto,
+                    MipLevels: 1,
+                    ArraySize: 1,
+                    Format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                    SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
+                    Usage: D3D11_USAGE_DEFAULT,
+                    BindFlags: (D3D11_BIND_RENDER_TARGET.0 | D3D11_BIND_SHADER_RESOURCE.0) as u32,
+                    CPUAccessFlags: 0,
+                    MiscFlags: 0,
+                };
+                let datos = D3D11_SUBRESOURCE_DATA { pSysMem: bgra.as_ptr().cast(), SysMemPitch: ancho * 4, SysMemSlicePitch: 0 };
+                let mut textura = None;
+                unsafe { tarjeta.dispositivo.CreateTexture2D(&desc, Some(&datos), Some(&mut textura)) }.unwrap();
+                textura.unwrap()
+            })
+            .collect();
+        let piscina = Piscina::nueva(&tarjeta, ancho, alto).unwrap();
+
+        let inicio = Instant::now();
+        let reloj = move || inicio.elapsed().as_millis() as u64;
+        let (fotogramas, receiver) = channel::<CapturedFrame>();
+        let (ordenes, buzon) = channel::<Orden>();
+        let (tx_encargo, encargos) = channel::<Encargo>();
+        let stop = Arc::new(AtomicBool::new(false));
+        let sin_video = SinVideo::default();
+        // Un segundo de sonido de mentira por cada uno de pantalla: 1 kHz mono, el byte alto
+        // dice el segundo (para ver que lo que sale es lo del final).
+        let info = AudioInfo { channels: 1, sample_rate: 1_000 };
+        let hilo = {
+            let (raiz, mando, stop, sin_video) = (raiz.clone(), mando.clone(), stop.clone(), sin_video.clone());
+            std::thread::spawn(move || {
+                let _mf = MfEnHilo::nuevo();
+                let anillo =
+                    Anillo::nuevo(&raiz.join("anillo"), 10_000, 15, crate::record::buffer::bytes_max(10, 15, ancho, alto)).unwrap();
+                let pause = Arc::new(AtomicBool::new(false));
+                let paused_ms = Arc::new(AtomicU64::new(0));
+                let mut cocina = cocina_de_prueba(anillo, region, Box::new(mando), tx_encargo, inicio, pause, paused_ms);
+                let video = AnilloVideo::nuevo(&raiz.join("anillo").join("video"), 10_000, 15, (ancho, alto), (ancho, alto)).unwrap();
+                cocina.con_video(video, sin_video);
+                let mut sonido = AnilloAudio::nuevo(info.bytes_por_ms(), info.channels, 10_000);
+                for segundo in 0..4u8 {
+                    sonido.empujar(&[0, segundo].repeat(1_000));
+                }
+                cocina.audio_anillo = Some((info, sonido));
+                let (bytes, escritos, grabado) =
+                    (Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(0)));
+                cocina.trabajar(&receiver, &buzon, &stop, &bytes, &escritos, &grabado, None);
+                assert!(cocina.video.is_some(), "la cocina ha dejado el video sin motivo");
+                if let Some(video) = cocina.video.take() {
+                    video.limpiar();
+                }
+                cocina.anillo.limpiar();
+            })
+        };
+
+        // Tres segundos a 15 fps, cada segundo de un color, y entre medias un clic y un atajo.
+        let mut primero_ts = None;
+        while reloj() < 3_000 {
+            let ts = reloj();
+            primero_ts.get_or_insert(ts);
+            let (muestra, destino) = loop {
+                if let Some(par) = piscina.coger().unwrap() {
+                    break par;
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            };
+            unsafe {
+                tarjeta.contexto.CopyResource(&destino, &texturas[(ts / 1000 % 3) as usize]);
+                tarjeta.contexto.Flush();
+            }
+            let video = Some(FotogramaDeVideo { muestra, tarjeta: tarjeta.clone() });
+            fotogramas.send(CapturedFrame { bgra: Vec::new(), ts_ms: ts, zonas: None, video }).unwrap();
+            // El raton cruza la pantalla de izquierda a derecha.
+            mando.0.lock().donde = (10 + (ts / 10) as i32, 50);
+            if (1_200..1_300).contains(&ts) {
+                mando.0.lock().izquierdo = true;
+            } else if (1_300..1_400).contains(&ts) {
+                mando.0.lock().izquierdo = false;
+            } else if (2_000..2_100).contains(&ts) {
+                mando.0.lock().teclas = vec![0x11, 0x12, 0x4B];
+            } else if (2_100..2_200).contains(&ts) {
+                mando.0.lock().teclas.clear();
+            }
+            std::thread::sleep(Duration::from_millis(66));
+        }
+        let pedido = reloj();
+        ordenes.send(Orden::Cosechar).unwrap();
+        let encargo = encargos.recv_timeout(Duration::from_secs(10)).expect("no ha llegado lo rescatado");
+        assert!(!encargo.video.is_empty() && encargo.segmentos.is_empty(), "lo rescatado tenia que venir en video");
+        let session = montar(raiz.join("sesion"), "prueba".into(), encargo).unwrap();
+        stop.store(true, Ordering::Relaxed);
+        drop(fotogramas);
+        hilo.join().unwrap();
+
+        let mut mal = Vec::new();
+        let esperada = pedido - primero_ts.unwrap();
+        let duracion = session.duration_ms();
+        if duracion.abs_diff(esperada) > 150 {
+            mal.push(format!("lo rescatado dura {duracion} ms y la pantalla duró {esperada}"));
+        }
+        if session.clics.len() != 1 {
+            mal.push(format!("se han apuntado {} clics de 1", session.clics.len()));
+        }
+        // El raton, por donde fue: muchos puntos, de izquierda a derecha y dentro de la pantalla.
+        let xs: Vec<i32> = session.cursor.iter().map(|&(_, x, _)| x).collect();
+        if xs.len() < 20 || xs.windows(2).any(|par| par[1] < par[0]) || xs.iter().any(|&x| x < 0 || x > ancho as i32) {
+            mal.push(format!("el raton rescatado no cruza la pantalla: {} puntos, {:?}...", xs.len(), &xs[..xs.len().min(8)]));
+        }
+        let atajos: Vec<&str> = session.teclas.iter().map(|a| a.texto.as_str()).collect();
+        if atajos != ["Ctrl + Alt + K"] {
+            mal.push(format!("los atajos apuntados son {atajos:?}"));
+        }
+        match std::fs::read(session.dir.join("audio.pcm")) {
+            Ok(pcm) if session.has_audio => {
+                let quiero = duracion * info.bytes_por_ms();
+                if (pcm.len() as u64).abs_diff(quiero) > 4 {
+                    mal.push(format!("el sonido ocupa {} bytes y tenia que ocupar {quiero}", pcm.len()));
+                }
+                if pcm.last() != Some(&3) {
+                    mal.push("el sonido no acaba en lo ultimo que sono".into());
+                }
+            }
+            _ => mal.push("lo rescatado ha salido sin sonido".into()),
+        }
+        for (i, f) in session.frames.iter().enumerate() {
+            let ts = f.timestamp_ms + primero_ts.unwrap();
+            // Los de justo en el cambio de segundo pueden traer el color de al lado.
+            if ts % 1000 < 70 {
+                continue;
+            }
+            let px = *crate::record::read_frame(&session, i).unwrap().get_pixel(ancho / 2, alto / 2);
+            let c = colores[(ts / 1000 % 3) as usize];
+            if px.0[..3].iter().zip([c[2], c[1], c[0]]).any(|(a, b)| a.abs_diff(b) > 40) {
+                mal.push(format!("el fotograma de {ts} ms sale {px:?}"));
+            }
+        }
+        // Y se guarda como cualquier grabacion, por el camino de «Guardar»: un GIF que dura lo mismo.
+        let mut peticion = crate::recorder::peticion_por_defecto(&session);
+        peticion.format = "gif".into();
+        peticion.fps = 15;
+        peticion.cursor = 0.0;
+        peticion.audio = false;
+        let gif = raiz.join("rescatado.gif");
+        match crate::exporter::escribir(&session, &peticion, &gif, &|_, _, _| {}) {
+            Ok(_) => {
+                let mut opciones = ::gif::DecodeOptions::new();
+                opciones.set_color_output(::gif::ColorOutput::RGBA);
+                let mut lector = opciones.read_info(std::fs::File::open(&gif).unwrap()).unwrap();
+                let mut dura = 0u64;
+                while let Some(f) = lector.read_next_frame().unwrap() {
+                    dura += u64::from(f.delay) * 10;
+                }
+                if dura.abs_diff(duracion) > 200 {
+                    mal.push(format!("el GIF de lo rescatado dura {dura} ms y lo rescatado {duracion}"));
+                }
+            }
+            Err(error) => mal.push(format!("lo rescatado no se puede guardar en GIF: {error}")),
+        }
+        let _ = std::fs::remove_dir_all(&raiz);
         assert!(mal.is_empty(), "{}", mal.join("\n"));
     }
 
