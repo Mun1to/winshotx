@@ -1241,16 +1241,16 @@ impl Cocina {
 
     /// Lo que ocupa, lo escrito desde que se encendio y lo que hay guardado, del anillo que
     /// este en uso.
+    #[cfg(windows)]
     fn bytes_del_anillo(&self) -> u64 {
-        #[cfg(windows)]
         if let Some(video) = &self.video {
             return video.bytes();
         }
         self.anillo.bytes()
     }
 
+    #[cfg(windows)]
     fn escritos_del_anillo(&self) -> u64 {
-        #[cfg(windows)]
         if let Some(video) = &self.video {
             return video.escritos();
         }
@@ -3194,7 +3194,10 @@ mod pruebas_con_pantalla {
         };
 
         // Tres segundos a 15 fps, cada segundo de un color, y entre medias un clic y un atajo.
+        // Cada cosa se pulsa en la primera vuelta que pasa de su hora y dura 100 ms desde ahi: con
+        // el PC cargado una vuelta tarda mas de eso, y con horas fijas el clic no llegaba a darse.
         let mut primero_ts = None;
+        let (mut paso, mut desde) = (0, 0);
         while reloj() < 3_000 {
             let ts = reloj();
             primero_ts.get_or_insert(ts);
@@ -3212,14 +3215,21 @@ mod pruebas_con_pantalla {
             fotogramas.send(CapturedFrame { bgra: Vec::new(), ts_ms: ts, zonas: None, video }).unwrap();
             // El raton cruza la pantalla de izquierda a derecha.
             mando.0.lock().donde = (10 + (ts / 10) as i32, 50);
-            if (1_200..1_300).contains(&ts) {
-                mando.0.lock().izquierdo = true;
-            } else if (1_300..1_400).contains(&ts) {
-                mando.0.lock().izquierdo = false;
-            } else if (2_000..2_100).contains(&ts) {
-                mando.0.lock().teclas = vec![0x11, 0x12, 0x4B];
-            } else if (2_100..2_200).contains(&ts) {
-                mando.0.lock().teclas.clear();
+            let toca = match paso {
+                0 => ts >= 1_200,
+                2 => ts >= 2_000,
+                1 | 3 => ts >= desde + 100,
+                _ => false,
+            };
+            if toca {
+                let mut mando = mando.0.lock();
+                match paso {
+                    0 => mando.izquierdo = true,
+                    1 => mando.izquierdo = false,
+                    2 => mando.teclas = vec![0x11, 0x12, 0x4B],
+                    _ => mando.teclas.clear(),
+                }
+                (paso, desde) = (paso + 1, ts);
             }
             std::thread::sleep(Duration::from_millis(66));
         }

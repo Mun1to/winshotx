@@ -413,7 +413,7 @@ impl ImagenDelAnillo {
     }
 
     /// La pantalla como esta ahora, para los bancos.
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     pub(crate) fn actual_para_bancos(&self) -> &Vec<u8> {
         &self.actual
     }
