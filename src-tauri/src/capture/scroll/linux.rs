@@ -358,6 +358,7 @@ pub(super) fn abrir_barra(app: &AppHandle, region: Rect) -> Result<()> {
         }
     };
     let _ = ventana.set_position(PhysicalPosition::new(x, y));
+    crate::platform::window_style::en_su_sitio(&ventana, x, y);
     ventana.show()?;
     eprintln!("[scroll] la barra, fuera de la zona, en {x},{y}");
     Ok(())

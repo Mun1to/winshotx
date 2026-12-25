@@ -1694,3 +1694,28 @@ ratón, que es la que pinta la lupa, así que parecía cosa del monitor.
 
 `node scripts/probar-overlay.mjs` lo repite en Edge sin ventana: con la página de la 0.6.4 se rompe
 en la vuelta 1 o 2; con la lupa apagada o con el arreglo, aguanta todas.
+
+## 61. Un gestor de ventanas de mosaico decide el monitor de una ventana nueva, digas lo que digas
+
+Issue #30, 25-dic-2026: con bspwm y dos monitores, la captura del segundo salía encima del primero, y
+el segundo se quedaba sin nada. winshotx le da el sitio a la ventana antes de enseñarla
+(`set_position` y luego `show`), y openbox, xfwm4 y compañía lo respetan. bspwm no: al aparecer una
+ventana la manda al monitor que tiene el foco y le traduce la posición a ese monitor (`manage_window`
+en su `window.c`, que llama a `adapt_geometry`). Pedir pantalla completa tampoco vale: la pone a
+pantalla completa en el monitor equivocado.
+
+- **A lo que sí hace caso es a que la ventana pida el sitio cuando ya está en la pantalla**
+  (`configure_request` la mueve y la cambia de monitor). Es lo que hace `window_style::en_su_sitio`:
+  lo repite al aparecer (`map-event`) y si la mueven en los primeros 600 ms, con un tope de 4 veces
+  para no pelearse con nadie.
+- **Y alguno cuenta el sitio desde su borde**: bspwm 0.9.9 dejaba el contenido 2 px corrido. Si queda a
+  menos de 32 px de lo pedido, se vuelve a pedir descontando esa diferencia (`siguiente_sitio`). i3 4.x
+  tenía el mismo fallo de la issue, y queda arreglado con lo mismo.
+- **Al medir, el contenido y no el marco**: `xwininfo` da el origen con el borde incluido; hay que sumarle
+  «Border width» o una ventana bien puesta sale a `-2,-2`.
+- **Todo lo que se coloca a mano en X11 lo necesita**: la captura, la miniatura, la barra de grabar,
+  la del scroll, la cuenta atrás y la imagen anclada.
+- **Va antes que el foco**: al cambiar la ventana de monitor, bspwm le quita el teclado.
+- **Xvfb no vale para probarlo**: `xrandr --setmonitor` parte la pantalla para GTK, pero bspwm mira las
+  salidas de RandR, y Xvfb solo tiene una. Hace falta Xorg con el controlador `dummy`, que tiene varias
+  (`DUMMY0`, `DUMMY1`), con modos que él ya traiga: los hechos a mano los rechaza.

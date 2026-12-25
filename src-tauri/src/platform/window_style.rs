@@ -88,6 +88,172 @@ pub fn foco_al_aparecer(window: &tauri::WebviewWindow) {
     });
 }
 
+/// En X11, que la ventana acabe en su sitio aunque el gestor de ventanas la ponga en otro al
+/// aparecer. Se llama despues de `set_position` y ANTES de ensennarla.
+///
+/// Los gestores de mosaico (bspwm, i3 y compania) no hacen caso del sitio con el que nace una
+/// ventana: la mandan al monitor que tiene el foco. Con dos monitores, la captura del segundo
+/// salia encima del primero y el segundo se quedaba sin nada que seleccionar (issue #30). A lo
+/// que si hacen caso es a que la ventana lo pida cuando ya esta en la pantalla, asi que se pide
+/// otra vez al aparecer, y tambien si la mueven en ese primer momento.
+///
+/// Con tope de veces y de tiempo: si el gestor insiste, manda el, y a partir de ahi quien mueve
+/// la ventana es una persona. En Wayland una ventana no elige su sitio, y no se hace nada. Y si
+/// ya estaba a la vista tampoco hace falta: ahi `set_position` ya se respeta.
+#[cfg(target_os = "linux")]
+pub fn en_su_sitio(window: &tauri::WebviewWindow, x: i32, y: i32) {
+    use std::cell::{Cell, RefCell};
+    use std::collections::HashMap;
+    use std::rc::Rc;
+
+    const VECES: u32 = 4;
+    const PLAZO: std::time::Duration = std::time::Duration::from_millis(600);
+    thread_local! {
+        /// El ultimo encargo de cada ventana: uno viejo no puede devolverla a su sitio de antes.
+        static ENCARGOS: RefCell<HashMap<String, u64>> = RefCell::new(HashMap::new());
+    }
+
+    if crate::platform::xdg::es_wayland() {
+        return;
+    }
+    let ventana = window.clone();
+    let _ = window.run_on_main_thread(move || {
+        use gtk::prelude::*;
+        let Ok(gtk_window) = ventana.gtk_window() else {
+            return;
+        };
+        let etiqueta = ventana.label().to_string();
+        let encargo = ENCARGOS.with(|encargos| {
+            let mut encargos = encargos.borrow_mut();
+            let numero = encargos.entry(etiqueta.clone()).or_insert(0);
+            *numero += 1;
+            *numero
+        });
+        if gtk_window.is_mapped() {
+            return;
+        }
+
+        let quedan = Rc::new(Cell::new(VECES));
+        // Lo ultimo que se pidio, y donde estaba entonces.
+        let ultima: Rc<Cell<Option<((i32, i32), (i32, i32))>>> = Rc::new(Cell::new(None));
+        let recolocar = move |gtk_window: &gtk::ApplicationWindow| {
+            let vigente = ENCARGOS.with(|encargos| encargos.borrow().get(&etiqueta) == Some(&encargo));
+            if !vigente || quedan.get() == 0 || !gtk_window.is_mapped() {
+                return;
+            }
+            let Some(suya) = gtk_window.window() else {
+                return;
+            };
+            // GTK cuenta en pixeles logicos, y aqui llegan fisicos.
+            let escala = gtk_window.scale_factor().max(1);
+            let pedido = (x / escala, y / escala);
+            // `origin` se lo pregunta al servidor: es donde esta ahora el contenido, sin el
+            // borde que le ponga el gestor.
+            let (_, en_x, en_y) = suya.origin();
+            let Some(pide) = siguiente_sitio(pedido, (en_x, en_y), ultima.get()) else {
+                return;
+            };
+            quedan.set(quedan.get() - 1);
+            ultima.set(Some((pide, (en_x, en_y))));
+            gtk_window.move_(pide.0, pide.1);
+        };
+
+        let movida = Rc::new(Cell::new(None));
+        let aparecida = Rc::new(Cell::new(None));
+        movida.set(Some(gtk_window.connect_configure_event({
+            let recolocar = recolocar.clone();
+            move |gtk_window, _| {
+                recolocar(gtk_window);
+                false
+            }
+        })));
+        let (al_aparecer, al_mover) = (aparecida.clone(), movida);
+        aparecida.set(Some(gtk_window.connect_map_event(move |gtk_window, _| {
+            recolocar(gtk_window);
+            // El plazo cuenta desde que se ve, y al acabar no queda nada escuchando.
+            if let Some(id) = al_aparecer.take() {
+                gtk_window.disconnect(id);
+                let (gtk_window, al_mover) = (gtk_window.clone(), al_mover.clone());
+                gtk::glib::timeout_add_local_once(PLAZO, move || {
+                    if let Some(id) = al_mover.take() {
+                        gtk_window.disconnect(id);
+                    }
+                });
+            }
+            gtk::glib::Propagation::Proceed
+        })));
+    });
+}
+
+/// Que sitio hay que pedirle al gestor para que el contenido, que esta en `esta`, acabe en
+/// `quiere`; `None` si no hay nada que pedir. `ultima` es lo ultimo que se pidio y donde estaba
+/// la ventana al pedirlo.
+///
+/// Lo primero es pedir el sitio tal cual. Si el gestor cumple pero cuenta desde el borde que le
+/// pone a la ventana (bspwm 0.9.9), el contenido queda corrido lo que mide ese borde, y se pide
+/// otra vez descontandolo. Si no se ha movido desde que se pidio, o todavia no lo ha atendido o no
+/// quiere: insistir no arregla ninguna de las dos.
+#[cfg(any(target_os = "linux", test))]
+fn siguiente_sitio(
+    quiere: (i32, i32),
+    esta: (i32, i32),
+    ultima: Option<((i32, i32), (i32, i32))>,
+) -> Option<(i32, i32)> {
+    /// Mas que esto no es un borde: es que la han puesto en otro sitio.
+    const BORDE: i32 = 32;
+    if esta == quiere {
+        return None;
+    }
+    let Some((pidio, estaba)) = ultima else {
+        return Some(quiere);
+    };
+    if esta == estaba {
+        return None;
+    }
+    let (falta_x, falta_y) = (quiere.0 - esta.0, quiere.1 - esta.1);
+    if falta_x.abs() <= BORDE && falta_y.abs() <= BORDE {
+        Some((pidio.0 + falta_x, pidio.1 + falta_y))
+    } else {
+        Some(quiere)
+    }
+}
+
+#[cfg(test)]
+mod pruebas_del_sitio {
+    use super::siguiente_sitio;
+
+    /// La issue #30: la del segundo monitor nace encima del primero, y bspwm 0.9.9 la coloca
+    /// contando su borde de 2 px.
+    #[test]
+    fn se_pide_otra_vez_y_se_descuenta_el_borde() {
+        let quiere = (1600, 0);
+        let pide = siguiente_sitio(quiere, (0, 0), None).unwrap();
+        assert_eq!(pide, quiere);
+        // El gestor la pone en su monitor, con el contenido corrido lo que mide el borde.
+        let otra = siguiente_sitio(quiere, (1602, 2), Some((pide, (0, 0)))).unwrap();
+        assert_eq!(otra, (1598, -2));
+        assert_eq!(siguiente_sitio(quiere, quiere, Some((otra, (1602, 2)))), None);
+    }
+
+    #[test]
+    fn la_que_ya_esta_en_su_sitio_no_se_toca() {
+        assert_eq!(siguiente_sitio((0, 0), (0, 0), None), None);
+    }
+
+    /// Si no se ha movido desde que se pidio, no se insiste ni se pide un sitio inventado.
+    #[test]
+    fn con_un_gestor_que_no_hace_caso_no_se_insiste() {
+        assert_eq!(siguiente_sitio((1600, 0), (0, 0), Some(((1600, 0), (0, 0)))), None);
+        assert_eq!(siguiente_sitio((0, 0), (0, 24), Some(((0, 0), (0, 24)))), None);
+    }
+
+    /// Movida lejos despues de pedirlo: se vuelve a pedir el sitio, sin descontar nada.
+    #[test]
+    fn si_la_llevan_a_otro_monitor_se_pide_el_sitio_entero() {
+        assert_eq!(siguiente_sitio((1600, 0), (100, 40), Some(((1598, -2), (1602, 2)))), Some((1600, 0)));
+    }
+}
+
 /// Que la barra de titulo de Wayland siga al titulo de la ventana.
 ///
 /// Alli la barra la monta tao con el titulo con el que nace la ventana, y lo que se le cambia

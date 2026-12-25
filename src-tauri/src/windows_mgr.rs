@@ -530,6 +530,9 @@ fn ensennar_overlay(app: &AppHandle, label: &str, monitor: &MonitorInfo, con_foc
     if !colocada {
         let _ = window.set_position(PhysicalPosition::new(monitor.x, monitor.y));
     }
+    // Antes que lo del foco: hay gestores que al cambiarla de monitor le quitan el teclado.
+    #[cfg(target_os = "linux")]
+    crate::platform::window_style::en_su_sitio(&window, monitor.x, monitor.y);
     #[cfg(target_os = "linux")]
     if con_foco {
         crate::platform::window_style::foco_al_aparecer(&window);
@@ -709,10 +712,13 @@ fn poner_en(window: &tauri::WebviewWindow, monitor: &xcap::Monitor) {
     let lado = (CUENTA_LADO * escala) as u32;
 
     let _ = window.set_size(PhysicalSize::new(lado, lado));
-    let _ = window.set_position(PhysicalPosition::new(
+    let (x, y) = (
         x + (width as i32 - lado as i32) / 2,
         y + (height as i32 - lado as i32) / 2,
-    ));
+    );
+    let _ = window.set_position(PhysicalPosition::new(x, y));
+    #[cfg(target_os = "linux")]
+    crate::platform::window_style::en_su_sitio(window, x, y);
 }
 
 /// Ensenna el numero de una pantalla en su centro, un par de segundos.
@@ -1162,6 +1168,7 @@ pub fn open_recorder_fuera(app: &AppHandle, region: Rect) -> Result<Option<Strin
         .max_inner_size(BARRA_ANCHO, BARRA_ALTO)
         .build()?;
     let _ = window.set_position(PhysicalPosition::new(x, y));
+    crate::platform::window_style::en_su_sitio(&window, x, y);
     window.show()?;
     Ok(Some(label))
 }
@@ -1386,6 +1393,8 @@ pub fn open_pin(app: &AppHandle, region: Rect, imagen: &std::path::Path) -> Resu
     let (x, y) = sitio_del_ancla(region, monitor_de(region.x, region.y));
     let _ = window.set_size(PhysicalSize::new(region.width, region.height));
     let _ = window.set_position(PhysicalPosition::new(x, y));
+    #[cfg(target_os = "linux")]
+    crate::platform::window_style::en_su_sitio(&window, x, y);
     window.show()?;
     Ok(())
 }

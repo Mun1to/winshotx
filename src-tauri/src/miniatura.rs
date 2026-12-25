@@ -408,6 +408,8 @@ fn ensennar(app: &AppHandle, segundos: u32) {
     let ensennada = false;
     if !ensennada {
         let _ = window.set_position(PhysicalPosition::new(x, y));
+        #[cfg(target_os = "linux")]
+        crate::platform::window_style::en_su_sitio(&window, x, y);
         let _ = window.show();
     }
 }
