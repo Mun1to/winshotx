@@ -225,6 +225,18 @@ pub fn run() {
     let argumentos: Vec<String> = std::env::args().skip(1).collect();
     let lo_arranca_un_agente = agente::cliente::la_esta_arrancando_un_agente();
 
+    // Los ajustes nacen escondidos, y aun asi se quedaban con el teclado: al crear su navegador,
+    // wry le da el foco, y Windows pone delante una ventana que no se ve. Arrancando en la
+    // bandeja, lo que se estuviera escribiendo en otra app se perdia (26-dic-2026). Al abrirlos,
+    // `show_settings` lo pide aparte. En Linux no pasa, y alli una ventana creada sin foco no lo
+    // acepta hasta que se ha dibujado.
+    #[allow(unused_mut)]
+    let mut contexto = tauri::generate_context!();
+    #[cfg(windows)]
+    for ventana in &mut contexto.config_mut().app.windows {
+        ventana.focus = false;
+    }
+
     tauri::Builder::default()
         // Tiene que ir la primera: si ya hay un winshotx vivo, esta instancia se
         // cierra y le pasa el testigo, en vez de robarle los atajos globales.
@@ -570,7 +582,7 @@ pub fn run() {
             sonidos::importar_sonido_de_clic,
             sonidos::muestras_de_clic,
         ])
-        .build(tauri::generate_context!())
+        .build(contexto)
         .expect("no se ha podido construir la aplicacion")
         .run(|_app, event| {
             if let RunEvent::Ready = event {
