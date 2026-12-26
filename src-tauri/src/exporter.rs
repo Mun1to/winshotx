@@ -37,6 +37,9 @@ pub struct ExportRequest {
     pub height: u32,
     pub fps: u32,
     pub quality: u8,
+    /// Solo MP4. Con límite, la tasa se calcula a partir de la duración editada.
+    #[serde(default)]
+    pub limite_mb: Option<u16>,
     /// Si el video exportado lleva el sonido que se grabo. Lo decide el interruptor del
     /// editor, y solo tiene efecto si la grabacion llego a capturar audio.
     pub audio: bool,
@@ -950,7 +953,8 @@ pub(crate) fn escribir(
         }
         "mp4" => {
             let pasos = pasos_de(session, request);
-            if request.engine == "ffmpeg" && ffmpeg::available() {
+            // El pase de FFmpeg por calidad constante puede volver a superar el límite.
+            if request.limite_mb.is_none() && request.engine == "ffmpeg" && ffmpeg::available() {
                 let temporary = session.dir.join("export-source.mp4");
                 encode_mp4(session, &pasos, &temporary, request, emit)?;
                 emit("encoding", 0, 1);
@@ -1505,55 +1509,68 @@ where
 {
     let (ancho_final, alto_final) =
         marco_de(request).medida(request.width.max(1), request.height.max(1));
-    let mut vestidor = Vestidor::nuevo(session, request, pasos);
-    let mut loader = |posicion: usize| vestidor.en(posicion);
-    mp4::encode(
-        &pasos.posiciones(),
-        &pasos.retardos,
-        &mut loader,
-        path,
-        &mp4::Mp4Options {
-            width: ancho_final,
-            height: alto_final,
-            fps: request.fps.max(1),
-            quality: request.quality,
-        },
-        // El interruptor del editor manda: alguien puede querer el vídeo mudo. Y a
-        // velocidad distinta de la real no hay sonido que valga: acelerar la pista sin
-        // tocar el tono es otro problema entero, y dejarla tal cual la despegaria de la
-        // imagen desde el primer segundo. El panel lo dice antes de exportar.
-        //
-        // Con los tramos de la linea de tiempo, cada trozo lleva el suyo: el que va a su
-        // velocidad de verdad suena, y el acelerado va en silencio y no despega a los demas.
-        {
-            //
-            // S11 (pistas): el sonido del PC y la voz se juntan aquí, cada uno a su volumen.
-            let voz = match (request.audio, request.edicion.tramos.is_some()) {
-                (false, _) => None,
-                (true, true) => sonido_de_trozos(session, &request.trozos(session), &pasos.duraciones, request),
-                (true, false) => ((request.velocidad() - 1.0).abs() < f32::EPSILON)
-                    .then(|| {
-                        let (desde, hasta) = request.tramo(session);
-                        (hasta > desde)
-                            .then(|| sonido_de_trozos(session, &[(desde, hasta, 1.0)], &[hasta - desde], request))
-                            .flatten()
-                    })
-                    .flatten(),
-            };
-            // S7 (cursor): el sonido de los clics, encima de la voz y con su propio volumen
-            // (C3). Suena donde suena la imagen; a cero, la pista no cambia ni un byte.
-            clic::mezclar(
-                voz,
-                &session.clics,
-                &request.trozos(session),
-                &pasos.duraciones,
-                request.edicion.sonido_clic,
-                // S10 (sonidos): el sonido elegido, o el de fábrica.
-                request.edicion.clic.as_ref(),
-            )
-        },
-        |stage, done, total| emit(stage, done, total),
-    )
+    // El interruptor del editor manda: alguien puede querer el vídeo mudo. Y a
+    // velocidad distinta de la real no hay sonido que valga: acelerar la pista sin
+    // tocar el tono es otro problema entero, y dejarla tal cual la despegaria de la
+    // imagen desde el primer segundo. El panel lo dice antes de exportar.
+    //
+    // Con los tramos de la linea de tiempo, cada trozo lleva el suyo: el que va a su
+    // velocidad de verdad suena, y el acelerado va en silencio y no despega a los demas.
+    let audio = {
+        // S11 (pistas): el sonido del PC y la voz se juntan aquí, cada uno a su volumen.
+        let voz = match (request.audio, request.edicion.tramos.is_some()) {
+            (false, _) => None,
+            (true, true) => sonido_de_trozos(session, &request.trozos(session), &pasos.duraciones, request),
+            (true, false) => ((request.velocidad() - 1.0).abs() < f32::EPSILON)
+                .then(|| {
+                    let (desde, hasta) = request.tramo(session);
+                    (hasta > desde)
+                        .then(|| sonido_de_trozos(session, &[(desde, hasta, 1.0)], &[hasta - desde], request))
+                        .flatten()
+                })
+                .flatten(),
+        };
+        // S7 (cursor): el sonido de los clics, encima de la voz y con su propio volumen
+        // (C3). Suena donde suena la imagen; a cero, la pista no cambia ni un byte.
+        clic::mezclar(
+            voz,
+            &session.clics,
+            &request.trozos(session),
+            &pasos.duraciones,
+            request.edicion.sonido_clic,
+            // S10 (sonidos): el sonido elegido, o el de fábrica.
+            request.edicion.clic.as_ref(),
+        )
+    };
+    let perfil = mp4::Perfil::from(&mp4::Mp4Options {
+        width: ancho_final,
+        height: alto_final,
+        fps: request.fps.max(1),
+        quality: request.quality,
+    });
+    let posiciones = pasos.posiciones();
+    let codificar = |ruta: &Path, perfil: &mp4::Perfil, reintento: bool| {
+        // El lector y la cámara avanzan en orden. Cada intento empieza en el primer paso.
+        let mut vestidor = Vestidor::nuevo(session, request, pasos);
+        mp4::codificar(
+            &posiciones,
+            &pasos.retardos,
+            &mut |posicion| vestidor.en(posicion),
+            ruta,
+            perfil,
+            audio.as_ref(),
+            |stage, done, total| {
+                let etapa = if reintento && stage == "encoding" { "compressing" } else { stage };
+                emit(etapa, done, total);
+            },
+        )
+    };
+    if let Some(mb) = request.limite_mb.filter(|_| request.format == "mp4") {
+        let duracion = pasos.retardos.iter().map(|&ms| u64::from(ms)).sum();
+        mp4::guardar_con_limite(path, mb, duracion, audio.is_some(), perfil, codificar)
+    } else {
+        codificar(path, &perfil, false)
+    }
 }
 
 /// El sonido de los trozos que se quedan, uno detras de otro y cada uno cortado a lo que
@@ -2195,6 +2212,7 @@ mod el_orden_de_exportar {
             session_id: "s".into(),
             format: "png".into(),
             engine: "native".into(),
+            limite_mb: None,
             from: 0,
             to: 0,
             desde_ms: None,
@@ -2532,6 +2550,7 @@ mod la_camara_del_exportador {
             session_id: "z".into(),
             format: "mp4".into(),
             engine: "native".into(),
+            limite_mb: None,
             from: 0,
             to: 0,
             desde_ms: None,
@@ -4005,6 +4024,45 @@ mod la_linea_de_tiempo_en_mp4 {
         // El rojo puro da 0,88 y las dos mitades, 0,5.
         assert!(a1 > 0.8 && (a3 - 0.5).abs() < 0.1, "antes: {a1} y {a3}");
         assert!((d1 - 0.5).abs() < 0.1 && d3 > 0.8, "después: {d1} y {d3}");
+    }
+
+    /// Una grabación exigente: la imagen entera cambia en cada paso. Se comprueba el
+    /// archivo terminado, no la tasa pedida al codificador.
+    #[test]
+    #[ignore = "necesita H.264, AAC y ffprobe; ejecutar en release"]
+    fn comprimir_un_minuto_con_audio_a_menos_de_20_mb() {
+        let mut semilla = 17u32;
+        let imagenes: Vec<_> = (0..640).map(|i| {
+            let mut imagen = liso(ROJO);
+            for pixel in imagen.chunks_exact_mut(4) {
+                semilla = semilla.wrapping_mul(1664525).wrapping_add(1013904223);
+                pixel[..3].copy_from_slice(&semilla.to_be_bytes()[..3]);
+            }
+            (i * 100, imagen)
+        }).collect();
+        let mut session = sesion("mp4-limite", &imagenes, 64_000);
+        let info = record::AudioInfo { channels: 2, sample_rate: 48_000 };
+        session.audio = Some(info);
+        session.has_audio = true;
+        std::fs::write(session.audio_path(), [0, 1, 0, 2].repeat(64 * 48_000)).unwrap();
+        let mut p = peticion(&session);
+        p.width = 1280;
+        p.height = 720;
+        p.desde_ms = Some(2_000);
+        p.hasta_ms = Some(62_000);
+        let normal = mp4(&session, &p, "normal").metadata().unwrap().len();
+        // Los límites menores fuerzan el reescalado y las otras dos tasas de AAC.
+        for mb in [20, 10, 5] {
+            p.limite_mb = Some(mb);
+            let archivo = mp4(&session, &p, &format!("limitado-{mb}"));
+            let bytes = archivo.metadata().unwrap().len();
+            let (video, sonido) = duraciones(&archivo);
+            println!("{mb} MB: {normal} → {bytes} bytes, vídeo {video:.3} s, audio {sonido:?} s");
+            assert!(bytes > 0 && bytes < u64::from(mb) * 1_000_000);
+            assert!((video - 60.0).abs() < 0.1);
+            assert!((sonido.unwrap() - 60.0).abs() < 0.1);
+        }
+        std::fs::remove_dir_all(&session.dir).unwrap();
     }
 
     /// D1 y D3 en el MP4 con sonido: cortar el trozo verde y acelerar el azul al doble deja

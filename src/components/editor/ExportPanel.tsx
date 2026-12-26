@@ -211,6 +211,9 @@ export function ExportPanel({
   });
   const [useFfmpeg, setUseFfmpeg] = useState(false);
   const [quality, setQuality] = useState(80);
+  const [limitar, setLimitar] = useState(false);
+  const [limiteMb, setLimiteMb] = useState(20);
+  const conLimite = format === "mp4" && limitar;
   const [fps, setFps] = useState(Math.min(session.fps, 30));
   const [width, setWidth] = useState(session.region.width);
   const [height, setHeight] = useState(session.region.height);
@@ -514,7 +517,7 @@ export function ExportPanel({
         ...(foto ? { ...edicion, zooms: null, tramos: null } : edicion),
         sessionId: session.id,
         format,
-        engine: useFfmpeg && hasFfmpeg ? "ffmpeg" : "native",
+        engine: !conLimite && useFfmpeg && hasFfmpeg ? "ffmpeg" : "native",
         from: foto ? currentIndex : inIndex,
         to: foto ? currentIndex : outIndex,
         // Una foto es UN fotograma: el tramo de tiempo no pinta nada en ella.
@@ -523,7 +526,8 @@ export function ExportPanel({
         width: Math.round(width),
         height: Math.round(height),
         fps,
-        quality,
+        quality: conLimite ? 80 : quality,
+        ...(conLimite && { limiteMb }),
         // A otra velocidad no hay sonido: acelerar la pista sin cambiarle el tono es otro
         // problema entero, y dejarla tal cual la despegaría de la imagen enseguida.
         audio:
@@ -655,6 +659,16 @@ export function ExportPanel({
                 (FORMATS.find((f) => f.id === format)?.para ?? ""),
             )}
           </p>
+          {format === "mp4" && !sinMp4 && (
+            <fieldset disabled={ocupado} className="mt-2">
+              <Toggle
+                label={t("Limitar a {n} MB", { n: limiteMb })}
+                hint={conLimite ? t("Ajusta la calidad y la resolución si hace falta.") : undefined}
+                checked={limitar}
+                onChange={setLimitar}
+              />
+            </fieldset>
+          )}
           {format === "mp4" && aviso && (
             <p className="mt-2 text-[13px] leading-snug text-aviso">
               {aviso.appimage ? (
@@ -911,7 +925,16 @@ export function ExportPanel({
         )}
 
         <Plegable titulo={t("Calidad y tamaño")} {...plegado("archivo")}>
-          {format !== "png" && (
+          {conLimite ? (
+            <NumberField
+              label={t("Tamaño máximo del archivo")}
+              value={limiteMb}
+              max={9999}
+              suffix="MB"
+              disabled={ocupado}
+              onChange={(mb) => setLimiteMb(Math.round(mb))}
+            />
+          ) : format !== "png" && (
             <Slider
               label={t("Calidad")}
               hint={`${quality}%`}
@@ -1019,7 +1042,7 @@ export function ExportPanel({
             </Opciones>
           </div>
           {format === "gif" && <Toggle checked={loop} onChange={setLoop} label={t("Bucle infinito")} />}
-          {hasFfmpeg && !foto && (
+          {hasFfmpeg && !foto && !conLimite && (
             <Toggle
               checked={useFfmpeg}
               onChange={setUseFfmpeg}
@@ -1043,6 +1066,11 @@ export function ExportPanel({
       {/* Guardar, siempre a la vista, abajo: los tres botones, la carpeta y lo que va a pesar. */}
       <div className="space-y-2.5 border-t border-linea px-4 pt-3 pb-3">
 
+        {progress?.stage === "compressing" && (
+          <p role="status" className="text-[13px] text-suave">
+            {t("Comprimiendo de nuevo para ajustar el tamaño…")}
+          </p>
+        )}
         {progress && (
           <div className="h-1.5 overflow-hidden rounded-full bg-realce">
             <div
@@ -1097,7 +1125,9 @@ export function ExportPanel({
               {directory || t("Elegir carpeta…")}
             </span>
           </button>
-          <span className="shrink-0 tabular-nums">≈ {formatBytes(estimate)}</span>
+          <span className="shrink-0 tabular-nums">
+            {conLimite ? `< ${limiteMb} MB` : `≈ ${formatBytes(estimate)}`}
+          </span>
         </div>
 
         {result && (
@@ -1133,7 +1163,7 @@ export function ExportPanel({
           </div>
         )}
 
-        {error && <p className={`text-[13px] ${ROJO}`}>{error}</p>}
+        {error && <p className={`text-[13px] ${ROJO}`}>{t(error)}</p>}
       </div>
     </aside>
   );

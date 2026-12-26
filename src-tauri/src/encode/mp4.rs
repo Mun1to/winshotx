@@ -102,7 +102,31 @@ pub fn medida_que_acepta(ancho: u32, alto: u32) -> (u32, u32) {
     (par(f64::from(ancho) * veces), par(f64::from(alto) * veces))
 }
 
-#[cfg(windows)]
+mod limite;
+pub(crate) use limite::guardar_con_limite;
+
+/// Las dimensiones y tasas que recibe el codificador, después de aplicar el límite si lo hay.
+#[derive(Clone, Copy)]
+pub(crate) struct Perfil {
+    width: u32,
+    height: u32,
+    fps: u32,
+    video_bps: u32,
+    audio_bps: u32,
+}
+
+impl From<&Mp4Options> for Perfil {
+    fn from(opciones: &Mp4Options) -> Self {
+        Self {
+            width: opciones.width,
+            height: opciones.height,
+            fps: opciones.fps,
+            video_bps: opciones.bitrate(),
+            audio_bps: 192_000,
+        }
+    }
+}
+
 pub fn encode<L, P>(
     indices: &[usize],
     delays_ms: &[u32],
@@ -110,14 +134,34 @@ pub fn encode<L, P>(
     path: &Path,
     options: &Mp4Options,
     audio: Option<Pista>,
+    progress: P,
+) -> Result<()>
+where
+    L: FnMut(usize) -> Result<RgbaImage>,
+    P: FnMut(&str, usize, usize),
+{
+    codificar(
+        indices, delays_ms, loader, path, &Perfil::from(options), audio.as_ref(), progress,
+    )
+}
+
+#[cfg(windows)]
+pub(crate) fn codificar<L, P>(
+    indices: &[usize],
+    delays_ms: &[u32],
+    loader: &mut L,
+    path: &Path,
+    options: &Perfil,
+    audio: Option<&Pista>,
     mut progress: P,
 ) -> Result<()>
 where
     L: FnMut(usize) -> Result<RgbaImage>,
     P: FnMut(&str, usize, usize),
 {
+    use windows::Win32::Media::MediaFoundation::MF_E_TRANSFORM_TYPE_NOT_SET;
     use windows_capture::encoder::{
-        AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoSettingsBuilder,
+        AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoEncoderError, VideoSettingsBuilder,
         VideoSettingsSubType,
     };
 
@@ -128,23 +172,39 @@ where
     // `medida_que_acepta`): las dos cosas se arreglan aqui, antes de abrir nada.
     let (width, height) = medida_que_acepta((options.width / 2) * 2, (options.height / 2) * 2);
 
-    let mut encoder = VideoEncoder::new(
-        VideoSettingsBuilder::new(width, height)
-            .sub_type(VideoSettingsSubType::H264)
-            .frame_rate(options.fps.max(1))
-            .bitrate(options.bitrate()),
-        match audio.as_ref() {
-            Some(pista) => AudioSettingsBuilder::default()
-                .channel_count(u32::from(pista.channels))
-                .sample_rate(pista.sample_rate)
-                .bit_per_sample(16)
-                .disabled(false),
-            None => AudioSettingsBuilder::default().disabled(true),
-        },
-        ContainerSettingsBuilder::default(),
-        path,
-    )
-    .map_err(|e| AppError::Msg(e.to_string()))?;
+    let abrir = |width, height| {
+        VideoEncoder::new(
+            VideoSettingsBuilder::new(width, height)
+                .sub_type(VideoSettingsSubType::H264)
+                .frame_rate(options.fps.max(1))
+                .bitrate(options.video_bps),
+            match audio {
+                Some(pista) => AudioSettingsBuilder::default()
+                    .bitrate(options.audio_bps)
+                    .channel_count(u32::from(pista.channels))
+                    .sample_rate(pista.sample_rate)
+                    .bit_per_sample(16)
+                    .disabled(false),
+                None => AudioSettingsBuilder::default().disabled(true),
+            },
+            ContainerSettingsBuilder::default(),
+            path,
+        )
+    };
+    // Algunos codificadores de Windows rechazan incluso 120×160, pero aceptan 160×64.
+    // Solo si falla la apertura se amplía el ancho, manteniendo la proporción y la tasa.
+    const ANCHO_ALTERNATIVO: u32 = 160;
+    let (encoder, width, height) = match abrir(width, height) {
+        Err(VideoEncoderError::WindowsError(e))
+            if width < ANCHO_ALTERNATIVO && e.code() == MF_E_TRANSFORM_TYPE_NOT_SET =>
+        {
+            let escala = f64::from(ANCHO_ALTERNATIVO) / f64::from(width);
+            let alto = (f64::from(height) * escala / 2.0).round() as u32 * 2;
+            (abrir(ANCHO_ALTERNATIVO, alto), ANCHO_ALTERNATIVO, alto)
+        }
+        resultado => (resultado, width, height),
+    };
+    let mut encoder = encoder.map_err(|e| AppError::Msg(e.to_string()))?;
 
     let total = indices.len();
     // Media Foundation cuenta el tiempo en unidades de 100 nanosegundos.
@@ -167,15 +227,16 @@ where
             .send_frame_buffer(&buffer, timestamp)
             .map_err(|e| AppError::Msg(e.to_string()))?;
         let dura = delays_ms.get(position).copied().unwrap_or(33);
-        // Un fotograma largo (una pantalla quieta) se manda otra vez justo antes de que
-        // acabe. El codificador rellena el hueco hasta el siguiente con el SIGUIENTE, no con
-        // este: medido el 11 de noviembre de 2026, una pantalla roja de dos segundos y
-        // luego una verde salian como 33 ms de rojo y dos segundos de verde. Con el mismo
-        // fotograma al final de su rato, el relleno es él. Al comprimirlo no ocupa nada.
-        let intervalo = 1000 / options.fps.max(1);
-        if dura > intervalo * 2 {
+        // En una pausa, Media Foundation puede alargar cada muestra tanto como el salto
+        // anterior. Mandarla solo al final de 2 s hacía que la imagen durase casi 4 s y
+        // se despegase del audio. A mitad de lo que queda, el salto nunca rebasa el corte.
+        // Así una pausa de un minuto necesita unas diez copias, no 1.800 en la cola.
+        let intervalo = (1000 / options.fps.max(1)).max(1);
+        let mut queda = dura;
+        while queda > intervalo * 2 {
+            queda = queda.div_ceil(2);
             encoder
-                .send_frame_buffer(&buffer, timestamp + i64::from(dura - intervalo) * 10_000)
+                .send_frame_buffer(&buffer, timestamp + i64::from(dura - queda) * 10_000)
                 .map_err(|e| AppError::Msg(e.to_string()))?;
         }
         timestamp += dura as i64 * 10_000;
@@ -184,7 +245,7 @@ where
         // El sonido va detras de cada fotograma, en el trozo que le toca por duracion. De
         // una tacada al final tambien valdria (el codificador coloca el audio contando
         // muestras, no por la marca de tiempo), pero llenaria su cola de golpe.
-        if let Some(pista) = audio.as_ref() {
+        if let Some(pista) = audio {
             let hasta = (enviado + pista.bytes_de(dura)).min(pista.datos.len());
             if hasta > enviado {
                 encoder
@@ -214,7 +275,7 @@ where
     }
 
     // Y lo que quede sonando cuando ya no hay mas fotogramas.
-    if let Some(pista) = audio.as_ref() {
+    if let Some(pista) = audio {
         if enviado < pista.datos.len() {
             encoder
                 .send_audio_buffer(&pista.datos[enviado..], 0)
@@ -328,13 +389,13 @@ fn frase_de_lo_que_falta(falta: Falta, arreglo: Arreglo) -> String {
 /// Windows, con una diferencia que la simplifica: aqui cada fotograma se manda con lo que
 /// dura, asi que una pantalla quieta no hay que mandarla dos veces para que llegue al final.
 #[cfg(target_os = "linux")]
-pub fn encode<L, P>(
+pub(crate) fn codificar<L, P>(
     indices: &[usize],
     delays_ms: &[u32],
     loader: &mut L,
     path: &Path,
-    options: &Mp4Options,
-    audio: Option<Pista>,
+    options: &Perfil,
+    audio: Option<&Pista>,
     mut progress: P,
 ) -> Result<()>
 where
@@ -347,8 +408,10 @@ where
         return Err(AppError::Msg("no hay fotogramas que exportar".into()));
     }
     let (width, height) = medida_que_acepta((options.width / 2) * 2, (options.height / 2) * 2);
-    let medidas = Medidas { ancho: width, alto: height, fps: options.fps.max(1), bitrate: options.bitrate() };
-    let mut escritor = Escritor::abrir(path, &medidas, audio.as_ref().map(|p| (p.channels, p.sample_rate)))?;
+    let medidas = Medidas { ancho: width, alto: height, fps: options.fps.max(1), bitrate: options.video_bps };
+    let mut escritor = Escritor::abrir_con_audio(
+        path, &medidas, audio.map(|p| (p.channels, p.sample_rate)), options.audio_bps,
+    )?;
 
     let total = indices.len();
     let mut desde_ms: u64 = 0;
@@ -366,7 +429,7 @@ where
         desde_ms += u64::from(dura);
 
         // El sonido va detras de cada fotograma, en el trozo que le toca por duracion.
-        if let Some(pista) = audio.as_ref() {
+        if let Some(pista) = audio {
             let hasta = (enviado + pista.bytes_de(dura)).min(pista.datos.len());
             if hasta > enviado {
                 escritor.sonido(&pista.datos[enviado..hasta])?;
@@ -380,7 +443,7 @@ where
         }
     }
     // Y lo que quede sonando cuando ya no hay mas fotogramas.
-    if let Some(pista) = audio.as_ref() {
+    if let Some(pista) = audio {
         if enviado < pista.datos.len() {
             escritor.sonido(&pista.datos[enviado..])?;
         }
@@ -391,13 +454,13 @@ where
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
-pub fn encode<L, P>(
+pub(crate) fn codificar<L, P>(
     _indices: &[usize],
     _delays_ms: &[u32],
     _loader: &mut L,
     _path: &Path,
-    _options: &Mp4Options,
-    _audio: Option<Pista>,
+    _options: &Perfil,
+    _audio: Option<&Pista>,
     _progress: P,
 ) -> Result<()>
 where

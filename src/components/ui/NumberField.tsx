@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 interface Props {
   value: number;
   onChange: (value: number) => void;
@@ -17,6 +19,9 @@ export function NumberField({
   suffix,
   disabled = false,
 }: Props) {
+  // Al borrar «20» para escribir «10», reponer el mínimo al instante daría «110».
+  // Mientras está vacío se conserva el último valor válido y se recupera al salir.
+  const [vacio, setVacio] = useState(false);
   return (
     <label className={`block ${disabled ? "opacity-40" : ""}`}>
       <span className="mb-1.5 block text-[13px] font-medium text-suave">{label}</span>
@@ -26,11 +31,14 @@ export function NumberField({
           // La etiqueta esta al lado, dentro del mismo `label`, pero el lector de pantalla
           // llega antes al campo que al texto: sin esto anuncia «campo numerico» a secas.
           aria-label={label}
-          value={Math.round(value)}
+          value={vacio ? "" : Math.round(value)}
           min={min}
           max={max}
           disabled={disabled}
+          onBlur={() => setVacio(false)}
           onChange={(e) => {
+            setVacio(e.target.value === "");
+            if (e.target.value === "") return;
             const next = Number(e.target.value);
             if (Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
           }}

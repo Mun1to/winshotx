@@ -616,6 +616,11 @@ export const ZH: Record<string, string> = {
   // S39 (el editor de la 0.5): los grupos del panel y la barra de arriba
   "Clics y teclas": "点击与按键",
   "Cámara": "摄像头",
+  "Limitar a {n} MB": "限制为 {n} MB",
+  "Ajusta la calidad y la resolución si hace falta.": "按需自动调整画质和分辨率。",
+  "Tamaño máximo del archivo": "最大文件大小",
+  "Comprimiendo de nuevo para ajustar el tamaño…": "正在重新压缩以满足大小限制…",
+  "El vídeo no cabe en el límite. Recorta el vídeo o aumenta el límite de tamaño.": "视频过大。请缩短视频或提高文件大小限制。",
   "Calidad y tamaño": "质量与尺寸",
   "Estilos": "样式",
   "Con sonido": "有声音",

@@ -10,8 +10,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExportPanel } from "./ExportPanel";
 import { aplicarIdioma } from "../../lib/i18n";
-import { llamadas, responde } from "../../test/preparar";
-import type { SessionInfo } from "../../lib/types";
+import { emite, falla, llamadas, responde } from "../../test/preparar";
+import { EVENTS, type SessionInfo } from "../../lib/types";
 import { conProporcion, medida, type Recorte } from "../../lib/recorte";
 import type { Edicion } from "../../lib/contrato";
 
@@ -32,6 +32,7 @@ function pintar(
   session: Partial<SessionInfo> = {},
   recorte: Recorte | null = null,
   tramo: { desdeMs?: number; hastaMs?: number } = {},
+  hasFfmpeg = false,
 ) {
   return render(
     <ExportPanel
@@ -43,7 +44,7 @@ function pintar(
       {...tramo}
       currentIndex={42}
       fpsMax={60}
-      hasFfmpeg={false}
+      hasFfmpeg={hasFfmpeg}
       saveDirectory="C:\\capturas"
       onRecorte={alRecorte}
     />,
@@ -137,6 +138,89 @@ describe("elegir el formato", () => {
     expect(screen.getByText("Vídeo con sonido. Se abre en cualquier sitio.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "GIF" }));
     expect(screen.getByText(/Se repite solo y sin sonido/)).toBeInTheDocument();
+  });
+});
+
+describe("MP4 con límite de tamaño", () => {
+  const limite = () => screen.getByRole("switch", { name: /^Limitar a/ });
+
+  it("se activa con un clic y Ctrl+C conserva el tramo, el audio y el límite de 20 MB", async () => {
+    pintar({}, null, { desdeMs: 300, hastaMs: 1600 });
+    expect(limite()).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(limite());
+    expect(screen.getByText("< 20 MB")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+    await waitFor(() => expect(loExportado()).toMatchObject({
+      format: "mp4", engine: "native", limiteMb: 20, audio: true,
+      desdeMs: 300, hastaMs: 1600, copyToClipboard: true,
+    }));
+  });
+
+  it("el límite sustituye a la calidad manual y a FFmpeg sin perder sus ajustes", async () => {
+    pintar({}, null, {}, true);
+    ir("Calidad y tamaño");
+    const motor = () => screen.queryByRole("switch", { name: /Motor FFmpeg/ });
+    fireEvent.click(motor()!);
+    fireEvent.click(limite());
+    expect(motor()).toBeNull();
+    expect(screen.queryByRole("slider", { name: "Calidad" })).toBeNull();
+    const campo = screen.getByLabelText("Tamaño máximo del archivo");
+    fireEvent.change(campo, { target: { value: "" } });
+    expect(campo).toHaveValue(null);
+    fireEvent.blur(campo);
+    expect(campo).toHaveValue(20);
+    fireEvent.change(campo, { target: { value: "10" } });
+    expect(limite()).toHaveTextContent("Limitar a 10 MB");
+    expect(await guardarYEsperar()).toMatchObject({ engine: "native", limiteMb: 10 });
+    await waitFor(() => expect(guardar()).toBeEnabled());
+    fireEvent.click(limite());
+    expect(motor()).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(guardar());
+    await waitFor(() => expect(loExportado().engine).toBe("ffmpeg"));
+    expect(loExportado()).not.toHaveProperty("limiteMb");
+  });
+
+  it("ni los GIF ni las fotos heredan el límite de vídeo", async () => {
+    pintar();
+    fireEvent.click(limite());
+    for (const formato of ["GIF", "PNG", "JPG"]) {
+      fireEvent.click(screen.getByRole("button", { name: formato }));
+      expect(screen.queryByRole("switch", { name: /^Limitar a/ })).toBeNull();
+      fireEvent.click(guardar());
+      await waitFor(() => expect(loExportado().format).toBe(formato.toLowerCase()));
+      expect(loExportado()).not.toHaveProperty("limiteMb");
+      await waitFor(() => expect(guardar()).toBeEnabled());
+    }
+  });
+
+  it("Guardar en… espera el archivo verificado antes de dar por terminada la exportación", async () => {
+    const file = "C:\\capturas\\clip.mp4";
+    responde("pick_save_file", file);
+    let terminar!: () => void;
+    responde("export_media", new Promise<void>((resolve) => { terminar = resolve; }));
+    pintar();
+    fireEvent.click(limite());
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true, shiftKey: true });
+    await waitFor(() => expect(loExportado()).toMatchObject({ file, limiteMb: 20 }));
+    emite(EVENTS.exportProgress, { stage: "compressing", sessionId: GRABACION.id, done: 1, total: 3 });
+    expect(await screen.findByRole("status")).toHaveTextContent("Comprimiendo de nuevo");
+    expect(guardar()).toBeDisabled();
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+    expect(llamadas.filter((l) => l.comando === "export_media")).toHaveLength(1);
+    terminar();
+    await waitFor(() => expect(guardar()).toBeEnabled());
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("si no cabe se explica cómo arreglarlo y no se anuncia una copia", async () => {
+    aplicarIdioma("en");
+    falla("export_media", "El vídeo no cabe en el límite. Recorta el vídeo o aumenta el límite de tamaño.");
+    pintar();
+    fireEvent.click(screen.getByRole("switch", { name: "Limit to 20 MB" }));
+    fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+    expect(await screen.findByText(/Trim it or raise the file size limit/)).toBeInTheDocument();
+    expect(screen.queryByText(/Copied/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Save MP4" })).toBeEnabled();
   });
 });
 
