@@ -118,6 +118,26 @@ describe("en el overlay", () => {
     expect(screen.queryByLabelText("Copiar")).toBeNull();
   });
 
+  // Munito, 26-dic-2026: con Win+Mayús+S, soltar Win y Mayús antes que la S dejaba pasar aquí la S
+  // que Windows sigue repitiendo, y el recorte rápido se convertía a veces en una captura con scroll.
+  it("la S de Win+Mayús+S, todavía apretada, no enciende el scroll", async () => {
+    const lienzo = await abrirOverlay();
+    const boton = screen.getByLabelText("Captura con scroll");
+    fireEvent.keyDown(window, { key: "S", code: "KeyS", shiftKey: true, metaKey: true });
+    fireEvent.keyDown(window, { key: "S", code: "KeyS", shiftKey: true, repeat: true });
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: "s", code: "KeyS", repeat: true });
+    expect(boton).toHaveAttribute("aria-pressed", "false");
+
+    arrastrar(lienzo, { x: 120, y: 150 }, { x: 620, y: 550 });
+    await screen.findByLabelText("Copiar");
+    expect(comandos()).not.toContain("scroll_iniciar");
+
+    // Y pulsada de nuevo, a propósito, sí.
+    fireEvent.keyUp(window, { key: "s", code: "KeyS" });
+    fireEvent.keyDown(window, { key: "s", code: "KeyS" });
+    expect(boton).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("en Linux dice además con qué tecla se para, que ahí puede no haber barra", async () => {
     responde("overlay_bootstrap", {
       ...PAYLOAD,

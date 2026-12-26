@@ -1061,6 +1061,10 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
           nudge(0, step, e.altKey);
           return;
       }
+      // De aquí para abajo, una pulsación es una orden. La tecla mantenida no cuenta: suele ser
+      // la del atajo que ha abierto la captura, que Windows sigue repitiendo. Con Win+Mayús+S,
+      // soltar la S la última encendía y apagaba el scroll a cada repetición.
+      if (e.repeat) return;
       const key = letraDeTecla(e);
       if (key === "s" && e.ctrlKey && e.shiftKey) {
         e.preventDefault();
@@ -1068,8 +1072,9 @@ export function SelectionCanvas({ monitorId }: { monitorId: number }) {
       } else if (key === "s" && e.ctrlKey) {
         e.preventDefault();
         void runStill("save");
-      } else if (key === "s") {
-        // La captura con scroll. Solo en foto, como su botón.
+      } else if (key === "s" && !e.shiftKey && !e.altKey && !e.metaKey) {
+        // La captura con scroll. Solo en foto, como su botón. Y la S sola: con Win o Mayús es
+        // el atajo de capturar, no esta.
         if (modoRef.current === "still") cambiarScroll(!conScrollRef.current);
       } else if (key === "a" && e.ctrlKey) {
         e.preventDefault();
