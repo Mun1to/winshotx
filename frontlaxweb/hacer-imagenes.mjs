@@ -30,6 +30,7 @@ import { existsSync } from "node:fs";
 import { join, extname, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { IDIOMAS, paginaDe, rutaDe } from "./idiomas.mjs";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = resolve(aqui, "..");
@@ -147,7 +148,12 @@ function servirBanco(args) {
 const medidas = {};
 const pesos = [];
 
-for (const idioma of ["es", "en"]) {
+// Todos, o solo los que se pidan: --idiomas=zh,ru.
+const pedidos = process.argv.find((a) => a.startsWith("--idiomas="))?.slice(10).split(",");
+// «Océano», el fondo del Estudio, como lo llama la app en cada idioma (src/lib/textos-*.ts).
+const OCEANO = { es: "Océano", en: "Ocean", zh: "海洋", ru: "Океан" };
+
+for (const { id: idioma } of IDIOMAS.filter((i) => !pedidos || pedidos.includes(i.id))) {
   /* ---------------- 0. la bienvenida y los ajustes: van en la guía, así que antes que su foto */
   // A la medida de la ventana de verdad: desde la 0.5 (S40) mide siempre 900 x 723 y ningún
   // apartado deja hueco, así que la foto es la ventana entera, sin recortarla a mano.
@@ -170,7 +176,7 @@ for (const idioma of ["es", "en"]) {
   });
   const guia = await ctx.newPage();
   // ?motion=off: nada a medio entrar en la foto.
-  await guia.goto(`${web}/${idioma === "en" ? "en/" : ""}docs/?motion=off`, { waitUntil: "load" });
+  await guia.goto(`${web}/${rutaDe(paginaDe("docs"), idioma)}?motion=off`, { waitUntil: "load" });
   await guia.evaluate(() => document.fonts.ready);
   await guia.waitForTimeout(400);
   const caja = await guia.evaluate(() => {
@@ -245,7 +251,7 @@ for (const idioma of ["es", "en"]) {
     });
     const editor = await ctxEditor.newPage();
     await editor.goto(url, { waitUntil: "load" });
-    const fondo = editor.getByRole("button", { name: idioma === "en" ? "Ocean" : "Océano", exact: true }).first();
+    const fondo = editor.getByRole("button", { name: OCEANO[idioma], exact: true }).first();
     await fondo.waitFor({ timeout: 15000 });
     await fondo.click();
     // Que el ratón no se quede encima de nada: el hover no es lo que se quiere enseñar.
@@ -263,14 +269,17 @@ for (const idioma of ["es", "en"]) {
 /* ---------------- 4. lo medido, a demo.js */
 const rutaDemo = join(aqui, "demo.js");
 const demo = await readFile(rutaDemo, "utf8");
-const bloque = `/* escritorio:desde */
+// Cada idioma en su línea: los que no se han pedido se quedan como estaban.
+const marcas = /\/\* escritorio:desde \*\/[\s\S]*?\/\* escritorio:hasta \*\//;
+const hoy = demo.match(marcas);
+if (!hoy) throw new Error("demo.js no tiene las marcas escritorio:desde y escritorio:hasta");
+const deAntes = Object.fromEntries([...hoy[0].matchAll(/^  ([a-z]{2}): (\{.*\}),$/gm)].map(([, L, m]) => [L, JSON.parse(m)]));
+const todas = { ...deAntes, ...medidas };
+const nuevo = demo.replace(marcas, () => `/* escritorio:desde */
 const ESCRITORIO = {
-  es: ${JSON.stringify(medidas.es)},
-  en: ${JSON.stringify(medidas.en)},
+${IDIOMAS.filter((i) => todas[i.id]).map((i) => `  ${i.id}: ${JSON.stringify(todas[i.id])},`).join("\n")}
 }[idioma];
-/* escritorio:hasta */`;
-const nuevo = demo.replace(/\/\* escritorio:desde \*\/[\s\S]*?\/\* escritorio:hasta \*\//, bloque);
-if (nuevo === demo && !demo.includes(bloque)) throw new Error("demo.js no tiene las marcas escritorio:desde y escritorio:hasta");
+/* escritorio:hasta */`);
 if (nuevo !== demo) await writeFile(rutaDemo, nuevo, "utf8");
 
 await navegador.close();
