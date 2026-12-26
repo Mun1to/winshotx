@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конфиденциальность winshotx: он ничего не собирает</title>
+<meta name="description" content="winshotx ничего не собирает: ни учётных записей, ни телеметрии, ни аналитики. Здесь перечислены все его подключения и то, зачем ему каждое разрешение Windows.">
+<link rel="canonical" href="https://winshotx.com/ru/privacy/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/privacidad/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/privacy/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/privacy/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/privacidad/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:url" content="https://winshotx.com/ru/privacy/">
+<meta property="og:title" content="Конфиденциальность winshotx">
+<meta property="og:description" content="Он ничего не собирает. Все подключения приложения, одно за другим.">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx: 114 мс против 920 мс у «Ножниц»">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Конфиденциальность winshotx">
+<meta name="twitter:description" content="Он ничего не собирает. Все подключения приложения, одно за другим.">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script>
+// El dial de movimiento de la casa, igual que en la portada (ver index.html): sin él, el
+// enlace «Menos animaciones» del pie no hacía nada en esta página.
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+})();
+</script>
+<link rel="stylesheet" href="../../estilos.css?v=78e88366">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "winshotx", "item": "https://winshotx.com/ru/" },
+    { "@type": "ListItem", "position": 2, "name": "Конфиденциальность", "item": "https://winshotx.com/ru/privacy/" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+<symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="../" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="../#funciones">Функции</a>
+      <a href="../#demo">Демо</a>
+      <a href="../#comparativa">Сравнение</a>
+      <a href="../docs/">Справка</a>
+      <a href="../changelog/">Что нового</a>
+      <a href="../support/">Поддержка</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="Язык: Русский"><span lang="ru">Русский</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../../privacidad/" hreflang="es" lang="es">Español</a>
+          <a href="../../en/privacy/" hreflang="en" lang="en">English</a>
+          <a href="../../zh/privacy/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="../../ru/privacy/" hreflang="ru" lang="ru" aria-current="true">Русский<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Скачать</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>Меню</span></summary>
+        <div class="menu-panel">
+          <a href="../#funciones">Функции</a>
+          <a href="../#demo">Демо</a>
+          <a href="../#comparativa">Сравнение</a>
+          <a href="../docs/">Справка</a>
+          <a href="../changelog/">Что нового</a>
+          <a href="../support/">Поддержка</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>Код на GitHub</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<main class="leer">
+  <div class="env">
+    <header class="leer-cabeza">
+      <h1>Конфиденциальность</h1>
+      <p class="entradilla">winshotx ничего не собирает: <b>ни учётных записей, ни телеметрии, ни аналитики, ни отчётов о сбоях</b>. Всё, что вы снимаете, остаётся на вашем компьютере. Здесь точно сказано, к чему подключается приложение и зачем, чтобы вам не приходилось верить на слово.</p>
+    </header>
+
+    <div class="leer-rejilla con-lado">
+      <nav class="leer-indice" aria-label="На этой странице">
+        <a href="#en-tu-ordenador">На вашем компьютере</a>
+        <a href="#conexiones">Подключения</a>
+        <a href="#permisos">Разрешения Windows</a>
+        <a href="#esta-web">Этот сайт</a>
+        <a href="#menores">Дети</a>
+        <a href="#comprobarlo">Проверьте сами</a>
+        <a href="#cambios">Изменения и контакты</a>
+      </nav>
+
+      <div class="texto">
+        <section id="en-tu-ordenador">
+          <h2>Что остаётся на вашем компьютере</h2>
+          <p>Каждый снимок, каждая запись, каждый кадр в редакторе и каждая настройка пишутся на ваш собственный диск. <b>Ничего никуда не отправляется.</b></p>
+          <ul class="lista">
+            <li><b>Снимки и видео</b> попадают в папку, которую вы выбрали в настройках, и оттуда же их показывает «История».</li>
+            <li><b>Запись, которую вы редактируете</b>, лежит во временной папке и удаляется, когда вы от неё отказываетесь. В настройках видно, сколько занимает этот кэш, и там же он очищается одной кнопкой.</li>
+            <li><b>Постоянная запись</b>, если вы её включите, хранит на вашем диске последние 15, 30 или 60 секунд экрана и по ходу отбрасывает старое. Ваш компьютер они никогда не покидают.</li>
+          </ul>
+        </section>
+
+        <section id="conexiones">
+          <h2>Единственные его подключения</h2>
+          <p>Их два, и оба на виду:</p>
+          <ul class="lista">
+            <li><b>Проверка обновлений.</b> Версия, установленная с этого сайта или через winget, спрашивает у <code>github.com</code>, не вышла ли новая. В этом запросе нет ничего, кроме вашего IP-адреса, а он есть в любом запросе в интернете. <b>Версия из Microsoft Store не делает даже этого</b>: её обновляет сам Store.</li>
+            <li><b>Открытие ссылки, которую вы нажали.</b> Приложение может открыть в браузере четыре адреса, и только когда вы нажимаете их кнопку: этот сайт, репозиторий на GitHub, страницу для сообщений об ошибках и Buy Me a Coffee. Больше никаких.</li>
+          </ul>
+        </section>
+
+        <section id="permisos">
+          <h2>Что ему разрешает Windows и зачем</h2>
+          <ul class="lista">
+            <li><b>Читать экран.</b> Это программа для снимков экрана: без этого она просто не нужна. Изображение попадает в файл или в буфер обмена и больше никуда.</li>
+            <li><b>Слушать свои сочетания клавиш</b>, чтобы они работали, пока вы в другой программе. Он следит только за своими сочетаниями, а всё остальное пропускает: то, что вы печатаете, он не записывает.</li>
+            <li><b>Записывать звук компьютера, микрофон и камеру</b>, только пока идёт запись и только то, что вы включили.</li>
+            <li><b>Запускаться вместе с Windows</b>, только если вы сами это включите. Отключается в настройках, а ещё в Диспетчере задач.</li>
+          </ul>
+          <p class="aparte"><svg aria-hidden="true"><use href="#i-terminal"/></svg><span><b>Если вы подключите ИИ-агента</b> (Claude Code, Codex, Cursor), он общается с winshotx внутри вашего компьютера, минуя интернет. Запись, которую он начинает, выглядит точно так же, как ваша, с синей рамкой и панелью.</span></p>
+        </section>
+
+        <section id="esta-web">
+          <h2>Этот сайт</h2>
+          <p>Ни аналитики, ни cookie, ни трекеров, ни сторонних шрифтов, ни встроенных видео: с других доменов ничего не загружается. Хостинг ведёт обычные журналы, какие ведёт любой сервер.</p>
+        </section>
+
+        <section id="menores">
+          <h2>Дети</h2>
+          <p>winshotx не предназначен для детей и не собирает ничьих данных, сколько бы человеку ни было лет.</p>
+        </section>
+
+        <section id="comprobarlo">
+          <h2>Как всё это проверить</h2>
+          <p>Код открыт под лицензией MIT: <a href="https://github.com/Mun1to/winshotx" rel="noopener">github.com/Mun1to/winshotx</a>. Список адресов, которые может открыть приложение, лежит в отдельном файле, <code>src-tauri/src/enlaces.rs</code>, и есть тест, который не проходит, если список перестаёт совпадать с интерфейсом.</p>
+        </section>
+
+        <section id="cambios">
+          <h2>Изменения и контакты</h2>
+          <p>Если что-то из этого когда-нибудь изменится, сначала оно изменится здесь, с датой. Любые вопросы задавайте в <a href="https://github.com/Mun1to/winshotx/issues/new" rel="noopener">issues репозитория</a>.</p>
+          <p class="letra-chica">Последнее обновление: 14 ноября 2026 года.</p>
+        </section>
+      </div>
+
+      <figure class="leer-lado">
+        <img src="../../img/app-ru.webp?v=cfa91fc9" width="900" height="723" loading="lazy" alt="Настройки winshotx, раздел «Приложение»: папка для сохранения, кэш записей, тема и язык">
+        <figcaption><b>Настройки → Приложение</b>: папка, куда всё сохраняется, кэш записей с кнопкой очистки, тема и язык.</figcaption>
+      </figure>
+    </div>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>Без регистрации, без облака и без сюрпризов</h2>
+        <p>Скриншоты и запись экрана для Windows и Linux. Бесплатно и с открытым кодом.</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Угостить меня кофе</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Инструкции</h2>
+        <ul>
+          <li><a href="../screen-recorder/">Записать экран</a></li>
+          <li><a href="../screenshot/">Сделать скриншот</a></li>
+          <li><a href="../screen-to-gif/">Записать GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Продукт</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">Скачать для Windows</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Скачать для Linux</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Портативная версия</a></li>
+          <li><a href="../changelog/">Что нового</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Помощь</h2>
+        <ul>
+          <li><a href="../docs/">Справка</a></li>
+          <li><a href="../#preguntas">Вопросы</a></li>
+          <li><a href="../support/">Поддержка</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Сообщить об ошибке</a></li>
+          <li><a href="../docs/#agentes">Для ИИ-агентов</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">Вместо чего</h2>
+        <ul>
+          <li><a href="../snipping-tool-alternative/">Ножницы</a></li>
+          <li><a href="../xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="../sharex-alternative/">ShareX</a></li>
+          <li><a href="../greenshot-alternative/">Greenshot</a></li>
+          <li><a href="../flameshot-alternative/">Flameshot</a></li>
+          <li><a href="../screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="../obs-studio-alternative/">OBS</a></li>
+          <li><a href="../lightshot-alternative/">Lightshot</a></li>
+          <li><a href="../picpick-alternative/">PicPick</a></li>
+          <li><a href="../snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="../" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · Автор: <a href="https://munito.dev">Munir Torres</a></span>
+      <span class="pie-legal">
+        <a href="../privacy/">Конфиденциальность</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">Лицензия MIT</a>
+        <a class="valvula sin-mov" href="?motion=off">Меньше анимации</a><a class="valvula con-mov" href="./">Вся анимация</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../leer.js?v=be9ac78e"></script>
+</body>
+</html>

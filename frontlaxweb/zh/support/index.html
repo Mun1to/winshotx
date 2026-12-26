@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>winshotx 技术支持：获取帮助、反馈问题与卸载</title>
+<meta name="description" content="怎样获取 winshotx 的帮助或反馈问题、大家总会问到的问题、截图和设置存在哪里，以及怎样彻底卸载。">
+<link rel="canonical" href="https://winshotx.com/zh/support/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/soporte/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/support/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/support/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/support/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/soporte/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:url" content="https://winshotx.com/zh/support/">
+<meta property="og:title" content="winshotx 技术支持">
+<meta property="og:description" content="获取帮助、反馈问题、数据存在哪里，以及怎样卸载。">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx 114 毫秒，Windows 截图工具 920 毫秒">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="winshotx 技术支持">
+<meta name="twitter:description" content="获取帮助、反馈问题、数据存在哪里，以及怎样卸载。">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script>
+// El dial de movimiento de la casa, igual que en la portada (ver index.html): sin él, el
+// enlace «Menos animaciones» del pie no hacía nada en esta página.
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+})();
+</script>
+<link rel="stylesheet" href="../../estilos.css?v=78e88366">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "winshotx", "item": "https://winshotx.com/zh/" },
+    { "@type": "ListItem", "position": 2, "name": "技术支持", "item": "https://winshotx.com/zh/support/" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- La barra, el pie y los dibujos los pone cromo.mjs (desde generar-en.mjs), copiados de la portada. -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+<symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="../" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="../#funciones">功能</a>
+      <a href="../#demo">试一试</a>
+      <a href="../#comparativa">对比</a>
+      <a href="../docs/">使用指南</a>
+      <a href="../changelog/">更新日志</a>
+      <a class="aqui" aria-current="page" href="../support/">技术支持</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="语言: 中文"><span lang="zh-Hans">中文</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../../soporte/" hreflang="es" lang="es">Español</a>
+          <a href="../../en/support/" hreflang="en" lang="en">English</a>
+          <a href="../../zh/support/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+          <a href="../../ru/support/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>菜单</span></summary>
+        <div class="menu-panel">
+          <a href="../#funciones">功能</a>
+          <a href="../#demo">试一试</a>
+          <a href="../#comparativa">对比</a>
+          <a href="../docs/">使用指南</a>
+          <a href="../changelog/">更新日志</a>
+          <a class="aqui" aria-current="page" href="../support/">技术支持</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub 上的源代码</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<!-- Lo que se cuenta aquí sale del código de la app (main, 0.5.0), no de memoria: la carpeta de
+     los ajustes es `app_config_dir` (settings.rs), el texto del historial `app_local_data_dir`
+     (historial_texto.rs), lo temporal `%TEMP%\winshotx` (lib.rs), y la casilla del desinstalador
+     es la de Tauri, que borra `%APPDATA%` y `%LOCALAPPDATA%` de `com.munir.winshotx`. El
+     desinstalador no lleva ganchos propios: no devuelve las teclas de Windows. -->
+<main class="leer">
+  <div class="env">
+    <header class="leer-cabeza">
+      <h1>技术支持</h1>
+      <p class="entradilla">有什么不对劲吗？这里告诉你怎样获取帮助和反馈问题、大家总会问到的几个问题、winshotx 把你的东西存在哪里、怎样彻底卸载它，以及，如果它帮你省了时间，怎样请我喝杯咖啡。</p>
+    </header>
+
+    <div class="leer-rejilla">
+      <nav class="leer-indice" aria-label="本页内容">
+        <a href="#ayuda">获取帮助</a>
+        <a href="#dudas">常见问题</a>
+        <a href="#datos">你的数据</a>
+        <a href="#desinstalar">卸载</a>
+        <a href="#apoyar">请我喝杯咖啡</a>
+      </nav>
+
+      <div class="texto">
+        <section id="ayuda">
+          <h2>获取帮助或反馈问题</h2>
+          <p>所有问题都走 GitHub 的 issue，它们是公开的：这样遇到同样问题的人也能找到答案。先看看是不是已经有人提过，没有的话就新建一个。从应用里也能进到同一个地方：<b>设置 → 帮助与 winshotx → 反馈问题</b>。</p>
+          <p class="botones">
+            <a class="btn uno" href="https://github.com/Mun1to/winshotx/issues/new" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg><span>反馈问题</span></a>
+            <a class="btn dos" href="https://github.com/Mun1to/winshotx/issues" rel="noopener"><span>查看已有的反馈</span></a>
+          </p>
+          <p>想一次就修好，请写明：</p>
+          <ul class="lista">
+            <li><b>winshotx 的版本。</b>在设置顶部，名称旁边。</li>
+            <li><b>你的 Windows</b>：是 10 还是 11，以及版本号（按 <kbd>Win</kbd> + <kbd>R</kbd>，输入 <code>winver</code>，再按 Enter）。</li>
+            <li><b>安装方式</b>：从本网站、用 winget、从 Microsoft Store，还是便携版。</li>
+            <li><b>你做了什么、预期是什么、实际发生了什么</b>，一步一步写清楚，方便重现。</li>
+            <li><b>你的屏幕</b>，如果是截图或录屏时出错：有几块屏幕，每块的缩放比例是多少（Windows 设置 → 系统 → 屏幕）。</li>
+            <li><b>一张截图或一小段视频</b>，如果问题看得见的话。先把个人信息遮住：winshotx 点一下就能自动完成。</li>
+          </ul>
+          <p>如果你没有 GitHub 账号，或者内容不适合公开（比如安全漏洞），请写信到 <a href="mailto:winshotx@gmail.com">winshotx@gmail.com</a>。</p>
+        </section>
+
+        <section id="dudas">
+          <h2>大家总会问到的问题</h2>
+
+          <h3>装好了，却什么都没看到</h3>
+          <p>它驻留在系统托盘里，没有自己的窗口。Windows 会把新图标藏起来：没看到的话，它就在任务栏的 <b>^</b> 箭头后面。想让它一直看得见，就把它从那里拖到任务栏上。</p>
+
+          <h3>按 Print Screen 打开的还是 Windows 截图工具</h3>
+          <p><b>设置 → Windows 快捷键</b>里有一个开关，会把这个键从截图工具手中接过来交给 winshotx。<kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> 有自己单独的开关，代价会事先告诉你：<kbd>Win</kbd> + <kbd>S</kbd> 搜索会一起失效。详细说明见<a href="../docs/#preguntas">使用指南</a>。</p>
+
+          <h3>视频里没有麦克风声音，或没有摄像头画面</h3>
+          <p>先确认 Windows 允许应用使用它们：在 Windows 的<b>设置 → 隐私和安全性 → 麦克风</b>（或<b>相机</b>）里，打开<b>允许桌面应用访问你的麦克风</b>（Windows 10 在<b>隐私</b>里）。然后确认录制前已经在 winshotx 里开启它们：它只录你开启的内容。</p>
+
+          <h3>怎么更新？</h3>
+          <p>它会自动更新。从本网站和用 winget 安装的版本，会到 GitHub 查看有没有新版本，在设置里点一下就能安装，安装前会先验证签名；Microsoft Store 版由 Store 更新。每个版本带来了什么，见<a href="../changelog/">更新日志</a>。</p>
+
+          <p class="letra-chica">没找到你的问题？其他问题的解答在<a href="../docs/#preguntas">使用指南</a>和<a href="../#preguntas">首页</a>里。</p>
+        </section>
+
+        <section id="datos">
+          <h2>它把你的东西存在哪里</h2>
+          <p>没有任何内容会离开你的电脑（<a href="../privacy/">隐私说明</a>里有解释）。它会写入这些内容，位置如下：</p>
+          <ul class="lista">
+            <li><b>你的截图和视频</b>，在<b>设置 → 应用</b>里选择的文件夹中。默认是 <code>Pictures\winshotx</code>。</li>
+            <li><b>你的设置</b>，在 <code>%APPDATA%\com.munir.winshotx</code>：包括 <code>settings.json</code> 文件，以及你添加的背景。</li>
+            <li><b>从截图中识别出的文字</b>，用来在历史记录里搜索截图，存在 <code>%LOCALAPPDATA%\com.munir.winshotx</code>。</li>
+            <li><b>临时文件</b>：正在编辑的录制、<b>始终录制最近片段</b>留下的内容，以及贴图，都在 <code>%TEMP%\winshotx</code>。每次启动 winshotx 都会清理；在<b>设置 → 应用</b>里点一个按钮，就能清空录制缓存。</li>
+          </ul>
+          <p>要打开这些文件夹，把名称连同 <code>%</code> 符号一起粘贴到文件资源管理器的地址栏。如果是 Microsoft Store 版，Windows 会把设置和文字存在应用包里，卸载时一并删除。</p>
+        </section>
+
+        <section id="desinstalar">
+          <h2>怎样卸载</h2>
+          <p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span><b>先做一件事：如果你把 Windows 的按键交给了 winshotx</b>（<kbd>Print Screen</kbd> 或 <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>），请在<b>设置 → Windows 快捷键</b>里关掉对应的开关，这样它们会完全恢复原样；卸载程序不会替你做这件事。</span></p>
+          <ul class="lista">
+            <li><b>从本网站或用 winget 安装的：</b>Windows 设置 → 应用 → 已安装的应用 → winshotx → 卸载（Windows 10 里叫「应用和功能」）。卸载程序里有一个选项 <b>Delete the application data</b>（删除应用数据）：勾选后，你的设置和截图文字也会一起删除。</li>
+            <li><b>从 Microsoft Store 安装的：</b>在开始菜单里右键点击 winshotx → 卸载。Windows 会把它的设置一并删除。</li>
+            <li><b>便携版：</b>从托盘退出，再删除它的文件夹。设置存在上面说的那些文件夹里，需要手动删除。</li>
+          </ul>
+          <p>用 winget 安装的，也可以在终端里卸载：</p>
+          <p class="orden-bloque"><code>winget uninstall Mun1to.winshotx</code></p>
+          <p><b>任何卸载方式都不会动你的截图和视频</b>：它们是你的，会留在原来的文件夹里。</p>
+        </section>
+
+        <section id="apoyar">
+          <h2>请我喝杯咖啡</h2>
+          <p>winshotx 免费，没有付费版，没有广告，也没有数据可卖：请我喝杯咖啡就是支持它的唯一方式。只付一次，金额由你决定，不需要账号。</p>
+          <p class="botones">
+            <a class="btn uno" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
+            <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg><span>在 GitHub 上点个星</span></a>
+          </p>
+          <p>在 GitHub 上点个星也是支持：能让更多人发现它。在应用里，请我喝咖啡的入口在<b>设置的底栏</b>和<b>帮助与 winshotx</b> 里。</p>
+          <p class="letra-chica">最后更新：2026 年 11 月 15 日。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>没有账号，没有云端，没有套路</h2>
+        <p>Windows 和 Linux 上的截图与录屏工具，免费开源。</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">实用教程</h2>
+        <ul>
+          <li><a href="../screen-recorder/">录制屏幕</a></li>
+          <li><a href="../screenshot/">截取屏幕</a></li>
+          <li><a href="../screen-to-gif/">录制 GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">产品</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">下载 Windows 版</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">下载 Linux 版</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">便携版</a></li>
+          <li><a href="../changelog/">更新日志</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">帮助</h2>
+        <ul>
+          <li><a href="../docs/">使用指南</a></li>
+          <li><a href="../#preguntas">常见问题</a></li>
+          <li><a href="../support/">技术支持</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">反馈问题</a></li>
+          <li><a href="../docs/#agentes">接入 AI 智能体</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">可替代的软件</h2>
+        <ul>
+          <li><a href="../snipping-tool-alternative/">截图工具</a></li>
+          <li><a href="../xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="../sharex-alternative/">ShareX</a></li>
+          <li><a href="../greenshot-alternative/">Greenshot</a></li>
+          <li><a href="../flameshot-alternative/">Flameshot</a></li>
+          <li><a href="../screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="../obs-studio-alternative/">OBS</a></li>
+          <li><a href="../lightshot-alternative/">Lightshot</a></li>
+          <li><a href="../picpick-alternative/">PicPick</a></li>
+          <li><a href="../snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="../" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · 由 <a href="https://munito.dev">Munir Torres</a> 制作</span>
+      <span class="pie-legal">
+        <a href="../privacy/">隐私</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT 许可</a>
+        <a class="valvula sin-mov" href="?motion=off">减少动画</a><a class="valvula con-mov" href="./">开启全部动画</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../leer.js?v=be9ac78e"></script>
+</body>
+</html>

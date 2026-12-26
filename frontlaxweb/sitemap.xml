@@ -1,22 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Lo escribe generar-paginas.mjs: no se edita a mano. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://winshotx.com/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/"/>
   </url>
   <url>
     <loc>https://winshotx.com/en/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/"/>
   </url>
   <url>
@@ -26,6 +53,8 @@
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/docs/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/docs/"/>
   </url>
   <url>
@@ -35,6 +64,30 @@
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/docs/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/docs/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/docs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/docs/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/docs/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/docs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/docs/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/docs/"/>
   </url>
   <url>
@@ -44,6 +97,8 @@
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/privacidad/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/privacy/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/privacidad/"/>
   </url>
   <url>
@@ -53,45 +108,120 @@
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/privacidad/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/privacy/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/privacidad/"/>
   </url>
   <url>
-    <loc>https://winshotx.com/novedades/</loc>
-    <lastmod>2026-11-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/novedades/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/changelog/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/novedades/"/>
+    <loc>https://winshotx.com/zh/privacy/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/privacidad/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/privacidad/"/>
   </url>
   <url>
-    <loc>https://winshotx.com/en/changelog/</loc>
-    <lastmod>2026-11-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/novedades/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/changelog/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/novedades/"/>
+    <loc>https://winshotx.com/ru/privacy/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/privacidad/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/privacidad/"/>
   </url>
   <url>
     <loc>https://winshotx.com/soporte/</loc>
     <lastmod>2026-11-15</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/soporte/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/support/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/support/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/soporte/"/>
   </url>
   <url>
     <loc>https://winshotx.com/en/support/</loc>
     <lastmod>2026-11-15</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/soporte/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/support/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/support/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/soporte/"/>
   </url>
-  <!-- paginas:desde (lo escribe generar-paginas.mjs) -->
+  <url>
+    <loc>https://winshotx.com/zh/support/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/soporte/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/support/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/soporte/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/support/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/soporte/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/support/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/soporte/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/novedades/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/novedades/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/novedades/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/en/changelog/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/novedades/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/novedades/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/changelog/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/novedades/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/novedades/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/changelog/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/novedades/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/novedades/"/>
+  </url>
   <url>
     <loc>https://winshotx.com/grabar-pantalla/</loc>
     <lastmod>2026-11-19</lastmod>
@@ -99,6 +229,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-pantalla/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-recorder/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-pantalla/"/>
   </url>
   <url>
@@ -108,6 +240,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-pantalla/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-pantalla/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/screen-recorder/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-pantalla/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-pantalla/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/screen-recorder/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-pantalla/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-recorder/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-recorder/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-pantalla/"/>
   </url>
   <url>
@@ -117,6 +273,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/captura-de-pantalla/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screenshot/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/captura-de-pantalla/"/>
   </url>
   <url>
@@ -126,6 +284,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/captura-de-pantalla/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/captura-de-pantalla/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/screenshot/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/captura-de-pantalla/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/captura-de-pantalla/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/screenshot/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/captura-de-pantalla/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screenshot/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screenshot/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/captura-de-pantalla/"/>
   </url>
   <url>
@@ -135,6 +317,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-gif/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-to-gif/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-gif/"/>
   </url>
   <url>
@@ -144,6 +328,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-gif/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-gif/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/screen-to-gif/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-gif/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-gif/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/screen-to-gif/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-gif/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-to-gif/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-to-gif/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-gif/"/>
   </url>
   <url>
@@ -153,6 +361,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snipping-tool-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
   </url>
   <url>
@@ -162,6 +372,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/snipping-tool-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/snipping-tool-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snipping-tool-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snipping-tool-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-herramienta-de-recortes/"/>
   </url>
   <url>
@@ -171,6 +405,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/xbox-game-bar-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
   </url>
   <url>
@@ -180,6 +416,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/xbox-game-bar-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/xbox-game-bar-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/xbox-game-bar-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/xbox-game-bar-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-xbox-game-bar/"/>
   </url>
   <url>
@@ -189,6 +449,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-sharex/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/sharex-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-sharex/"/>
   </url>
   <url>
@@ -198,6 +460,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-sharex/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-sharex/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/sharex-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-sharex/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-sharex/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/sharex-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-sharex/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/sharex-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/sharex-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-sharex/"/>
   </url>
   <url>
@@ -207,6 +493,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-greenshot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/greenshot-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-greenshot/"/>
   </url>
   <url>
@@ -216,6 +504,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-greenshot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-greenshot/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/greenshot-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-greenshot/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-greenshot/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/greenshot-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-greenshot/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/greenshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/greenshot-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-greenshot/"/>
   </url>
   <url>
@@ -225,6 +537,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-flameshot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/flameshot-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-flameshot/"/>
   </url>
   <url>
@@ -234,6 +548,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-flameshot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-flameshot/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/flameshot-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-flameshot/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-flameshot/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/flameshot-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-flameshot/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/flameshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/flameshot-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-flameshot/"/>
   </url>
   <url>
@@ -243,6 +581,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-screentogif/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screentogif-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-screentogif/"/>
   </url>
   <url>
@@ -252,6 +592,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-screentogif/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-screentogif/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/screentogif-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-screentogif/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-screentogif/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/screentogif-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-screentogif/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screentogif-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screentogif-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-screentogif/"/>
   </url>
   <url>
@@ -261,6 +625,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-obs-studio/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/obs-studio-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-obs-studio/"/>
   </url>
   <url>
@@ -270,6 +636,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-obs-studio/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-obs-studio/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/obs-studio-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-obs-studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-obs-studio/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/obs-studio-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-obs-studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/obs-studio-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/obs-studio-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-obs-studio/"/>
   </url>
   <url>
@@ -279,6 +669,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-lightshot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/lightshot-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-lightshot/"/>
   </url>
   <url>
@@ -288,6 +680,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-lightshot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-lightshot/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/lightshot-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-lightshot/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-lightshot/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/lightshot-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-lightshot/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/lightshot-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/lightshot-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-lightshot/"/>
   </url>
   <url>
@@ -297,6 +713,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-picpick/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/picpick-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-picpick/"/>
   </url>
   <url>
@@ -306,6 +724,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-picpick/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-picpick/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/zh/picpick-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-picpick/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-picpick/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/picpick-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-picpick/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/picpick-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/picpick-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-picpick/"/>
   </url>
   <url>
@@ -315,6 +757,8 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-snagit/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snagit-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-snagit/"/>
   </url>
   <url>
@@ -324,7 +768,30 @@
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-snagit/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snagit-alternative/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-snagit/"/>
   </url>
-  <!-- paginas:hasta -->
+  <url>
+    <loc>https://winshotx.com/zh/snagit-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-snagit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-snagit/"/>
+  </url>
+  <url>
+    <loc>https://winshotx.com/ru/snagit-alternative/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://winshotx.com/alternativa-a-snagit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://winshotx.com/en/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/snagit-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://winshotx.com/alternativa-a-snagit/"/>
+  </url>
 </urlset>

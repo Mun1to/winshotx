@@ -12,9 +12,9 @@ const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  // La coma es la separacion decimal en espanol y el punto en ingles: se decide con el
-  // idioma que declara la propia pagina, no a mano.
-  const decimal = document.documentElement.lang === "en" ? "." : ",";
+  // La coma es la separacion decimal en espanol y en ruso, y el punto en ingles y en chino: se
+  // decide con el idioma que declara la propia pagina, no a mano.
+  const decimal = /^(es|ru)/.test(document.documentElement.lang) ? "," : ".";
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", decimal)} MB`;
 }
 /** «0:03.2»: minutos, segundos y décimas, como el reloj del editor. */
@@ -31,6 +31,8 @@ const GANANCIA = parseFloat(getComputedStyle(document.documentElement).getProper
 const BASE = new URL(".", document.currentScript ? document.currentScript.src : location.href);
 
 /* --------------------------------------------------------------- idiomas */
+/* Cada frase, en español y en inglés. El chino y el ruso los traduce generar-en.mjs, que lee estas dos
+   listas, con los diccionarios de idiomas/, y los deja en su página (window.FRASES_DEMO). */
 const FRASES = {
   pistaSel: ["Esto no es un vídeo: <b>arrastra sobre la pantalla de abajo</b>, como harías en la tuya.", "This isn't a video: <b>drag over the screen below</b>, just like you would on yours."],
   pistaFantasma: ["Así se recorta. <b>Ahora tú</b>: arrastra donde quieras, o pulsa el lápiz para editarla.", "That's how you crop. <b>Your turn</b>: drag anywhere, or press the pencil to edit it."],
@@ -83,6 +85,9 @@ const FRASES = {
   libre: ["Proporción libre", "Aspect ratio free"],
   nombreFoto: ["Captura", "Capture"],
   nombreVideo: ["Grabación", "Recording"],
+  cerrar: ["Cerrar", "Close"],
+  sinZoom: ["sin zoom", "no zoom"],
+  verGrande: ["Ver la demo a pantalla completa", "See the demo full screen"],
 };
 /* Con el dedo (el móvil, la demo a pantalla completa), lo que se le pide a quien la prueba se
    dice con el dedo: no hay ratón que mover ni teclas que pulsar. */
@@ -94,8 +99,12 @@ const FRASES_DEDO = {
 };
 const conDedo = matchMedia("(pointer: coarse)");
 /* Cada idioma tiene su propia URL, así que aquí solo hay que leer cuál es esta página. */
-const idioma = document.documentElement.lang === "en" ? "en" : "es";
-const frase = (clave) => ((conDedo.matches && FRASES_DEDO[clave]) || FRASES[clave])[idioma === "en" ? 1 : 0];
+const idioma = document.documentElement.lang.slice(0, 2);
+const frase = (clave) => {
+  const suyas = window.FRASES_DEMO;
+  if (suyas) return (conDedo.matches && suyas.dedo[clave]) || suyas.raton[clave];
+  return ((conDedo.matches && FRASES_DEDO[clave]) || FRASES[clave])[idioma === "en" ? 1 : 0];
+};
 const conMedida = (clave, r) => frase(clave).replace("{m}", `${Math.round(r.w)} × ${Math.round(r.h)}`);
 
 /* Dónde está cada cosa en la foto del escritorio. Lo escribe hacer-imagenes.mjs al sacar la
@@ -104,6 +113,8 @@ const conMedida = (clave, r) => frase(clave).replace("{m}", `${Math.round(r.w)} 
 const ESCRITORIO = {
   es: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":343,"w":557,"h":266},"boton":{"x":462,"y":532,"w":251,"h":54}},
   en: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":343,"w":557,"h":266},"boton":{"x":462,"y":532,"w":240,"h":54}},
+  zh: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":311,"w":557,"h":266},"boton":{"x":462,"y":500,"w":187,"h":54}},
+  ru: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":343,"w":557,"h":294},"boton":{"x":462,"y":560,"w":232,"h":54}},
 }[idioma];
 /* escritorio:hasta */
 
@@ -514,7 +525,7 @@ function anclar(r) {
   const c = lienzoDe(r);
   const cerrar = document.createElement("button");
   cerrar.className = "anclada-x";
-  cerrar.setAttribute("aria-label", idioma === "en" ? "Close" : "Cerrar");
+  cerrar.setAttribute("aria-label", frase("cerrar"));
   cerrar.innerHTML = '<svg><use href="#i-x"/></svg>';
   anclada.append(c, cerrar);
   const k = Math.min(1, 280 / r.w, 200 / r.h) * (caja.clientWidth / ANCHO) * 1.6;
@@ -1412,7 +1423,7 @@ document.querySelector("[data-accion=estilo]").addEventListener("click", () => a
     $("v-puntero").textContent = `${$("puntero").value} px`;
     const z = Number($("zoom-clics").value);
     const nombre = $("v-zoom-clics");
-    nombre.textContent = z ? `${z}%` : idioma === "en" ? "no zoom" : "sin zoom";
+    nombre.textContent = z ? `${z}%` : frase("sinZoom");
     nombre.classList.toggle("apagado", !z);
     pintarMiniaturas();
     refrescarEditor();
@@ -1626,7 +1637,7 @@ candado.addEventListener("click", () => queueMicrotask(marcarCandado));
     if (boton) {
       pantalla.setAttribute("role", "button");
       pantalla.tabIndex = 0;
-      pantalla.setAttribute("aria-label", idioma === "en" ? "See the demo full screen" : "Ver la demo a pantalla completa");
+      pantalla.setAttribute("aria-label", frase("verGrande"));
     } else {
       pantalla.removeAttribute("role");
       pantalla.removeAttribute("tabindex");

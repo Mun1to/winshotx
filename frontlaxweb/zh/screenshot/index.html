@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 10 和 11 怎么截图</title>
+<meta name="description" content="Windows 截图有哪些快捷键、截图保存在哪里，以及 winshotx 多了什么：贴图、遮盖个人信息、截取长页面。">
+<link rel="canonical" href="https://winshotx.com/zh/screenshot/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/captura-de-pantalla/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/screenshot/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screenshot/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screenshot/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/captura-de-pantalla/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:url" content="https://winshotx.com/zh/screenshot/">
+<meta property="og:title" content="Windows 10 和 11 怎么截图">
+<meta property="og:description" content="Windows 截图有哪些快捷键、截图保存在哪里，以及 winshotx 多了什么：贴图、遮盖个人信息、截取长页面。">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx 114 毫秒，Windows 截图工具 920 毫秒">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows 10 和 11 怎么截图">
+<meta name="twitter:description" content="Windows 截图有哪些快捷键、截图保存在哪里，以及 winshotx 多了什么：贴图、遮盖个人信息、截取长页面。">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script>
+// El dial de movimiento de la casa, igual que en la portada (ver index.html).
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+})();
+</script>
+<link rel="stylesheet" href="../../estilos.css?v=78e88366">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "winshotx", "item": "https://winshotx.com/zh/" },
+    { "@type": "ListItem", "position": 2, "name": "截取屏幕", "item": "https://winshotx.com/zh/screenshot/" }
+  ]
+}
+</script>
+<script type="application/ld+json" data-faq>
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-Hans",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "截图保存在哪里？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在 Windows 11 上，会自动保存到图片 › 屏幕截图。在 Windows 10 上，用 Win+Shift+S 截的图由你自己选位置保存。用 winshotx 时，保存在设置 → 应用里选的文件夹，默认是 Pictures\\winshotx。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能用 Print Screen 键截图吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以。设置 → Windows 快捷键里有一个开关，会把这个键从截图工具手中接过来交给 winshotx，第一次打开应用时也会问你。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎么把很长的页面完整截下来？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按 Ctrl+Shift+2，再按 S，然后选好区域：它会自动向下滚动页面，拼成一张图。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "它会把我的截图上传到哪里吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。没有账号，没有遥测，没有上传。唯一的联网请求是去 GitHub 看有没有新版本，而 Microsoft Store 版连这个都没有。"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- Esta página la escribe generar-paginas.mjs: no se edita a mano, que se pisa la próxima vez. -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+<symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="../" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="../#funciones">功能</a>
+      <a href="../#demo">试一试</a>
+      <a href="../#comparativa">对比</a>
+      <a href="../docs/">使用指南</a>
+      <a href="../changelog/">更新日志</a>
+      <a href="../support/">技术支持</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="语言: 中文"><span lang="zh-Hans">中文</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../../captura-de-pantalla/" hreflang="es" lang="es">Español</a>
+          <a href="../../en/screenshot/" hreflang="en" lang="en">English</a>
+          <a href="../../zh/screenshot/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+          <a href="../../ru/screenshot/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>菜单</span></summary>
+        <div class="menu-panel">
+          <a href="../#funciones">功能</a>
+          <a href="../#demo">试一试</a>
+          <a href="../#comparativa">对比</a>
+          <a href="../docs/">使用指南</a>
+          <a href="../changelog/">更新日志</a>
+          <a href="../support/">技术支持</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub 上的源代码</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<main class="leer">
+  <div class="env">
+    <header class="leer-cabeza">
+      <h1>Windows 怎么截图</h1>
+      <p class="entradilla">按 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>，选好区域。在 Windows 11 上，截图会自动保存到「屏幕截图」文件夹；在 Windows 10 上，它会在截图工具里打开，由你自己保存。偶尔截一张，这就够了。如果你经常截图，winshotx 从按下快捷键到完整显示选区只要 114 毫秒，还能一键遮盖个人信息，长页面也会自动滚动截完。</p>
+      <p class="botones"><a class="btn uno" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载 Windows 版</span></a></p>
+    </header>
+
+    <div class="leer-rejilla">
+      <nav class="leer-indice" aria-label="本页内容">
+        <a href="#windows">用 Windows 自带功能</a>
+        <a href="#pasos">用 winshotx</a>
+        <a href="#comparar">对比</a>
+        <a href="#preguntas">常见问题</a>
+      </nav>
+
+      <div class="texto">
+<section id="windows">
+<h2>Windows 自带的功能</h2>
+<p>三个按键，作用各不相同：</p>
+<ul class="lista">
+<li><b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>。</b>打开截图工具，可以选矩形、窗口、全屏或任意形状。在 Windows 11 上，截图会自动保存到<b>图片 › 屏幕截图</b>；在 Windows 10 上需要自己保存。</li>
+<li><b><kbd>Win</kbd>+<kbd>Print Screen</kbd>。</b>把整个屏幕保存到同一个文件夹。</li>
+<li><b><kbd>Print Screen</kbd>。</b>看你的 Windows 怎么设置：可能把整个屏幕复制到剪贴板，也可能打开截图工具。</li>
+</ul>
+</section>
+
+<section id="pasos" class="con-foto">
+<div>
+<h2>怎么用 winshotx 截图</h2>
+<ol class="lista pasos">
+<li><b>安装 winshotx。</b>它只有 3.09 MB，只为当前用户安装，绝不会弹出管理员权限窗口。</li>
+<li><b>按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，拖动选出你要的部分。</b>选的时候屏幕是冻结的，点一下窗口就截下整个窗口。</li>
+<li><b>选择怎么处理它。</b>在选区旁边的工具栏上，<kbd>Enter</kbd> 复制，<kbd>Ctrl</kbd>+<kbd>S</kbd> 保存，<kbd>E</kbd> 打开编辑器，<kbd>A</kbd> 贴在所有窗口之上，<kbd>T</kbd> 复制其中的文字。</li>
+</ol>
+<p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span>三块屏幕时，从按下快捷键到选区完整显示只要 <b>114 毫秒</b>；截图工具要 920 毫秒。在同一台 Windows 11 电脑上实测，各跑三次，都是冷启动。选区已经显示在屏幕上，才停止计时。</span></p>
+</div>
+<figure><img src="../../img/capturar-zh.webp?v=d764cc05" width="1140" height="720" loading="lazy" alt="winshotx 在冻结的屏幕上框选，旁边的工具栏可以复制、保存或编辑"></figure>
+</section>
+
+<section id="comparar">
+<h2>winshotx 多了什么</h2>
+<p>逐行对比，Windows 自带工具占优的地方也写在里面：</p>
+<div class="tabla comparar"><table>
+<thead><tr><th scope="col">项目</th><th scope="col">winshotx</th><th scope="col">截图工具</th><th scope="col">ShareX</th></tr></thead>
+<tbody>
+<tr><th scope="row">截取区域</th><td>自动识别窗口</td><td>是</td><td>是</td></tr>
+<tr><th scope="row">箭头、文字和编号步骤</th><td>十一种标注</td><td>没有文字和步骤</td><td>是</td></tr>
+<tr><th scope="row">把截图贴在所有窗口之上</th><td>是</td><td>否</td><td>是</td></tr>
+<tr><th scope="row">自动遮盖图片里的个人信息</th><td>一键完成</td><td>邮箱和电话</td><td>只能手动</td></tr>
+<tr><th scope="row">自动滚动截长页面</th><td>是</td><td>否</td><td>是</td></tr>
+<tr><th scope="row">识别图片中的文字</th><td>图片和视频都行</td><td>是</td><td>是</td></tr>
+<tr><th scope="row">Windows 自带</th><td>否</td><td>是</td><td>否</td></tr>
+</tbody>
+</table></div>
+<p>在用别的软件？看看 winshotx 与<a href="../snipping-tool-alternative/">截图工具</a>、<a href="../sharex-alternative/">ShareX</a>、<a href="../greenshot-alternative/">Greenshot</a> 或 <a href="../lightshot-alternative/">Lightshot</a> 的对比。</p>
+</section>
+
+<section id="preguntas">
+<h2>常见问题</h2>
+<h3>截图保存在哪里？</h3>
+<p>在 Windows 11 上，会自动保存到<b>图片 › 屏幕截图</b>。在 Windows 10 上，用 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> 截的图由你自己选位置保存。用 winshotx 时，保存在<b>设置 → 应用</b>里选的文件夹，默认是 <code>Pictures\winshotx</code>。</p>
+<h3>能用 Print Screen 键截图吗？</h3>
+<p>可以。<b>设置 → Windows 快捷键</b>里有一个开关，会把这个键从截图工具手中接过来交给 winshotx，第一次打开应用时也会问你。</p>
+<h3>怎么把很长的页面完整截下来？</h3>
+<p>按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，再按 <kbd>S</kbd>，然后选好区域：它会自动向下滚动页面，拼成一张图。</p>
+<h3>它会把我的截图上传到哪里吗？</h3>
+<p>不会。没有账号，没有遥测，没有上传。唯一的联网请求是去 GitHub 看有没有新版本，而 Microsoft Store 版连这个都没有。</p>
+</section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>没有账号，没有云端，没有套路</h2>
+        <p>Windows 和 Linux 上的截图与录屏工具，免费开源。</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">实用教程</h2>
+        <ul>
+          <li><a href="../screen-recorder/">录制屏幕</a></li>
+          <li><a href="../screenshot/">截取屏幕</a></li>
+          <li><a href="../screen-to-gif/">录制 GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">产品</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">下载 Windows 版</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">下载 Linux 版</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">便携版</a></li>
+          <li><a href="../changelog/">更新日志</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">帮助</h2>
+        <ul>
+          <li><a href="../docs/">使用指南</a></li>
+          <li><a href="../#preguntas">常见问题</a></li>
+          <li><a href="../support/">技术支持</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">反馈问题</a></li>
+          <li><a href="../docs/#agentes">接入 AI 智能体</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">可替代的软件</h2>
+        <ul>
+          <li><a href="../snipping-tool-alternative/">截图工具</a></li>
+          <li><a href="../xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="../sharex-alternative/">ShareX</a></li>
+          <li><a href="../greenshot-alternative/">Greenshot</a></li>
+          <li><a href="../flameshot-alternative/">Flameshot</a></li>
+          <li><a href="../screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="../obs-studio-alternative/">OBS</a></li>
+          <li><a href="../lightshot-alternative/">Lightshot</a></li>
+          <li><a href="../picpick-alternative/">PicPick</a></li>
+          <li><a href="../snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="../" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · 由 <a href="https://munito.dev">Munir Torres</a> 制作</span>
+      <span class="pie-legal">
+        <a href="../privacy/">隐私</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT 许可</a>
+        <a class="valvula sin-mov" href="?motion=off">减少动画</a><a class="valvula con-mov" href="./">开启全部动画</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../leer.js?v=be9ac78e"></script>
+</body>
+</html>

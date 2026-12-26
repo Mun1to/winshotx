@@ -8,6 +8,8 @@
 <link rel="canonical" href="https://winshotx.com/en/">
 <link rel="alternate" hreflang="es" href="https://winshotx.com/">
 <link rel="alternate" hreflang="en" href="https://winshotx.com/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/">
 <link rel="alternate" hreflang="x-default" href="https://winshotx.com/">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
@@ -16,6 +18,8 @@
 <meta property="og:site_name" content="winshotx">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:url" content="https://winshotx.com/en/">
 <meta property="og:title" content="winshotx · screenshots and screen recording for Windows and Linux">
 <meta property="og:description" content="The Snipping Tool takes 920 ms and 253 MB. This one shows it already painted in 114 ms with three screens and uses 33 MB, records GIF and ships an editor. 3.09 MB, open source.">
@@ -48,8 +52,8 @@
   h.classList.toggle("suave", gain > 0 && gain < 1);
 })();
 </script>
-<link rel="stylesheet" href="../estilos.css?v=bf66aa15">
-<link rel="preload" as="image" href="../img/escritorio-en.webp?v=7de614b5">
+<link rel="stylesheet" href="../estilos.css?v=78e88366">
+<link rel="preload" as="image" href="../img/escritorio-en.webp?v=5ad12501">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -383,11 +387,22 @@
     </span>
     <span class="acciones">
       <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
-      <a class="idioma" id="idioma" href="../" hreflang="es" lang="es">Español</a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="Language: English"><span lang="en">English</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../" hreflang="es" lang="es">Español</a>
+          <a href="../en/" hreflang="en" lang="en" aria-current="true">English<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+          <a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </details>
       <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></a>
       <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
            y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
-           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=69245323 la píldora de la barra
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
            crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
       <details class="menu">
         <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>Menu</span></summary>
@@ -408,36 +423,43 @@
 <header class="portada" data-cruceta>
   <div class="env">
     <h1>Crop the screen <em>before you blink</em></h1>
-    <p class="bajada">Screenshots, videos and GIFs for Windows and Linux, with an editor that gets them ready to show. <b>Free, no account and no cloud.</b></p>
+    <p class="bajada">Screenshots, videos and GIFs on Windows and Linux. <b>Free, no account and no cloud.</b></p>
     <div class="botones">
       <a class="btn uno" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download for Windows</span></a>
-      <a class="btn dos" href="#demo">Try it right here</a>
+      <!-- La Microsoft Store desde el 7 de septiembre de 2026, con su insignia oficial («Descargar desde
+           Microsoft Store»): los SVG de get.microsoft.com/images, sin tocar, en img/microsoft-store/. Microsoft
+           pide no estirarla, no cambiarle el color y dejarle aire, y la quiere en la primera pantalla.
+           Su propio componente pone la clara con el tema oscuro y la oscura con el claro, y aquí igual. -->
+      <a class="tienda" href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener"><img class="insignia-clara" src="../img/microsoft-store/en-us-light.svg" width="161" height="44" alt="Download from the Microsoft Store"><img class="insignia-oscura" src="../img/microsoft-store/en-us-dark.svg" width="161" height="44" alt="Download from the Microsoft Store"></a>
     </div>
-    <p class="nota">3.09 MB installer · Windows 10 and 11 · or from the terminal: <code>winget install Mun1to.winshotx</code></p>
-    <!-- La Microsoft Store desde el 7 de septiembre de 2026, con su insignia oficial («Descargar desde
-         Microsoft Store»): los SVG de get.microsoft.com/images, sin tocar, en img/microsoft-store/. Microsoft
-         pide no estirarla, no cambiarle el color y dejarle aire, y la quiere en la primera pantalla.
-         Su propio componente pone la clara con el tema oscuro y la oscura con el claro, y aquí igual. -->
-    <p class="tienda"><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener"><img class="insignia-clara" src="../img/microsoft-store/en-us-light.svg" width="161" height="44" alt="Download from the Microsoft Store"><img class="insignia-oscura" src="../img/microsoft-store/en-us-dark.svg" width="161" height="44" alt="Download from the Microsoft Store"></a></p>
-    <!-- Linux desde la 0.6.0, y el portable, que es lo que busca quien no quiere instalar nada: un
-         ejecutable suelto, con los ajustes igual. Los paquetes de Linux llevan la versión en el nombre
-         (winshotx_0.6.0_amd64.deb), así que no hay un enlace fijo a cada uno: van a la última versión. -->
-    <p class="nota linux">For Linux, with X11 or GNOME on Wayland: <a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">.deb, .rpm or AppImage</a> (the AppImage does not save MP4) · or the <a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">portable version</a> for Windows, with nothing to install</p>
+    <!-- Lo demás, recogido (Munito, 26-dic: la portada iba «saturada»): el peso, los sistemas, winget, la
+         portable y Linux estaban sueltos entre los botones y la demo. El botón los nombra, para que quien
+         busca uno de ellos lo encuentre, y todo el texto está en la página aunque no se abra.
+         Linux desde la 0.6.0. Sus paquetes llevan la versión en el nombre (winshotx_0.6.0_amd64.deb), así
+         que no hay un enlace fijo a cada uno: van a la última versión, igual que la portable. -->
+    <details class="formas">
+      <summary><span>Linux, portable and winget</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <ul class="formas-panel">
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Linux</b><span>.deb, .rpm or AppImage, with X11 or GNOME on Wayland. The AppImage does not save MP4.</span></a></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Portable</b><span>For Windows, with nothing to install.</span></a></li>
+        <li><div><b>winget</b><code>winget install Mun1to.winshotx</code></div></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><b>Installer</b><span>3.09 MB, for Windows 10 and 11.</span></a></li>
+      </ul>
+    </details>
 
     <!-- Las notas giradas de los lados (las pidió Munito el 14-nov): lo que tiene winshotx que
-         no tienen las otras, en tono de fan y escrito a mano. Todo lo que dicen es verdad: el
-         instalador de la 0.6.1 mide 3.048.700 bytes y tres disquetes (1.474.560 bytes cada uno) guardan 4.423.680.
-         Decía «dos» hasta la 0.4.7 (2.948.934 bytes, cabía por 186) y la 0.4.8 se pasó por
-         22.748. Antes de subir el peso del instalador, mira que siga cabiendo; si no, se cambia. -->
+         no tienen las otras, en tono de fan y escrito a mano. Aquí quedan dos, cada una con su flecha; las
+         otras dos («gratis de verdad» y «sin cuenta») están en el cierre, junto al último botón de descargar.
+         Todo lo que dicen es verdad: el instalador mide 3,09 MB y tres disquetes (1.474.560 bytes cada
+         uno) guardan 4.423.680. Decía «dos» hasta la 0.4.7 (2.948.934 bytes, cabía por 186) y la 0.4.8 se
+         pasó por 22.748. Antes de subir el peso del instalador, mira que siga cabiendo; si no, se cambia. -->
     <div class="fans">
       <!-- Las flechas de las notas se dibujan aquí con JavaScript (el script común, «las
            flechas de las notas»), de la nota a lo que señala (data-flecha), medidas en la
-           página: así la punta llega siempre a su sitio, a cualquier ancho y en los dos idiomas. -->
+           página: así la punta llega siempre a su sitio, a cualquier ancho y en todos los idiomas. -->
       <svg class="garabatos" aria-hidden="true"></svg>
       <div class="fan f-a" data-flecha=".portada h1 em" data-punta="final" data-sale="arriba" data-curva="0.2"><p><b>114 ms.</b> You didn't even get to blink.</p></div>
-      <div class="fan f-b"><p>Free for real: <b>no 7-day trial</b> and no subscription.</p></div>
-      <div class="fan f-c" data-flecha=".portada .nota" data-punta="inicio" data-sale="derecha" data-curva="0.1"><p>It fits on <b>three floppy disks</b>. Real ones.</p></div>
-      <div class="fan f-d"><p><b>No account.</b> It doesn't even ask for your email.</p></div>
+      <div class="fan f-c" data-flecha=".portada .btn.uno" data-punta="caja" data-sale="derecha" data-curva="0.14"><p><b>3.09 MB.</b> It fits on three floppy disks.</p></div>
     </div>
   </div>
 </header>
@@ -446,7 +468,7 @@
 <section id="demo" class="escaparate" aria-label="Demo">
   <!-- En el móvil, la demo es la app de escritorio entera, encogida para caber (como las de
        Orquio y Adeorq), y tocarla la abre a pantalla completa: entonces esta caja se queda fija
-       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=f39f1447, «la demo
+       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=071153f9, «la demo
        en el móvil»). En el ordenador la cabecera, el botón y la frase no salen. -->
   <div class="env" aria-label="The winshotx demo">
     <div class="capa-cabeza">
@@ -473,7 +495,7 @@
 
     <!-- La pantalla de la demo. En el ordenador, estas dos cajas no hacen nada; en el móvil, la
          de fuera es el hueco con su marco y la de dentro, la app a su tamaño de escritorio,
-         encogida con `transform` (demo.js?v=f39f1447 pone la escala). -->
+         encogida con `transform` (demo.js?v=071153f9 pone la escala). -->
     <div class="hueco-demo">
     <div class="pantalla-demo" id="pantalla-demo">
     <div class="escala-demo">
@@ -989,7 +1011,7 @@
 <!-- ======================= lo que es de verdad ======================= -->
 <section class="pruebas" aria-label="In numbers">
   <div class="env">
-    <div class="prueba"><b>3.000+</b><span>downloads from GitHub alone</span></div>
+    <div class="prueba"><b>3,000+</b><span>downloads from GitHub alone</span></div>
     <div class="prueba"><b>winget</b><span>and on the <a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></span></div>
     <div class="prueba"><b>3.09 MB</b><span>the whole installer, with nothing bundled</span></div>
     <div class="prueba"><b>MIT</b><span>open source, all of it in plain sight</span></div>
@@ -1018,7 +1040,7 @@
               <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>One click takes the whole window</span></li>
               <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>A long page, whole, scrolling by itself</span></li>
             </ul>
-            <img class="foto foto-movil" src="../img/capturar-en.webp?v=9ea5207d" width="1140" height="720" loading="lazy" alt="The winshotx selection over a frozen screen, with its bar to copy, save or edit">
+            <img class="foto foto-movil" src="../img/capturar-en.webp?v=97567d69" width="1140" height="720" loading="lazy" alt="The winshotx selection over a frozen screen, with its bar to copy, save or edit">
           </article>
           <article class="momento" data-i="1">
             <svg class="ico-suelto" aria-hidden="true"><use href="#i-video"/></svg>
@@ -1029,7 +1051,7 @@
               <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Your webcam, in a circle or with the corners you like</span></li>
               <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>One key keeps the last 30 seconds</span></li>
             </ul>
-            <img class="foto foto-movil" src="../img/grabar-en.webp?v=734a5392" width="1140" height="720" loading="lazy" alt="An area picked to record as video, with its red record button">
+            <img class="foto foto-movil" src="../img/grabar-en.webp?v=1bd34831" width="1140" height="720" loading="lazy" alt="An area picked to record as video, with its red record button">
           </article>
           <article class="momento" data-i="2">
             <svg class="ico-suelto" aria-hidden="true"><use href="#i-pencil"/></svg>
@@ -1038,16 +1060,16 @@
             <ul class="lista">
               <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Zooms you place, or on every click</span></li>
               <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Cut a piece out of the middle and speed up the slow bits</span></li>
-              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Hides emails, phone numbers and cards in one click</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Hides emails, cards and bank accounts in one click</span></li>
             </ul>
-            <img class="foto foto-movil" src="../img/editor-en.webp?v=0a9a1fde" width="1280" height="800" loading="lazy" alt="The winshotx editor with a Studio background, rounded corners and a shadow">
+            <img class="foto foto-movil" src="../img/editor-en.webp?v=63e99534" width="1280" height="800" loading="lazy" alt="The winshotx editor with a Studio background, rounded corners and a shadow">
           </article>
         </div>
       </div>
       <div class="momentos-fotos" aria-hidden="true">
-        <img class="foto activa" src="../img/capturar-en.webp?v=9ea5207d" width="1140" height="720" loading="lazy" alt="">
-        <img class="foto" src="../img/grabar-en.webp?v=734a5392" width="1140" height="720" loading="lazy" alt="">
-        <img class="foto" src="../img/editor-en.webp?v=0a9a1fde" width="1280" height="800" loading="lazy" alt="">
+        <img class="foto activa" src="../img/capturar-en.webp?v=97567d69" width="1140" height="720" loading="lazy" alt="">
+        <img class="foto" src="../img/grabar-en.webp?v=1bd34831" width="1140" height="720" loading="lazy" alt="">
+        <img class="foto" src="../img/editor-en.webp?v=63e99534" width="1280" height="800" loading="lazy" alt="">
       </div>
     </div>
   </div>
@@ -1063,7 +1085,7 @@
       <div class="fan suelta" style="--giro:-3deg"><p>Your agent records the demo. <b>You go grab a coffee.</b></p></div>
       <div class="botones"><a class="btn dos" href="docs/#agentes">How to connect it</a></div>
     </div>
-    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=69245323): por eso es un grupo y no
+    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=be9ac78e): por eso es un grupo y no
          una imagen, y cada línea `.orden` va suelta, sin su «PS>», que no se escribe. -->
     <div class="terminal" role="group" aria-label="A terminal with the winshotx commands for agents">
       <div class="terminal-barra"><i></i><i></i><i></i><span>PowerShell</span></div>
@@ -1357,7 +1379,7 @@
             <h3 class="frente-sub">Where Flameshot wins</h3>
             <ul class="frente-lista pierde">
               <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Speaks more languages</b><span>Flameshot: 43 languages; winshotx, 4</span></div></li>
-              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>Flameshot: Mac</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>Flameshot: yes</span></div></li>
             </ul>
           </div>
         </div>
@@ -1418,7 +1440,7 @@
             <h3 class="frente-sub">Where OBS Studio wins</h3>
             <ul class="frente-lista pierde">
               <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Speaks more languages</b><span>OBS Studio: 57 languages; winshotx, 4</span></div></li>
-              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>OBS Studio: Mac</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>OBS Studio: yes</span></div></li>
               <li><svg aria-hidden="true" class="frente-ic"><use href="#i-video"/></svg><div><b>Streams live</b><span>OBS Studio: yes</span></div></li>
             </ul>
           </div>
@@ -1448,7 +1470,7 @@
           <div>
             <h3 class="frente-sub">Where Lightshot wins</h3>
             <ul class="frente-lista pierde">
-              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>Lightshot: Mac</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>Lightshot: yes</span></div></li>
               <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Uploads the shot and gives you a link</b><span>Lightshot: public on prnt.sc</span></div></li>
             </ul>
           </div>
@@ -1509,7 +1531,7 @@
             <h3 class="frente-sub">Where Snagit wins</h3>
             <ul class="frente-lista pierde">
               <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Speaks more languages</b><span>Snagit: 6 languages; winshotx, 4</span></div></li>
-              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>Snagit: Mac</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Runs on Mac</b><span>Snagit: yes</span></div></li>
               <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Uploads the shot and gives you a link</b><span>Snagit: yes</span></div></li>
             </ul>
           </div>
@@ -1533,55 +1555,31 @@
       <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Buy me a coffee</span></a>
     </div>
     <p class="letra-chica">winshotx is free and there is no paid version: if it saves you time, a coffee is the only way to support it.</p>
+    <!-- Las dos notas que estaban arriba hasta el 26-dic, donde se decide la descarga. -->
+    <div class="fans fans-cierre">
+      <div class="fan" style="--giro:-4deg"><p>Free for real: <b>no 7-day trial</b> and no subscription.</p></div>
+      <div class="fan" style="--giro:3deg"><p><b>No account.</b> It doesn't even ask for your email.</p></div>
+    </div>
   </div>
 </section>
 
 <footer class="pie">
-  <div class="env">
-    <div class="pie-rejilla">
-      <div class="quien">
-        <a class="logo-nombre" href="./" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
-        <p>Screenshots and screen recording for Windows and Linux. Free, open source and with no account.</p>
-      </div>
+  <div class="env pie-arriba">
+    <div class="pie-lema">
       <div>
-        <h2 class="pie-titulo">Product</h2>
-        <ul>
-          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">Download for Windows</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Download for Linux</a></li>
-          <li><a href="changelog/">What's new</a></li>
-          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Portable version</a></li>
-        </ul>
+        <h2>No accounts, no cloud and no surprises</h2>
+        <p>Screenshots and screen recording for Windows and Linux. Free and open source.</p>
       </div>
-      <div>
-        <h2 class="pie-titulo">Help</h2>
-        <ul>
-          <li><a href="support/">Support</a></li>
-          <li><a href="docs/">Docs</a></li>
-          <li><a href="#preguntas">Questions</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Report a bug</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="pie-titulo">Code</h2>
-        <ul>
-          <li><a href="https://github.com/Mun1to/winshotx" rel="noopener">GitHub</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT licence</a></li>
-          <li><a href="docs/#agentes">For AI agents</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="pie-titulo">More</h2>
-        <ul>
-          <li><a href="privacy/">Privacy</a></li>
-          <li><a href="https://buymeacoffee.com/munito" rel="noopener">Buy me a coffee</a></li>
-          <li><a class="valvula sin-mov" href="?motion=off">Fewer animations</a><a class="valvula con-mov" href="./">All animations</a></li>
-        </ul>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Buy me a coffee</span></a>
       </div>
     </div>
-    <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
-    <div class="pie-rejilla pie-paginas">
-      <div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
         <h2 class="pie-titulo">How to</h2>
         <ul>
           <li><a href="screen-recorder/">Record your screen</a></li>
@@ -1589,7 +1587,29 @@
           <li><a href="screen-to-gif/">Record a GIF</a></li>
         </ul>
       </div>
-      <div class="pie-alternativas">
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Product</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">Download for Windows</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Download for Linux</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Portable version</a></li>
+          <li><a href="changelog/">What's new</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Help</h2>
+        <ul>
+          <li><a href="docs/">Docs</a></li>
+          <li><a href="#preguntas">Questions</a></li>
+          <li><a href="support/">Support</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Report a bug</a></li>
+          <li><a href="docs/#agentes">For AI agents</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
         <h2 class="pie-titulo">Alternative to</h2>
         <ul>
           <li><a href="snipping-tool-alternative/">Snipping Tool</a></li>
@@ -1604,17 +1624,51 @@
           <li><a href="snagit-alternative/">Snagit</a></li>
         </ul>
       </div>
+      <!-- alternativas:hasta -->
     </div>
-    <!-- paginas:hasta -->
-    <div class="pie-abajo">
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="./" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
       <span>© 2026 winshotx · Made by <a href="https://munito.dev">Munir Torres</a></span>
-      <span>No accounts, no cloud and no surprises</span>
+      <span class="pie-legal">
+        <a href="privacy/">Privacy</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT licence</a>
+        <a class="valvula sin-mov" href="?motion=off">Fewer animations</a><a class="valvula con-mov" href="./">All animations</a>
+      </span>
     </div>
   </div>
 </footer>
 
 <script src="../cruceta.js?v=a40756ff"></script>
-<script src="../leer.js?v=69245323"></script>
-<script src="../demo.js?v=f39f1447"></script>
+<script src="../leer.js?v=be9ac78e"></script>
+<script src="../demo.js?v=071153f9"></script>
 </body>
 </html>

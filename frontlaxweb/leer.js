@@ -177,51 +177,183 @@ document.querySelectorAll(".texto .tabla").forEach((caja) => {
   });
 })();
 
-/* ----------------------------------------------------------- el menú del móvil */
-// Sin JavaScript es un <details>, que se abre y se cierra solo. Con él, al tocar «Menú» la
-// píldora de la barra crece hacia abajo con las páginas dentro, y al cerrar se recoge (el
-// movimiento lo hace el CSS con la clase `menu-abierto` en la barra). El <details> se queda
-// siempre abierto por dentro: cerrado de verdad, el navegador esconde las páginas de golpe y
-// no se las vería irse. Al abrir, el foco va a la primera página; Escape cierra y lo devuelve
-// a «Menú»; tocar fuera o elegir una página también cierra.
-document.querySelectorAll("details.menu").forEach((menu) => {
-  const nav = menu.closest("nav.barra");
-  const pildora = menu.closest(".barra-dentro");
-  const boton = menu.querySelector("summary");
-  const panel = menu.querySelector(".menu-panel");
-  if (!nav || !pildora || !boton || !panel) return;
-  menu.classList.add("con-js");
-  menu.open = true;
-  if (!panel.id) panel.id = "menu-paginas";
-  boton.setAttribute("role", "button");
-  boton.setAttribute("aria-controls", panel.id);
-  boton.setAttribute("aria-expanded", "false");
-  // Lo que crece la píldora es lo que mide el panel: se mide al cargar y cada vez que cambia
-  // (el ancho de la ventana, la letra al llegar). Solo escribe cuando cambia.
-  let medido = -1;
-  const medir = () => {
-    const alto = panel.offsetHeight;
-    if (alto === medido || !alto) return;
-    medido = alto;
-    pildora.style.setProperty("--menu-alto", `${alto}px`);
+/* -------------------------------- lo que se despliega: idiomas, formas de instalar y menú */
+// Los tres son un <details>, así que sin JavaScript se abren y se cierran solos.
+//
+// Encima de la página («Español ▾» en el ordenador y «Linux, portable y winget ▾»): esto añade que se
+// recojan con su movimiento, con Escape (el foco vuelve al botón), al pulsar fuera o al irse el foco, y que
+// las flechas recorran la lista.
+const ANCHO_BARRA = matchMedia("(max-width: 1020px)");
+function flotante(caja, vale = () => true) {
+  const boton = caja.querySelector("summary");
+  const cosas = () => [...caja.querySelectorAll("summary ~ * a, summary ~ * [tabindex='0']")];
+  let reloj = 0;
+  const cerrar = (foco) => {
+    if (!vale() || !caja.open || caja.classList.contains("cerrando")) return;
+    if (foco) boton.focus({ preventScroll: true });
+    caja.classList.add("cerrando");
+    clearTimeout(reloj);
+    reloj = setTimeout(() => { caja.open = false; caja.classList.remove("cerrando"); }, document.documentElement.classList.contains("quieto") ? 0 : 130);
   };
-  medir();
-  if ("ResizeObserver" in window) new ResizeObserver(medir).observe(panel);
-  const abierto = () => nav.classList.contains("menu-abierto");
-  const poner = (abrir, foco) => {
-    if (abrir) medir();
-    nav.classList.toggle("menu-abierto", abrir);
-    menu.classList.toggle("abierto", abrir);
-    boton.setAttribute("aria-expanded", String(abrir));
-    if (!foco) return;
-    if (abrir) panel.querySelector("a")?.focus({ preventScroll: true });
-    else boton.focus({ preventScroll: true });
-  };
-  boton.addEventListener("click", (e) => { e.preventDefault(); poner(!abierto(), !abierto()); });
-  panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => poner(false, false)));
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto()) poner(false, true); });
-  document.addEventListener("click", (e) => { if (abierto() && !pildora.contains(e.target)) poner(false, false); });
+  boton.addEventListener("click", (e) => {
+    if (!vale() || !caja.open) return;
+    e.preventDefault();
+    if (caja.classList.contains("cerrando")) { clearTimeout(reloj); caja.classList.remove("cerrando"); } else cerrar(false);
+  });
+  caja.addEventListener("keydown", (e) => {
+    if (!vale()) return;
+    if (e.key === "Escape") { if (caja.open) { e.stopPropagation(); cerrar(true); } return; }
+    const paso = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!paso) return;
+    e.preventDefault();
+    caja.open = true;
+    const lista = cosas();
+    const i = lista.indexOf(document.activeElement);
+    lista[i < 0 ? (paso > 0 ? 0 : lista.length - 1) : (i + paso + lista.length) % lista.length]?.focus({ preventScroll: true });
+  });
+  caja.addEventListener("focusout", (e) => { if (e.relatedTarget && !caja.contains(e.relatedTarget)) cerrar(false); });
+  document.addEventListener("pointerdown", (e) => { if (!caja.contains(e.target)) cerrar(false); });
+}
+document.querySelectorAll("details.formas").forEach((caja) => flotante(caja));
+document.querySelectorAll("details.idiomas").forEach((caja) => {
+  flotante(caja, () => !ANCHO_BARRA.matches);
+  // A la misma página en el otro idioma, y al mismo sitio: los apartados se llaman igual en los cuatro.
+  caja.querySelectorAll("a").forEach((a) => {
+    const limpia = a.getAttribute("href");
+    a.addEventListener("click", () => { a.href = limpia + location.search + location.hash; });
+  });
 });
+
+// En el móvil y la tableta, «Menú» y el idioma hacen crecer la píldora de la barra hacia abajo con lo suyo
+// dentro, y al cerrar se recoge (el movimiento lo hace el CSS con la clase `menu-abierto` en la barra). El
+// <details> se queda siempre abierto por dentro: cerrado de verdad, el navegador esconde los enlaces de golpe
+// y no se les vería irse. Al abrir, el foco va al primero; Escape cierra y lo devuelve a su botón; tocar
+// fuera o elegir también cierra. Y con uno abierto, tocar el otro cambia de uno a otro sin recogerse.
+(function () {
+  const nav = document.querySelector("nav.barra");
+  const pildora = nav && nav.querySelector(".barra-dentro");
+  if (!pildora) return;
+  const todos = [];
+  const cerrarTodos = (menos) => todos.forEach((m) => { if (m !== menos) m.poner(false); });
+  nav.querySelectorAll("details.menu, details.idiomas").forEach((menu, i) => {
+    const boton = menu.querySelector("summary");
+    const panel = menu.querySelector(".menu-panel, .idiomas-panel");
+    const vale = () => menu.classList.contains("menu") || ANCHO_BARRA.matches;
+    if (!panel.id) panel.id = `barra-panel-${i}`;
+    boton.setAttribute("aria-controls", panel.id);
+    const m = {
+      abierto: false,
+      poner(abrir, foco) {
+        if (abrir === m.abierto) return;
+        m.abierto = abrir;
+        if (abrir) {
+          cerrarTodos(m);
+          // Lo que crece la píldora es lo que mide su panel.
+          pildora.style.setProperty("--menu-alto", `${panel.offsetHeight}px`);
+        }
+        nav.classList.toggle("menu-abierto", todos.some((x) => x.abierto));
+        menu.classList.toggle("abierto", abrir);
+        boton.setAttribute("aria-expanded", String(abrir));
+        if (foco) (abrir ? panel.querySelector("a") : boton)?.focus({ preventScroll: true });
+      },
+    };
+    todos.push(m);
+    // El de idiomas solo va así donde la barra es estrecha: en el ordenador es de los que flotan.
+    const colocar = () => {
+      m.poner(false);
+      menu.classList.toggle("con-js", vale());
+      menu.open = vale();
+      if (vale()) { boton.setAttribute("role", "button"); boton.setAttribute("aria-expanded", "false"); }
+      else { boton.removeAttribute("role"); boton.removeAttribute("aria-expanded"); }
+    };
+    colocar();
+    ANCHO_BARRA.addEventListener("change", colocar);
+    if ("ResizeObserver" in window) new ResizeObserver(() => { if (m.abierto) pildora.style.setProperty("--menu-alto", `${panel.offsetHeight}px`); }).observe(panel);
+    boton.addEventListener("click", (e) => { if (!vale()) return; e.preventDefault(); m.poner(!m.abierto, !m.abierto); });
+    panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => m.poner(false)));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && m.abierto) m.poner(false, true); });
+  });
+  document.addEventListener("click", (e) => { if (!pildora.contains(e.target)) cerrarTodos(); });
+})();
+
+/* ------------------------------------------------------------------------ el pie */
+// En el móvil, cada grupo se pliega bajo su título y se abre uno a la vez. El botón y el cajón los pone esto:
+// sin JavaScript los grupos salen abiertos, con todos sus enlaces, y en el ordenador no hay nada que plegar.
+(function () {
+  const grupos = [...document.querySelectorAll(".pie-grupo")];
+  if (!grupos.length) return;
+  const movil = matchMedia("(max-width: 767px)");
+  grupos.forEach((grupo, i) => {
+    const titulo = grupo.querySelector(".pie-titulo");
+    const lista = grupo.querySelector("ul");
+    const nombre = titulo.textContent;
+    const cajon = document.createElement("div");
+    cajon.className = "pie-cajon";
+    cajon.id = `pie-cajon-${i}`;
+    lista.replaceWith(cajon);
+    cajon.append(lista);
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.setAttribute("aria-controls", cajon.id);
+    boton.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    boton.firstChild.textContent = nombre;
+    const poner = (g, abrir) => { g.classList.toggle("abierto", abrir); g.querySelector(".pie-titulo button")?.setAttribute("aria-expanded", String(abrir)); };
+    boton.addEventListener("click", () => {
+      const abrir = !grupo.classList.contains("abierto");
+      grupos.forEach((g) => poner(g, g === grupo && abrir));
+    });
+    const colocar = () => {
+      grupo.classList.toggle("plegable", movil.matches);
+      titulo.replaceChildren(movil.matches ? boton : nombre);
+      poner(grupo, false);
+    };
+    colocar();
+    movil.addEventListener("change", colocar);
+  });
+})();
+
+// La marca gigante: al llegar, las esquinas vienen de recortar la palabra entera y se cierran sobre la x; con
+// el ratón se van a la letra que señalas, y al salir vuelven a la x. Fuera de la pantalla, la mesa se para.
+(function () {
+  const escena = document.querySelector(".pie-escena");
+  const palabra = escena && escena.querySelector(".pie-palabra");
+  const esquinas = escena && escena.querySelector(".esquinas");
+  if (!esquinas || !("IntersectionObserver" in window)) return;
+  const quieto = document.documentElement.classList.contains("quieto");
+  const enLaX = esquinas.getAttribute("style");
+  const poner = (x0, y0, x1, y1) => {
+    for (const [k, v] of Object.entries({ x0, y0, x1, y1 })) esquinas.style.setProperty(`--${k}`, `${v}px`);
+  };
+  const letras = [...palabra.querySelectorAll(".letra")];
+  const zonas = letras.map((l) => { const b = l.getBBox(); const x = l.transform.baseVal[0].matrix.e; return { x0: x + b.x, x1: x + b.x + b.width, y0: b.y }; });
+  let llegada = quieto;
+  if (!quieto) poner(-24, -108, 960, 138);
+  new IntersectionObserver(([e]) => {
+    escena.classList.toggle("lejos", !e.isIntersecting);
+  }).observe(escena);
+  const mirar = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting || llegada) return;
+    llegada = true;
+    mirar.disconnect();
+    setTimeout(() => { palabra.classList.add("llegando"); esquinas.setAttribute("style", enLaX); }, 350);
+    setTimeout(() => palabra.classList.remove("llegando"), 1400);
+  }, { threshold: 0.7 });
+  if (!quieto) mirar.observe(palabra);
+  let puesta = -1;
+  palabra.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !llegada) return;
+    const svg = palabra.querySelector("svg");
+    const r = svg.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * svg.viewBox.baseVal.width;
+    const cual = zonas.findIndex((z, i) => x < (i + 1 < zonas.length ? (z.x1 + zonas[i + 1].x0) / 2 : Infinity));
+    if (cual === puesta) return;
+    puesta = cual;
+    const z = zonas[cual];
+    if (cual === zonas.length - 1) esquinas.setAttribute("style", enLaX);
+    else poner(z.x0 - 38, z.y0 - 50, z.x1 + 38, 150);
+  });
+  palabra.addEventListener("pointerleave", () => { puesta = -1; if (llegada) esquinas.setAttribute("style", enLaX); });
+})();
 
 /* --------------------------------------------- la barra se compacta al bajar */
 // Como la de cattory.co/es: pasados 40 px de scroll, la píldora de arriba se estrecha hasta
@@ -260,8 +392,8 @@ document.querySelectorAll("details.menu").forEach((menu) => {
 })();
 
 /* ------------------------------------- las flechas de las notas de la portada */
-// Cada nota con `data-flecha` señala un texto: la de «114 ms» el final de «parpadees», la
-// de los disquetes el principio de «Instalador de 3,00 MB». Antes eran dibujos fijos y la
+// Cada nota con `data-flecha` señala algo: la de «114 ms» el final de «parpadees», la de los
+// disquetes el borde del botón de descargar. Antes eran dibujos fijos y la
 // punta iba girada respecto al trazo, separada de él y, la de los disquetes, 150 px antes
 // de lo que señalaba («esto sigue roto, esta flecha bro omg», Munito, 14-nov). Ahora se
 // miden la nota y el texto en la página y se traza una curva de rotulador entre los dos;
@@ -337,7 +469,7 @@ document.querySelectorAll("details.menu").forEach((menu) => {
     const base = lienzo.getBoundingClientRect();
     lienzo.classList.toggle("con-luz", copiarLuz(base));
     const medidas = flechas.map((f) => {
-      const t = f.destino && letra(f.destino, f.nota.dataset.punta === "final");
+      const t = f.destino && (f.nota.dataset.punta === "caja" ? f.destino.getBoundingClientRect() : letra(f.destino, f.nota.dataset.punta === "final"));
       const n = f.nota.firstElementChild.getBoundingClientRect();
       return { f, t, n, cuerpo: parseFloat(getComputedStyle(f.nota).fontSize) || 22 };
     });
@@ -345,8 +477,8 @@ document.querySelectorAll("details.menu").forEach((menu) => {
       if (!t) continue;
       const hueco = cuerpo * 0.5;
       const alFinal = f.nota.dataset.punta === "final";
-      // La punta, a media altura de las minúsculas, separada de la letra.
-      const fin = [(alFinal ? t.right + hueco : t.left - hueco) - base.left, t.top + t.height * 0.58 - base.top];
+      // La punta, a media altura de las minúsculas (o del botón), separada de lo que señala.
+      const fin = [(alFinal ? t.right + hueco : t.left - hueco * 1.3) - base.left, t.top + t.height * (f.nota.dataset.punta === "caja" ? 0.54 : 0.58) - base.top];
       const ini = f.nota.dataset.sale === "arriba"
         ? [n.left + n.width * 0.42 - base.left, n.top - hueco * 0.8 - base.top]
         : [n.right + hueco * 0.8 - base.left, n.top + n.height * 0.42 - base.top];
@@ -379,7 +511,7 @@ document.querySelectorAll("details.menu").forEach((menu) => {
 // Una orden para pegar en la terminal (winget, la de añadirlo a Claude Code, las del
 // agente) se pincha entera y va al portapapeles, con su aviso de copiado ahí mismo. Lo
 // pidió Munito delante de la portada: «cuando le des click se copie, ¿no?». Vale con el
-// teclado (Tab y Intro o espacio) y en los dos idiomas. Sin JS se queda como texto que se
+// teclado (Tab y Intro o espacio) y en todos los idiomas. Sin JS se queda como texto que se
 // puede seleccionar a mano, que es lo que había.
 // Qué es una orden: un <code> que empieza por un programa de la terminal, cada línea
 // `.orden` de la terminal dibujada (sin su «PS>», que no se escribe) y el bloque de una
@@ -387,10 +519,12 @@ document.querySelectorAll("details.menu").forEach((menu) => {
 // derecha; las de dentro de una frase, con el aviso encima, que va suelto en la página
 // para que no lo corte el cajón de una pregunta.
 (function () {
-  const ingles = document.documentElement.lang === "en";
-  const T = ingles
-    ? { copiar: "Copy", copiado: "Copied", fallo: "Selected: press Ctrl+C" }
-    : { copiar: "Copiar", copiado: "Copiado", fallo: "Seleccionado: pulsa Ctrl+C" };
+  const T = {
+    es: { copiar: "Copiar", copiado: "Copiado", fallo: "Seleccionado: pulsa Ctrl+C" },
+    en: { copiar: "Copy", copiado: "Copied", fallo: "Selected: press Ctrl+C" },
+    zh: { copiar: "复制", copiado: "已复制", fallo: "已选中，按 Ctrl+C 复制" },
+    ru: { copiar: "Копировать", copiado: "Скопировано", fallo: "Выделено: нажмите Ctrl+C" },
+  }[document.documentElement.lang.slice(0, 2)];
   const ORDEN = /^(winget|winshotx(\.exe)?|claude)\s/;
   const dibujo = (clase, trazo) =>
     `<svg class="${clase}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trazo}</svg>`;

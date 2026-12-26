@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>winshotx 更新日志 · 每个版本的新变化</title>
+<meta name="description" content="winshotx 每个版本带来了什么，最新的在前，并附上 GitHub 发布页的链接。">
+<link rel="canonical" href="https://winshotx.com/zh/changelog/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/novedades/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/changelog/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/changelog/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/changelog/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/novedades/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:url" content="https://winshotx.com/zh/changelog/">
+<meta property="og:title" content="winshotx 更新日志">
+<meta property="og:description" content="winshotx 每个版本带来了什么，最新的在前，并附上 GitHub 发布页的链接。">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx 114 毫秒，Windows 截图工具 920 毫秒">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="winshotx 更新日志">
+<meta name="twitter:description" content="winshotx 每个版本带来了什么，最新的在前，并附上 GitHub 发布页的链接。">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script>
+// El dial de movimiento de la casa, igual que en la portada (ver index.html): sin él, el
+// enlace «Menos animaciones» del pie no hacía nada en esta página.
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+})();
+</script>
+<link rel="stylesheet" href="../../estilos.css?v=78e88366">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "winshotx", "item": "https://winshotx.com/zh/" },
+    { "@type": "ListItem", "position": 2, "name": "更新日志", "item": "https://winshotx.com/zh/changelog/" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- Esta página la escribe generar-novedades.mjs a partir de novedades/versiones.json: no se
+     edita a mano, que se pisa la próxima vez. -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+<symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="../" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="../#funciones">功能</a>
+      <a href="../#demo">试一试</a>
+      <a href="../#comparativa">对比</a>
+      <a href="../docs/">使用指南</a>
+      <a class="aqui" aria-current="page" href="../changelog/">更新日志</a>
+      <a href="../support/">技术支持</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="语言: 中文"><span lang="zh-Hans">中文</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../../novedades/" hreflang="es" lang="es">Español</a>
+          <a href="../../en/changelog/" hreflang="en" lang="en">English</a>
+          <a href="../../zh/changelog/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+          <a href="../../ru/changelog/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>菜单</span></summary>
+        <div class="menu-panel">
+          <a href="../#funciones">功能</a>
+          <a href="../#demo">试一试</a>
+          <a href="../#comparativa">对比</a>
+          <a href="../docs/">使用指南</a>
+          <a class="aqui" aria-current="page" href="../changelog/">更新日志</a>
+          <a href="../support/">技术支持</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub 上的源代码</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<main class="leer novedades">
+  <div class="env">
+    <header class="leer-cabeza">
+      <h1>更新日志</h1>
+      <p class="entradilla">每个版本带来了什么，最新的在前。应用可以在<b>设置</b>里自动更新，最新版本是 <b>0.6.6</b>。</p>
+    </header>
+
+    <div class="leer-rejilla con-lado">
+      <nav class="leer-indice" aria-label="版本">
+        <a href="#v0-6-6">0.6.5 至 0.6.6</a>
+        <a href="#v0-6-5">0.6.4 至 0.6.5</a>
+        <a href="#v0-6-4">0.6.3 至 0.6.4</a>
+        <a href="#v0-6-3">0.6.2 至 0.6.3</a>
+        <a href="#v0-6-2">0.6.1 至 0.6.2</a>
+        <a href="#v0-6-1">0.6.0 至 0.6.1</a>
+        <a href="#v0-6-0">0.5.2 至 0.6.0</a>
+        <a href="#v0-5-2">0.5.1 至 0.5.2</a>
+        <a href="#v0-5-1">0.5.0 至 0.5.1</a>
+        <a href="#v0-5-0">0.4.8 至 0.5.0</a>
+        <a href="#v0-4-7">0.4.7</a>
+        <a href="#v0-4-6">0.4.6</a>
+        <a href="#v0-4-5">0.4.5</a>
+        <a href="#v0-4-0">0.4.0</a>
+        <a href="#v0-3-8">0.3.8</a>
+        <a href="#v0-3-7">0.3.7</a>
+        <a href="#v0-3-6">0.3.6</a>
+        <a href="#v0-3-5">0.3.5</a>
+        <a href="#v0-3-4">0.3.3 至 0.3.4</a>
+        <a href="#v0-3-2">0.3.2</a>
+        <a href="#v0-3-1">0.3.1</a>
+        <a href="#v0-3-0">0.3.0</a>
+        <a href="#v0-2-28">0.2.28</a>
+        <a href="#v0-2-27">0.2.27</a>
+        <a href="#v0-2-26">0.2.26</a>
+        <a href="#v0-2-25">0.2.25</a>
+        <a href="#v0-2-24">0.2.24</a>
+        <a href="#v0-2-23">0.2.23</a>
+        <a href="#v0-2-22">0.2.22</a>
+        <a href="#v0-2-21">0.2.19 至 0.2.21</a>
+        <a href="#v0-2-18">0.2.13 至 0.2.18</a>
+        <a href="#v0-2-12">0.2.12</a>
+        <a href="#v0-2-11">0.2.11</a>
+        <a href="#v0-2-10">0.2.10</a>
+        <a href="#v0-2-9">0.2.9</a>
+        <a href="#v0-2-8">0.2.8</a>
+        <a href="#v0-2-7">0.2.7</a>
+        <a href="#v0-2-6">0.2.6</a>
+        <a href="#v0-2-5">0.2.5</a>
+        <a href="#v0-2-4">0.2.4</a>
+        <a href="#v0-2-3">0.2.3</a>
+        <a href="#v0-2-2">0.2.2</a>
+        <a href="#v0-2-1">0.2.1</a>
+        <a href="#v0-2-0">0.2.0</a>
+        <a href="#v0-1-19">0.1.19</a>
+        <a href="#v0-1-18">0.1.18</a>
+        <a href="#v0-1-17">0.1.17</a>
+        <a href="#v0-1-15">0.1.14 至 0.1.15</a>
+        <a href="#v0-1-13">0.1.13</a>
+        <a href="#v0-1-12">0.1.12</a>
+        <a href="#v0-1-11">0.1.11</a>
+        <a href="#v0-1-10">0.1.10</a>
+        <a href="#v0-1-9">0.1.9</a>
+        <a href="#v0-1-8">0.1.8</a>
+        <a href="#v0-1-7">0.1.7</a>
+        <a href="#v0-1-6">0.1.6</a>
+        <a href="#v0-1-5">0.1.4 至 0.1.5</a>
+        <a href="#v0-1-3">0.1.2 至 0.1.3</a>
+        <a href="#v0-1-1">0.1.1</a>
+        <a href="#v0-1-0">0.1.0</a>
+      </nav>
+
+      <div class="texto">
+<section id="v0-6-6">
+  <h2>屏幕不再变黑，「最近几秒」占用的空间大幅减少</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.6" rel="noopener">版本 0.6.5 至 0.6.6</a> · 2026 年 12 月 26 日</p>
+  <ul class="lista">
+    <li><b>截图时屏幕不再变黑。</b>以前开着放大镜时，如果刚好在移动鼠标的瞬间关闭截图，这块屏幕之后每次截图都会是黑的，按 Esc 也退不出去，只能重启 winshotx。现在，即使截图界面因为别的原因停止响应，也会自动重建。</li>
+    <li><b>滚动截图不再自己开启。</b>按 Win+Shift+S 时，如果最后松开的是 S，截图有时会变成滚动截图。现在，还按着的键不算数。</li>
+    <li><b>「最近几秒」占用的空间大幅减少</b>（#28）。在 Windows 上，它改由显卡录成视频：1080p、60 fps 时，30 秒从最多 3.9 GB 降到最多约 105 MB。代价是保留下来的片段会损失一点画质，和所有 MP4 一样。如果你的显卡不支持，就和以前一样。</li>
+    <li><b>Linux 接多台显示器时，截图画面各归各的屏幕</b>（#30）。以前在 bspwm 等平铺式窗口管理器里，第二台显示器的选区会盖在第一台上面。</li>
+  </ul>
+</section>
+
+<section id="v0-6-5">
+  <h2>待机更省内存，快捷键适配任意键盘布局</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.5" rel="noopener">版本 0.6.4 至 0.6.5</a> · 2026 年 12 月 21 日</p>
+  <ul class="lista">
+    <li><b>winshotx 待机时占用的内存少了很多。</b>为了让快捷键按下即开，它会提前备好几个页面；现在截图关闭几秒后，这些页面会转入低内存模式，按下快捷键时再唤醒。三块屏幕时，内存从约 232 MB 降到约 35 MB，快捷键的速度不变。</li>
+    <li><b>单键快捷键适配任意键盘布局。</b>以前用俄语、希腊语或希伯来语布局时，Ctrl+C、复制文字的 T、切换比例的 X 等都没有反应；现在按键的位置来识别。</li>
+  </ul>
+</section>
+
+<section id="v0-6-4">
+  <h2>支持俄语，Ctrl+C 复制图片，编辑器颜色更多</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.4" rel="noopener">版本 0.6.3 至 0.6.4</a> · 2026 年 12 月 18 日</p>
+  <ul class="lista">
+    <li><b>winshotx 有俄语版了</b>（#25），从设置到编辑器全部翻译。Windows 是俄语时会自动启用。现在一共四种语言，设置底栏里的语言选项也改成了下拉列表。</li>
+    <li><b>Ctrl+C 复制图片</b>（#23），框选时和编辑器里都可以。以前框选时按它，复制的是鼠标下的颜色代码。</li>
+    <li><b>画图的颜色更多了</b>（#23）：橙色、紫色、粉色、灰色和白色，还有一个调色板，可以选任意颜色或粘贴颜色代码。</li>
+    <li><b>箭头的尖端改成实心</b>（#24），直线箭头和曲线箭头都一样，编辑器里和保存的文件里也一致。</li>
+    <li><b>待机更省内存</b>（#26）：复制、保存或取消截图后，会立刻释放冻结的画面。以前它会一直留在内存里，直到下一次截图。</li>
+    <li><b>视频或 GIF 还在保存时关闭编辑器，文件不再损坏</b>：窗口会关闭，文件在后台继续保存完。</li>
+  </ul>
+</section>
+
+<section id="v0-6-3">
+  <h2>始终录制时，摄像头不再自己亮起</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.3" rel="noopener">版本 0.6.2 至 0.6.3</a> · 2026 年 12 月 7 日</p>
+  <ul class="lista">
+    <li><b>「始终录制最近片段」有了自己的麦克风开关，默认关闭。</b>以前它用的是录屏的麦克风，如果你的麦克风是摄像头自带的，打开它就会启动摄像头：哪怕「同时录制摄像头」关着，只要开启始终录制，摄像头照样会亮。想让保留的片段里有你的声音，就到「最近几秒」里打开它。</li>
+  </ul>
+</section>
+
+<section id="v0-6-2">
+  <h2>麦克风用上 Windows 的回声消除</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.2" rel="noopener">版本 0.6.1 至 0.6.2</a> · 2026 年 11 月 30 日</p>
+  <ul class="lista">
+    <li><b>同时录制电脑声音和麦克风时，麦克风使用 Windows 自带的回声消除</b>，和视频通话用的是同一个。它会实时对比扬声器放出的声音，也能适应自带降噪的摄像头。如果你的 Windows 没有这个功能，麦克风照旧录制，停止后由 winshotx 去掉残留的回声。</li>
+  </ul>
+</section>
+
+<section id="v0-6-1">
+  <h2>录制电脑声音时，麦克风的回声更少</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.1" rel="noopener">版本 0.6.0 至 0.6.1</a> · 2026 年 11 月 30 日</p>
+  <ul class="lista">
+    <li><b>同时录制电脑声音和麦克风时，winshotx 会去掉麦克风里收到的扬声器声音。</b>以前视频里的声音可能会重复，第二遍晚零点几秒。处理在停止录制时进行；如果戴着耳机，麦克风的声音不会改动。遇到自带降噪的摄像头，回声会变小，但不一定能完全去掉：戴耳机就没有这个问题。</li>
+    <li><b>编号步骤保持圆形</b>，在编辑器预览里也不变形；文字和步骤可以调大调小（#18 和 #19）。</li>
+    <li><b>箭头的尖端在预览里和文件里一致</b>，截图不是正方形时也一样。</li>
+    <li><b>winshotx 为截图预备的窗口，不再出现在视频通话的共享屏幕列表里</b>（#20）。</li>
+    <li><b>编辑器播放时不再卡住</b>，以前播到用剪刀剪掉的一段之后就会停住。</li>
+    <li><b>在 Linux 上，「电脑声音很低」的提示现在显示实际提高了多少</b>：以前写着 100 dB，其实是 40。</li>
+  </ul>
+</section>
+
+<section id="v0-6-0">
+  <h2>winshotx 登陆 Linux</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.0" rel="noopener">版本 0.5.2 至 0.6.0</a> · 2026 年 11 月 20 日</p>
+  <ul class="lista">
+    <li><b>winshotx 可以在 Linux 上运行了</b>，支持 X11 和 Wayland 上的 GNOME：区域截图、编辑器、带声音和摄像头的 GIF 与 MP4 录制、滚动截图、识别文字、最近几秒和 AI 智能体。可用 .deb（Debian 和 Ubuntu）、.rpm（Fedora）或 AppImage 安装。</li>
+    <li><b>AppImage 不能保存 MP4</b>：它没有自带写入所需的组件。要 MP4 视频，请用 .deb 或 .rpm；GIF、PNG 和 JPG 在三种包里都一样。</li>
+    <li><b>在 Wayland 上，视频里没有点击和按键标记</b>：桌面不让其他程序看到它们。在 X11 上则和 Windows 一样。</li>
+    <li><b>T 可以读取超长滚动截图里的文字了</b>，以前它们超出了 Windows 文字识别的尺寸上限；只选中一行字也能识别。</li>
+    <li><b>即使识别出的文字是歪斜的，也能遮住个人信息</b>，图片和视频都一样。如果图片打不开、读不了文字，它会用你的语言直接告诉你。</li>
+    <li><b>卸载后，Print Screen 和 Win+Shift+S 会还给 Windows</b>：Print Screen 重新打开截图工具，Win+S 搜索在注销后恢复。更新时不会动它们；接管 Print Screen 之后再关闭 Win+Shift+S，现在也会归还 Win+S。</li>
+    <li><b>Microsoft Store 版不能接管 Print Screen 和 Win+Shift+S</b>，因为 Windows 不允许：设置和欢迎页会直接说明，并指引你到 winshotx.com。</li>
+    <li><b>「始终录制最近片段」不再以卡住的画面结尾</b>，静止画面上的点击也不会漏掉：以前开着它时，每截一次图，它的时钟就会快上半秒。</li>
+    <li><b>视频里的快捷键标签跟随应用的语言</b>，不再总是西班牙语。</li>
+    <li><b>MCP 服务器新增支持 2026-07-28 版协议</b>，同时保留 2025-06-18 版。</li>
+    <li><b>截图界面</b>：错误提示和复制的颜色显示在工具栏下方，每次截图都使用设置里的语言，打开时没有画面的截图会自动关闭。<b>编辑器</b>：浅色主题下也能看清提示，「已涂黑」会用应用的语言写出遮住了哪些信息。</li>
+  </ul>
+</section>
+
+<section id="v0-5-2">
+  <h2>停止录制后不再出现白框</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.5.2" rel="noopener">版本 0.5.1 至 0.5.2</a> · 2026 年 11 月 16 日</p>
+  <ul class="lista">
+    <li><b>停止录制后，不再留下空白方框</b>，以前它会出现在托盘菜单或角落缩略图上次所在的位置。</li>
+  </ul>
+</section>
+
+<section id="v0-5-1">
+  <h2>边录边截，跨屏截图</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.5.1" rel="noopener">版本 0.5.0 至 0.5.1</a> · 2026 年 11 月 16 日</p>
+  <ul class="lista">
+    <li><b>边录边截图</b>：录制进行中按截图快捷键，照样可以框选，选区和缩略图都不会出现在视频里。</li>
+    <li><b>跨两块屏幕截图</b>：从一块屏幕开始框选，一直拖到旁边那块，截出来就是完整的一张。</li>
+    <li><b>录制边框改成了蓝色</b>：不再出现在其他屏幕上；如果录的是窗口，边框会跟着窗口走。</li>
+    <li><b>按 B 剪切</b>：在编辑器里，按 <b>B</b>（或 <b>Ctrl+B</b>）在播放头处剪切视频。</li>
+    <li><b>时间轴占满整个宽度</b>：播放和音量移到下面一行，不再留出空隙。</li>
+    <li><b>应用在 Windows 音量合成器里调得再低，电脑声音也听得见</b>：停止录制时，winshotx 会提高音量并告诉你。</li>
+    <li><b>点击缩放退出得更快</b>：最后一次点击后 0.6 秒就退出，以前是 1.2 秒。</li>
+    <li><b>拖到一半按 Esc，不会再截下任何内容</b>，松开鼠标也一样。</li>
+    <li><b>在 Windows 10 上录制</b>时，不再请求去掉黄色边框，因为这个系统本来就不允许。</li>
+    <li><b>用笔记本电脑外框时选择 9:16</b>，编辑器里显示的就是裁剪后的画面，和保存的文件一致。角落缩略图也不再显示成一个白框。</li>
+  </ul>
+</section>
+
+<section id="v0-5-0">
+  <h2>全面改版：设置、编辑器和欢迎页</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.5.0" rel="noopener">版本 0.4.8 至 0.5.0</a> · 2026 年 11 月 15 日</p>
+  <ul class="lista">
+    <li><b>全新的设置</b>：左侧一列图标，每次只看一个分区，右侧实时画出改动后的效果。</li>
+    <li><b>用 Ctrl+F 查找任何设置</b>：输入要找的内容，就会跳到那一行并高亮显示。</li>
+    <li><b>设置窗口大小固定</b>：切换分区时不再变大；如果你自己调整过，它会记住你的大小。</li>
+    <li><b>焕然一新的编辑器</b>：跟随浅色或深色主题，绘图工具栏排成一行，每个按钮都标出按键，导出面板改为一列，分组可以折叠。</li>
+    <li><b>编辑器打开长录制更快</b>：一分钟的内容，缩略图条 0.7 秒就绪，以前要 2.8 秒。</li>
+    <li><b>窗口或笔记本电脑外框</b>：把截图放进 Windows 11 窗口或笔记本电脑里，图片和视频都可以，画面不会缩小。</li>
+    <li><b>按截图里的文字搜索历史记录</b>：winshotx 在后台用 Windows 自带的 OCR 识别，什么都不上传。</li>
+    <li><b>框选时固定比例</b>：拖动时按 <b>X</b>，在 16:9、1:1、9:16 和 4:3 之间切换。</li>
+    <li><b>「最近几秒」的消耗大幅降低</b>：开启后，只有鼠标在动时，CPU 占用减少 86%，因为每一帧都由显卡比对，只读取变化的部分。</li>
+    <li><b>欢迎页、托盘菜单、录制栏和框选界面</b>换上新外观：字更大，用上真正的 logo，不再有一个个方框。编辑器预览还新增了<b>音量</b>控制。</li>
+  </ul>
+</section>
+
+<section id="v0-4-7">
+  <h2>画好的标注可以移动，设置窗口大小刚刚好</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.4.7" rel="noopener">版本 0.4.7</a> · 2026 年 11 月 14 日</p>
+  <ul class="lista">
+    <li><b>画好的标注可以移动</b>：抓住已经放好的箭头、方框或文字，拖到别处。<b>双击</b>文字可以改写，<b>Delete</b> 删除，<b>Ctrl+Z</b> 撤销。</li>
+    <li><b>给选中的标注换颜色</b>：选中一个标注，点另一种颜色就换上了。按 Ctrl+Z 恢复原来的颜色。</li>
+    <li><b>设置打开就是合适的大小</b>：每个标签页有多少内容就有多高，底部不留空白，窗口也不会跑出屏幕。</li>
+    <li><b>手动打开 winshotx 会显示设置</b>；随 Windows 启动时，它照旧留在托盘里。</li>
+    <li><b>导览会点亮标签页</b>，每一站讲到哪个，就亮哪个。</li>
+    <li><b>托盘菜单不再显示成空白</b>，以前用 MyDockFinder 等第三方 Dock 栏时会这样。</li>
+  </ul>
+</section>
+
+<section id="v0-4-6">
+  <h2>直接在图片上打字，还能让预览静音</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.4.6" rel="noopener">版本 0.4.6</a> · 2026 年 11 月 14 日</p>
+  <ul class="lista">
+    <li><b>文字直接写在图片上</b>：选「T」，点哪里就在哪里输入，按 Enter 或点击外面即可保留，按 Esc 放弃。</li>
+    <li><b>预览静音</b>：点播放旁边的喇叭，或按 <b>M</b> 键。保存的视频仍然有声音。</li>
+    <li><b>录成静音的音轨会提示你</b>：如果麦克风没有传来声音，或者播放的应用在 Windows 音量合成器里调得很低，控件下方会直接写明，你就不会以为是预览坏了。</li>
+    <li>设置底栏新增<b>「支持」</b>按钮，可以请我喝杯咖啡。</li>
+  </ul>
+</section>
+
+<section id="v0-4-5">
+  <h2>AI 智能体、独立的人声音轨、圆角摄像头</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.4.5" rel="noopener">版本 0.4.5</a> · 2026 年 11 月 12 日</p>
+  <ul class="lista">
+    <li><b>为 AI 智能体准备</b>：Claude Code、Codex 或 Cursor 可以通过 winshotx agent 命令或它的 MCP 服务器，用 winshotx 录制你的屏幕、停止、导出视频和截图。录制期间，红色边框照常显示。</li>
+    <li><b>麦克风和电脑声音，各占一条音轨</b>：在编辑器里可以分别调大、调小或关掉。</li>
+    <li><b>声音</b>：可以选点击音效（柔和、低沉、轻敲或自定义）；录制开始前会响起一小段<b>马林巴琴声</b>提醒你，不会录进视频。</li>
+    <li><b>你的摄像头</b>：从第一帧起就是实时画面；可以是正方形或矩形，<b>圆角大小随你调</b>。</li>
+    <li>录制区域四周的<b>红色边框</b>，在任何缩放比例下都清晰，带圆角和柔和的阴影。</li>
+  </ul>
+</section>
+
+<section id="v0-4-0">
+  <h2>手动缩放、自己的背景和摄像头</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.4.0" rel="noopener">版本 0.4.0</a> · 2026 年 11 月 12 日</p>
+  <ul class="lista">
+    <li><b>手动缩放</b>：每个缩放都是时间轴上的一个片段，可以添加、移动、拉长或删除；录制时按 <b>Ctrl+Shift+9</b>，就会在鼠标所在的位置加上一个。还可以剪掉中间一段，加速拖沓的部分。</li>
+    <li><b>自己的背景</b>（图片、桌面壁纸、任意颜色，或随录制一起播放的视频）；还有<b>你的摄像头</b>：画面想放哪里就放哪里，圆形或正方形都行，还可以带边框。</li>
+    <li><b>指针</b>：平滑程度可选无、少或多，每次点击有音效和波纹，移动时有拖影，打字时会隐藏，画面也会放大。有了<b>命名样式</b>，同一套外观可以直接用到下一次录制。</li>
+    <li>一键<b>遮盖视频里的个人信息</b>：邮箱、电话、西班牙身份证号、银行卡和银行账户都会变成马赛克块，可以单独删除。马赛克的颗粒也加粗了，数字再也猜不出来。</li>
+    <li><b>截图</b>：长页面滚动截图，带留白和阴影的背景，可以拖进任意应用的角落缩略图，新的标注，二维码，以及一份包含所有截图的历史记录。</li>
+  </ul>
+</section>
+
+<section id="v0-3-8">
+  <h2>在时间轴上剪辑</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.8" rel="noopener">版本 0.3.8</a> · 2026 年 11 月 8 日</p>
+  <ul class="lista">
+    <li>在时间轴上<b>剪辑</b>：拖动两条蓝色边缘，预览会显示准确的剪切点，精确到毫秒。</li>
+    <li>新增<b>录屏效果</b>面板：八种背景、圆角和阴影、消除手抖的平滑指针、缩放速度和音量。</li>
+    <li>编辑器更<b>简洁</b>：绘图工具在上方，播放和时间在时间轴旁边，保存按钮都标了名字。</li>
+    <li>修复<b>保存为 GIF</b> 从 0.2.26 起每次都失败的问题。</li>
+    <li>画面静止时，保存的视频里<b>指针</b>不再先卡住再跳动；带背景保存的速度快了一倍。</li>
+  </ul>
+</section>
+
+<section id="v0-3-7">
+  <h2>录制的结尾不再丢失</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.7" rel="noopener">版本 0.3.7</a> · 2026 年 10 月 29 日</p>
+  <ul class="lista">
+    <li>屏幕不再变化时，录制不再丢掉<b>结尾</b>：时长和录制栏上显示的一致，暂停的时间不算。</li>
+    <li>录制中间画面<b>静止</b>的一段会保留完整时长，以前会被截成 10 秒。</li>
+    <li>鼠标移过时，高亮的是<b>你看得见的窗口</b>，而不是藏在它后面的小窗口。</li>
+    <li>多块屏幕时，放大镜、高亮和模式栏只出现在鼠标所在的那块；设置也不再把 winshotx 自己占用的<b>快捷键</b>说成被其他应用占用。</li>
+    <li><b>中文</b>翻译再次补全，感谢 Tyrone 和 wang13zhe 发现了这些问题。</li>
+  </ul>
+</section>
+
+<section id="v0-3-6">
+  <h2>录制栏不再被录进去</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.6" rel="noopener">版本 0.3.6</a> · 2026 年 10 月 21 日</p>
+  <ul class="lista">
+    <li><b>录制栏</b>不再出现在视频里，录制整个屏幕时也一样：你照样能看到它、点它，视频里显示的是它后面的内容。</li>
+    <li>如果你的 Windows 不支持<b>新的截屏方式</b>，设置里会直接说明，不用再猜为什么有些窗口的截图带黑块。</li>
+  </ul>
+</section>
+
+<section id="v0-3-5">
+  <h2>截图不再有黑块</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.5" rel="noopener">版本 0.3.5</a> · 2026 年 10 月 21 日</p>
+  <ul class="lista">
+    <li>由<b>显卡</b>绘制的窗口，截图里不再出现黑块。</li>
+    <li>截图也用上了和录屏一样的新截屏方式：测试中，以前每 80 张有 19 到 34 张出错，现在<b>一张都没有</b>。</li>
+    <li>如果在你的 Windows 上用它会带出黄色边框，就继续使用<b>旧的截屏方式</b>，截图也不会变慢。</li>
+  </ul>
+</section>
+
+<section id="v0-3-4">
+  <h2>更清晰的编辑器</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.4" rel="noopener">版本 0.3.3 至 0.3.4</a> · 2026 年 10 月 17 日</p>
+  <ul class="lista">
+    <li>录制边长不到 64 像素的<b>小</b>区域，又能得到视频了。</li>
+    <li>一键切换<b>比例</b>：9:16、4:5、1:1 和 16:9，裁剪框自动放好并居中。</li>
+    <li>保留最近几秒时，编辑器<b>立刻</b>打开；保存速度提高 22%。</li>
+    <li>界面更清楚：保存按钮始终可见，控件有了名字（<b>起点</b>和<b>终点</b>，不再是 A 和 B），设置不用滚动就能看全。</li>
+    <li>如果一直没收到视频就绪的通知，<b>播放</b>按钮也不会无限等下去了。</li>
+  </ul>
+</section>
+
+<section id="v0-3-2">
+  <h2>标记跟着窗口走</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.2" rel="noopener">版本 0.3.2</a> · 2026 年 10 月 16 日</p>
+  <ul class="lista">
+    <li>移动正在录制的窗口时，点击<b>圆圈</b>和鼠标轨迹不再留在原地，而是跟着窗口一起走。</li>
+  </ul>
+</section>
+
+<section id="v0-3-1">
+  <h2>只录一个窗口</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.1" rel="noopener">版本 0.3.1</a> · 2026 年 10 月 16 日</p>
+  <ul class="lista">
+    <li>窗口高亮时按 <b>W</b>，就只录这一个窗口。</li>
+    <li>从<b>它前面</b>经过的东西（通知、其他窗口、资源管理器）不再出现在视频里。</li>
+  </ul>
+</section>
+
+<section id="v0-3-0">
+  <h2>一键遮盖个人信息</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.3.0" rel="noopener">版本 0.3.0</a> · 2026 年 10 月 16 日</p>
+  <ul class="lista">
+    <li>编辑器里的<b>盾牌</b>会找出邮箱、电话、银行卡、银行账户和西班牙身份证号，并逐个盖上马赛克。</li>
+    <li>它不只看格式像不像：还会核对银行卡和 IBAN 的<b>校验位</b>，以及西班牙身份证号的字母，所以不会误遮半份文件。</li>
+    <li>在编辑器里也能从图片或录制中<b>复制文字</b>。</li>
+    <li><b>最新截图</b>就在托盘菜单里：有缩略图，点一下就能重新复制到剪贴板。</li>
+    <li>winshotx 有<b>中文</b>了，感谢 wang13zhe 提供的翻译。</li>
+  </ul>
+</section>
+
+<section id="v0-2-28">
+  <h2>截图直达编辑器</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.28" rel="noopener">版本 0.2.28</a> · 2026 年 10 月 15 日</p>
+  <ul class="lista">
+    <li><b>Win+Shift+L</b> 一步完成截图并打开编辑器，跳过选区工具栏。</li>
+    <li>如果已经知道要指出某处、遮住某个细节，或者发出去之前先裁一下，用它正合适。</li>
+    <li><b>平时的快捷键</b>不变；如果这个组合键被其他程序占用，可以在设置里换成你自己的。</li>
+  </ul>
+</section>
+
+<section id="v0-2-27">
+  <h2>标注不再跑出图片</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.27" rel="noopener">版本 0.2.27</a> · 2026 年 10 月 15 日</p>
+  <ul class="lista">
+    <li>画在截图上的标注（箭头、方框、高亮、模糊、编号步骤和文字）不再<b>跑到</b>图片外面。</li>
+    <li><b>裁剪</b>截图后，留在外面的部分会直接消失，不再挤扁在边缘上。</li>
+    <li>指向图片外的箭头保持原来的方向，贴着边缘的步骤和文字也能<b>完整</b>显示。</li>
+  </ul>
+</section>
+
+<section id="v0-2-26">
+  <h2>想存哪里就存哪里</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.26" rel="noopener">版本 0.2.26</a> · 2026 年 9 月 20 日</p>
+  <ul class="lista">
+    <li><b>Ctrl+Shift+S</b> 可以把每张截图存到任意位置，文件夹和名称由你定；Ctrl+S 仍然存到平时的文件夹。</li>
+    <li>扬声器没有声音时<b>边录边讲</b>，你的声音现在也会录进视频。</li>
+    <li>录制时，<b>托盘菜单</b>不再混进视频里。</li>
+    <li>运行更轻快：<b>最近几秒</b>占用的电脑资源降到四分之一，保存视频的时间减少三分之一。</li>
+  </ul>
+</section>
+
+<section id="v0-2-25">
+  <h2>看得见正在录什么</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.25" rel="noopener">版本 0.2.25</a> · 2026 年 9 月 12 日</p>
+  <ul class="lista">
+    <li>细细的<b>红色边框</b>围住正在录制的区域，录制栏会显示录成 MP4 还是 GIF，以及有没有录到声音。</li>
+    <li>视频里的<b>指针</b>就是你真正的鼠标指针，形状也一样，可以画得更大，不会糊成像素块，也不会出现两个。</li>
+    <li>点击<b>缩放</b>的移动带有惯性，不再跳动，保存前就能在编辑器里实时看到效果。</li>
+    <li><b>停止</b>录制后不用再等，编辑器马上打开；暂停也不再让声音不同步。</li>
+  </ul>
+</section>
+
+<section id="v0-2-24">
+  <h2>放大镜不再碍事</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.24" rel="noopener">版本 0.2.24</a> · 2026 年 9 月 9 日</p>
+  <ul class="lista">
+    <li><b>放大镜</b>不再挡住你正在看的地方：靠近边缘时，它会换到另一侧。</li>
+    <li><b>工具栏</b>不再跑出屏幕：选区和屏幕一样高时，它会移到选区里面，贴着底边。</li>
+    <li>截取整个屏幕并开启工具栏时，现在会显示工具栏，可以复制、保存、编辑或贴图，和按 <b>Ctrl+A</b> 一样。</li>
+  </ul>
+</section>
+
+<section id="v0-2-23">
+  <h2>选区瞬间打开</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.23" rel="noopener">版本 0.2.23</a> · 2026 年 9 月 5 日</p>
+  <ul class="lista">
+    <li>三块屏幕时，按下快捷键 <b>114 毫秒</b>后选区就完整显示，以前要 590 毫秒。</li>
+    <li>「正在准备截图」的画面没有了：每块屏幕都等图像就位才显示，鼠标所在的那块<b>最先</b>显示。</li>
+  </ul>
+</section>
+
+<section id="v0-2-22">
+  <h2>GIF 保存快得多</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.22" rel="noopener">版本 0.2.22</a> · 2026 年 9 月 5 日</p>
+  <ul class="lista">
+    <li><b>保存为 GIF</b> 的速度是以前的 4 到 36 倍，视质量而定，颜色也更准确。</li>
+    <li>GIF 的时长现在和录制的完全一样：以前会<b>快</b> 10%。</li>
+    <li><b>裁剪和复制</b>响应更快，因为不用再从磁盘重新读取画面。</li>
+  </ul>
+</section>
+
+<section id="v0-2-21">
+  <h2>截图时，选项就在手边</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.21" rel="noopener">版本 0.2.19 至 0.2.21</a> · 2026 年 9 月 4 日</p>
+  <ul class="lista">
+    <li>松开鼠标后是否显示<b>工具栏</b>，现在可以在顶部栏里选（或按 B），下次会记住。</li>
+    <li>打开截图时，<b>最近几秒</b>会让路半秒，不拖慢快捷键；保留下来的片段也不会有缺口。</li>
+    <li><b>流畅度</b>一行会写出实测过的各种组合的消耗，消耗最大的用琥珀色提示。</li>
+    <li><b>开机启动</b>打开的是已安装的那份，而不是每次开机都要求更新的旧版本。</li>
+    <li>如果你的 Windows 缺少 winshotx 用来绘制窗口的<b>组件</b>，现在会弹出提示说明，而不是打开一个错误页面。</li>
+  </ul>
+</section>
+
+<section id="v0-2-18">
+  <h2>截图打开更快</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.18" rel="noopener">版本 0.2.13 至 0.2.18</a> · 2026 年 8 月 31 日</p>
+  <ul class="lista">
+    <li>多块屏幕时，现在<b>同时</b>冻结，不再一块接一块，所以选区出现得更快、更稳定。</li>
+    <li><b>连续</b>截图打开更快，不再越来越慢。</li>
+    <li>每天的<b>第一次截图</b>也更快了，因为选区窗口在应用启动时就准备好了。</li>
+    <li>0.2.13 刚装好就可能<b>卡死</b>：已在 0.2.14 中修复。</li>
+  </ul>
+</section>
+
+<section id="v0-2-12">
+  <h2>按一次 Esc 就退出</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.12" rel="noopener">版本 0.2.12</a> · 2026 年 8 月 31 日</p>
+  <ul class="lista">
+    <li>按一次 <b>Esc</b> 就关闭截图，以前第一次按只会清除选区。</li>
+    <li>可以从顶部栏下方开始<b>拖动</b>框选；鼠标移到顶部栏上时，它会让开，露出下面的内容。</li>
+  </ul>
+</section>
+
+<section id="v0-2-11">
+  <h2>关于，以及怎样支持</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.11" rel="noopener">版本 0.2.11</a> · 2026 年 8 月 30 日</p>
+  <ul class="lista">
+    <li>设置 → 应用里新增<b>关于</b>一栏：谁在做 winshotx、官网、代码，以及到哪里反馈问题。</li>
+    <li><b>设置导览</b>的最后会告诉你可以怎样支持：一杯咖啡、在 GitHub 上点个星，或反馈问题。</li>
+  </ul>
+</section>
+
+<section id="v0-2-10">
+  <h2>快门终于有声音了</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.10" rel="noopener">版本 0.2.10</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li><b>快门声</b>设置终于起作用了：截图、复制、保存、在编辑器中打开、贴图或读取文字时，会响起相机的咔嚓声。</li>
+    <li>默认<b>关闭</b>，和以前一样；鼠标移到这一行上，现在会显示说明。</li>
+  </ul>
+</section>
+
+<section id="v0-2-9">
+  <h2>保存视频的速度是以前的 4.5 倍</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.9" rel="noopener">版本 0.2.9</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li>一段 50 秒的录制，以前保存要<b>两分钟</b>，现在只要 <b>27 秒</b>。</li>
+    <li>缩小视频尺寸后，<b>字母</b>不再粗细不一。</li>
+    <li><b>复制</b>视频时，文件和路径会一起进剪贴板：在能拖放文件的地方粘贴出视频，在文本框里粘贴出路径。</li>
+  </ul>
+</section>
+
+<section id="v0-2-8">
+  <h2>底栏更清爽</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.8" rel="noopener">版本 0.2.8</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li>已是最新版本时，底栏的更新提示只是一个<b>绿色对勾</b>，点它可以再检查一次。</li>
+    <li>有事要说时，完整的文字才会回来：<b>新版本</b>、正在下载、等待重启或出错。</li>
+  </ul>
+</section>
+
+<section id="v0-2-7">
+  <h2>全新的托盘菜单</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.7" rel="noopener">版本 0.2.7</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li><b>托盘菜单</b>现在是一个 winshotx 小窗口，颜色和应用其他部分一致。</li>
+    <li>最近几秒在菜单里就能用<b>开关</b>打开，每一项都标出快捷键，版本号显示在顶部。</li>
+    <li>录制时，录制那一项会变成<b>停止</b>；再点一次右键就关闭菜单。</li>
+    <li>设置里新增<b>底栏</b>，放着最常动的几项：主题、语言、松开鼠标后的操作、设置导览和更新。</li>
+  </ul>
+</section>
+
+<section id="v0-2-6">
+  <h2>每项设置都有说明</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.6" rel="noopener">版本 0.2.6</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li>把鼠标停在某项设置的<b>图标</b>上，就会解释它的作用、代价，以及什么时候该开启。</li>
+    <li>29 行里有 <b>28 行</b>带说明，西班牙语和英语都有。</li>
+    <li>用<b>键盘</b>也能看：按 Tab 移到图标上就会显示，按 Esc 隐藏，所以也适用于屏幕阅读器。</li>
+  </ul>
+</section>
+
+<section id="v0-2-5">
+  <h2>复制时带上你画的内容</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.5" rel="noopener">版本 0.2.5</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li><b>复制</b>截图后，粘贴出来的图也会带上你画的箭头和方框、裁剪、边框、尺寸和缩放，和保存的文件一样。</li>
+  </ul>
+</section>
+
+<section id="v0-2-4">
+  <h2>播放，这回是真的能用了</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.4" rel="noopener">版本 0.2.4</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li>保留下来的片段，准备预览的时间<b>减半</b>（从 21 秒降到 11 秒），保存时仍按你选的质量输出。</li>
+    <li>准备期间，按钮会显示<b>百分比</b>并变灰：「正在准备播放… 45%」。</li>
+    <li>如果预览没能生成，也会告诉你，不再让你<b>干等</b>。</li>
+    <li><b>静止的屏幕</b>不再存成空视频：以前三十秒没有动静，存出来只有 66 毫秒。</li>
+  </ul>
+</section>
+
+<section id="v0-2-3">
+  <h2>保留的片段可以播放了</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.3" rel="noopener">版本 0.2.3</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li>从最近几秒保留下来的片段，现在可以用<b>播放</b>按钮了。</li>
+    <li>编辑器会带着已就绪的内容<b>马上</b>打开，预览视频一准备好，播放按钮就自动可用。</li>
+    <li>在那之前，按钮显示为<b>不可用</b>，并写着「正在准备播放…」，而不是毫无反应。</li>
+    <li>从录制内容生成整段视频<b>更快</b>了，因为不再逐帧从头重建。</li>
+  </ul>
+</section>
+
+<section id="v0-2-2">
+  <h2>质量按尺寸选</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.2" rel="noopener">版本 0.2.2</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li>最近几秒那一行会写明从哪里录、用什么尺寸，以及每秒向磁盘写入多少 <b>MB</b>。</li>
+    <li>质量改为按<b>尺寸</b>选择：720p、1080p 或屏幕原生尺寸；降到 720p 时，30 秒只占 438 MB，而不是 987 MB。</li>
+    <li>选择屏幕时，它的<b>编号</b>会在那块屏幕上显示两秒。</li>
+    <li>整个分区不用<b>滚动</b>就能看全。</li>
+  </ul>
+</section>
+
+<section id="v0-2-1">
+  <h2>自己选屏幕和质量</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.1" rel="noopener">版本 0.2.1</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li>选择最近几秒监视哪块<b>屏幕</b>：鼠标所在的那块，或指定的某一块；如果拔掉了它，就回到鼠标所在的屏幕。</li>
+    <li>选择<b>质量</b>：每秒 15、30 或 60 帧。</li>
+    <li>开启之前就会告诉你最多占用多少<b>磁盘</b>，而且这个数字就是真正的上限。</li>
+    <li>功能关闭时，保留键不再显示成<b>红色</b>，以前看上去就像被其他程序占用了一样。</li>
+    <li>较大的容量以 <b>GB</b> 显示，选项按钮也会告诉屏幕阅读器当前选中了哪一个。</li>
+  </ul>
+</section>
+
+<section id="v0-2-0">
+  <h2>最近几秒，始终在录</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.2.0" rel="noopener">版本 0.2.0</a> · 2026 年 8 月 29 日</p>
+  <ul class="lista">
+    <li><b>最近几秒</b>：winshotx 一直录制并丢弃旧内容，按 <b>Ctrl+Shift+6</b> 就能留下最近 15、30 或 60 秒，录制不会停。</li>
+    <li>默认<b>关闭</b>，在设置 → 录屏里开启；那一行始终写明监视哪块屏幕、占用多少磁盘。</li>
+    <li>保存视频时可以选<b>速度</b>（0.5×、2× 或 4×），面板会提前提醒：改变速度后视频没有声音。</li>
+    <li>编辑器新增<b>编号步骤</b>，按 5 键使用，会自动编号；遮盖细节改为 6 键。</li>
+  </ul>
+</section>
+
+<section id="v0-1-19">
+  <h2>点击时缩放</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.19" rel="noopener">版本 0.1.19</a> · 2026 年 8 月 28 日</p>
+  <ul class="lista">
+    <li><b>点击时缩放</b>：保存时，镜头会推近你点击的位置，并平滑地跟随鼠标，默认关闭。</li>
+    <li>可以在视频上画一个又大又清晰的<b>指针</b>；如果录制里已经有 Windows 的指针，编辑器会提醒你，免得出现两个。</li>
+    <li>点击<b>圆圈</b>和快捷键显示都在编辑器里保存时决定，不想要就去掉，不用重录。</li>
+    <li>同一秒内保存的两张截图不再互相<b>覆盖</b>：以前第一张会丢失。</li>
+    <li>如果视频复制到<b>剪贴板</b>失败，现在会告诉你，而不是毫无反应。</li>
+  </ul>
+</section>
+
+<section id="v0-1-18">
+  <h2>裁剪，并保存为 JPG</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.18" rel="noopener">版本 0.1.18</a> · 2026 年 8 月 27 日</p>
+  <ul class="lista">
+    <li>在编辑器里可以<b>裁剪</b>截图或录制的画面，不只是剪短时长。</li>
+    <li>截图可以保存为 <b>JPG</b>，用邮件发送时小得多。</li>
+    <li>按 <b>C</b> 复制鼠标下的颜色，选区不会关闭，方便继续取色。</li>
+    <li><b>贴图</b>现在也能保存、能识别文字，托盘菜单里还能打开截图文件夹。</li>
+    <li>画在<b>边缘</b>附近的内容，在保存的文件里不再错位。</li>
+  </ul>
+</section>
+
+<section id="v0-1-17">
+  <h2>在截图上画</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.17" rel="noopener">版本 0.1.17</a> · 2026 年 8 月 27 日</p>
+  <ul class="lista">
+    <li>保存前可以在截图上<b>画</b>：箭头、方框、文字、高亮和遮盖细节，按 1 到 5 键选择，Ctrl+Z 撤销。</li>
+    <li>按 A 把截图变成<b>贴图</b>，放在所有窗口之上；按 <b>T</b> 复制图片中的文字，图片不会离开你的电脑。</li>
+    <li>保存时可以给截图加上<b>背景</b>，带留白和阴影。</li>
+    <li>还可以录制<b>麦克风</b>，与系统声音混在一起。</li>
+    <li>录制中，每次点击都会出现一个<b>圆圈</b>，按下的快捷键也会显示；只显示快捷键，所以密码绝不会露出来。</li>
+  </ul>
+</section>
+
+<section id="v0-1-15">
+  <h2>可以录制系统声音了</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.15" rel="noopener">版本 0.1.14 至 0.1.15</a> · 2026 年 8 月 27 日</p>
+  <ul class="lista">
+    <li>可以录制<b>系统声音</b>，保存的视频里有，编辑器里也听得到。</li>
+    <li>长时间录制占用的磁盘<b>少得多</b>：只保存前后两帧之间变化的部分。</li>
+    <li><b>录制栏</b>会留在正在录制的那块屏幕上。</li>
+  </ul>
+</section>
+
+<section id="v0-1-13">
+  <h2>现在有英语了</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.13" rel="noopener">版本 0.1.13</a> · 2026 年 8 月 27 日</p>
+  <ul class="lista">
+    <li>winshotx 有<b>英语</b>版了，语言跟随 Windows。</li>
+    <li><b>全部</b>翻译完毕，托盘菜单也不例外。</li>
+  </ul>
+</section>
+
+<section id="v0-1-12">
+  <h2>浅色主题</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.12" rel="noopener">版本 0.1.12</a> · 2026 年 8 月 26 日</p>
+  <ul class="lista">
+    <li>新增<b>浅色主题</b>，默认跟随 Windows。</li>
+    <li>更新后，应用会打开<b>设置</b>，不再一声不响地回到托盘。</li>
+  </ul>
+</section>
+
+<section id="v0-1-11">
+  <h2>倒计时和重复截图</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.11" rel="noopener">版本 0.1.11</a> · 2026 年 8 月 26 日</p>
+  <ul class="lista">
+    <li>按 <b>R</b> 在同一位置再截一次，按 <b>0</b> 把所有屏幕截成一张图。</li>
+    <li>截图前可以<b>倒计时</b> 3 或 5 秒，方便截下打开的菜单；还可以选择截图时隐藏桌面图标。</li>
+    <li>瞄准时有两条<b>参考线</b>横贯屏幕，让选区和另一头的内容对齐。</li>
+    <li><b>保存和复制</b>截图的速度是以前的三到六倍。</li>
+    <li>设置把分区放到了顶部，每次只显示一个，还有<b>设置导览</b>逐一介绍。</li>
+  </ul>
+</section>
+
+<section id="v0-1-10">
+  <h2>每块屏幕各显示各的</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.10" rel="noopener">版本 0.1.10</a> · 2026 年 8 月 26 日</p>
+  <ul class="lista">
+    <li>有两三台显示器时，其他屏幕以前显示的都是<b>主屏幕的画面</b>，截出来的也是主屏幕：现在不会了。</li>
+    <li><b>截图更快</b>：选区窗口在启动时就准备好并重复使用，不再每次截图都重新创建。</li>
+    <li>代价是应用<b>启动</b>稍慢一点，不过一天也就启动一次。</li>
+  </ul>
+</section>
+
+<section id="v0-1-9">
+  <h2>截图时，顶部多了一条工具栏</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.9" rel="noopener">版本 0.1.9</a> · 2026 年 8 月 25 日</p>
+  <ul class="lista">
+    <li>框选时<b>顶部会出现一条工具栏</b>，位置和 Windows 自带的那条一样，可以在框选前选择图片、视频或 GIF（F、V 和 G 键）。</li>
+    <li>接多台显示器时，每块屏幕都会显示<b>编号</b>，按 1、2 或 3 就能截下那一整块，不管鼠标在哪里。</li>
+    <li>高亮的窗口上方会显示<b>窗口名称</b>，一看就知道点一下能截下整个窗口。</li>
+    <li><b>录屏</b>遵循截图方式的设置，选择「自动复制」时现在也能录屏，以前根本做不到。</li>
+    <li>从托盘打开<b>设置</b>窗口时，它会来到最前面，不再躲在后面。</li>
+  </ul>
+</section>
+
+<section id="v0-1-8">
+  <h2>无需注销就能接管 Win+Shift+S</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.8" rel="noopener">版本 0.1.8</a> · 2026 年 8 月 25 日</p>
+  <ul class="lista">
+    <li>接管 <b>Win+Shift+S</b> 不再需要注销：点<b>应用</b>按钮会重启资源管理器，两秒就好。</li>
+    <li>设置更简单：从五组减到<b>四组</b>，十八行中有十一行只占一行。</li>
+    <li>警告和普通信息不再长得一样：动手前要看的用<b>琥珀色</b>，已经处理好的用绿色。</li>
+    <li>欢迎页打开时不再闪烁，应用也会遵循 Windows 的<b>减少动态效果</b>设置。</li>
+    <li>所有标志都带上了 <b>X</b>，图标也不例外。</li>
+  </ul>
+</section>
+
+<section id="v0-1-7">
+  <h2>欢迎页与两种截图方式</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.7" rel="noopener">版本 0.1.7</a> · 2026 年 8 月 25 日</p>
+  <ul class="lista">
+    <li>第一次启动时，<b>欢迎页</b>会介绍那些猜不出来的事：怎样截图、快捷键，以及是否随 Windows 启动。</li>
+    <li>两种截图<b>方式</b>：松开鼠标就自动复制选区，或者弹出带选项的工具栏。</li>
+    <li><b>Print Screen</b> 键可以改为打开 winshotx，而不是 Windows 截图工具。</li>
+    <li><b>Win+Shift+S</b> 也可以归 winshotx，代价会事先说明：会失去 Win+S 搜索，并且需要注销一次。</li>
+    <li>修复用 <b>Windows</b> 键设置快捷键时存成 Ctrl 的问题。</li>
+  </ul>
+</section>
+
+<section id="v0-1-6">
+  <h2>全新的标志和图标</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.6" rel="noopener">版本 0.1.6</a> · 2026 年 8 月 24 日</p>
+  <ul class="lista">
+    <li>winshotx 换上了新<b>标志</b>，它也是应用图标，在系统托盘里看得清楚。</li>
+    <li><b>快捷键</b>输入框保存后不再继续等待按键，也不再保存 Windows 无法使用的组合键。</li>
+  </ul>
+</section>
+
+<section id="v0-1-5">
+  <h2>设置和录制更可靠</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.5" rel="noopener">版本 0.1.4 至 0.1.5</a> · 2026 年 8 月 23 日</p>
+  <ul class="lista">
+    <li><b>设置</b>窗口现在能放进小屏幕，文字放大时也放得下，每次打开都会刷新。</li>
+    <li>停止录制出错时，<b>录制栏</b>不再光秃秃地悬在那里，连按钮都没有。</li>
+    <li>移动<b>剪辑</b>终点时不再跳过一帧，以前这个错误还会带进保存的文件。</li>
+    <li>应用和安装程序里的西班牙语文字，现在都补上了<b>重音符号</b>。</li>
+    <li><b>麦克风</b>会写明「暂不可用」，不再假装在录音。</li>
+  </ul>
+</section>
+
+<section id="v0-1-3">
+  <h2>一个按钮就能更新</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.3" rel="noopener">版本 0.1.2 至 0.1.3</a> · 2026 年 8 月 21 日</p>
+  <ul class="lista">
+    <li>在设置里点一个按钮就能<b>更新</b>应用：它会自己检查新版本，但在你点击之前什么都不会安装。</li>
+    <li>每次下载的文件都会核对<b>签名</b>，被篡改的安装包会被拒绝。</li>
+    <li>使用 0.1.1 或更早版本的用户需要<b>手动</b>安装这一版，因为那些版本还不会提醒更新。</li>
+    <li><b>放大镜</b>在屏幕边缘附近不再取错像素，拖动时颜色也不再卡住。</li>
+  </ul>
+</section>
+
+<section id="v0-1-1">
+  <h2>告别黑屏</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.1" rel="noopener">版本 0.1.1</a> · 2026 年 8 月 21 日</p>
+  <ul class="lista">
+    <li>在 0.1.0 中，截图或录制时屏幕会<b>变黑</b>，什么都做不了：已修复；万一再出错，它会提示你，按 Esc 就能退出。</li>
+    <li>在编辑器里按 <b>Ctrl+S</b> 就能保存，不用去碰鼠标。</li>
+    <li>缓存超过 1 GB 时，录制栏会用<b>琥珀色</b>提醒。</li>
+    <li>静态截图打开时就是 PNG，不再错成 MP4；连点两下<b>保存</b>，也不再导出两次。</li>
+    <li><b>重复</b>打开 winshotx 不再让快捷键打架；编辑器开着时清空缓存，也不再抽走它正在用的画面。</li>
+  </ul>
+</section>
+
+<section id="v0-1-0">
+  <h2>首个公开版本</h2>
+  <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.1.0" rel="noopener">版本 0.1.0</a> · 2026 年 8 月 20 日</p>
+  <ul class="lista">
+    <li>在冻结的屏幕上<b>截取</b>一块区域，放大镜会给出每个像素的准确颜色；也可以点一下截下整个窗口。</li>
+    <li>以每秒 15、30 或 60 帧<b>录制</b>所选区域。</li>
+    <li>带缩略图的<b>编辑器</b>，可以剪掉开头和结尾、循环播放、按比例调整尺寸。</li>
+    <li>可以保存为 <b>GIF、MP4 或 PNG</b>，存到磁盘或复制到剪贴板；想设快捷键，直接按下那几个键就行。</li>
+    <li>安装包只有 <b>1.5 MB</b>，不需要管理员权限，也不用再装别的东西。</li>
+  </ul>
+</section>
+      </div>
+
+      <figure class="leer-lado">
+        <img src="../../img/editor-zh.webp?v=0f605f55" width="1280" height="800" loading="lazy" alt="winshotx 编辑器，截图放在「录屏效果」的「海洋」背景上">
+        <figcaption>编辑器，截图放在「录屏效果」的「海洋」背景上。新版本会自己送上门：一有更新，<b>设置</b>里就会出现「立即更新」。</figcaption>
+      </figure>
+    </div>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>没有账号，没有云端，没有套路</h2>
+        <p>Windows 和 Linux 上的截图与录屏工具，免费开源。</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">实用教程</h2>
+        <ul>
+          <li><a href="../screen-recorder/">录制屏幕</a></li>
+          <li><a href="../screenshot/">截取屏幕</a></li>
+          <li><a href="../screen-to-gif/">录制 GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">产品</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">下载 Windows 版</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">下载 Linux 版</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">便携版</a></li>
+          <li><a href="../changelog/">更新日志</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">帮助</h2>
+        <ul>
+          <li><a href="../docs/">使用指南</a></li>
+          <li><a href="../#preguntas">常见问题</a></li>
+          <li><a href="../support/">技术支持</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">反馈问题</a></li>
+          <li><a href="../docs/#agentes">接入 AI 智能体</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">可替代的软件</h2>
+        <ul>
+          <li><a href="../snipping-tool-alternative/">截图工具</a></li>
+          <li><a href="../xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="../sharex-alternative/">ShareX</a></li>
+          <li><a href="../greenshot-alternative/">Greenshot</a></li>
+          <li><a href="../flameshot-alternative/">Flameshot</a></li>
+          <li><a href="../screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="../obs-studio-alternative/">OBS</a></li>
+          <li><a href="../lightshot-alternative/">Lightshot</a></li>
+          <li><a href="../picpick-alternative/">PicPick</a></li>
+          <li><a href="../snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="../" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · 由 <a href="https://munito.dev">Munir Torres</a> 制作</span>
+      <span class="pie-legal">
+        <a href="../privacy/">隐私</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT 许可</a>
+        <a class="valvula sin-mov" href="?motion=off">减少动画</a><a class="valvula con-mov" href="./">开启全部动画</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../leer.js?v=be9ac78e"></script>
+</body>
+</html>

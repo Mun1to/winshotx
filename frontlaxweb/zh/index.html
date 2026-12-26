@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>winshotx · Windows 和 Linux 截图与录屏工具</title>
+<meta name="description" content="免费开源，Windows 截图工具的替代品：区域截图，录制 GIF 和 MP4，编辑器自带时间轴和录屏效果。三块屏幕时，按下快捷键 114 毫秒后选区就已完整显示，内存只占 33 MB。安装包 3.09 MB，无需账号，数据不上云。">
+<link rel="canonical" href="https://winshotx.com/zh/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:url" content="https://winshotx.com/zh/">
+<meta property="og:title" content="winshotx · Windows 和 Linux 截图与录屏工具">
+<meta property="og:description" content="Windows 的截图工具要花 920 毫秒、占 253 MB 内存。winshotx 在三块屏幕下，114 毫秒就完整显示选区，只占 33 MB，能录 GIF，还自带编辑器。安装包 3.09 MB，开源。">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx 114 毫秒，Windows 截图工具 920 毫秒">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="winshotx · Windows 和 Linux 截图与录屏工具">
+<meta name="twitter:description" content="Windows 的截图工具要花 920 毫秒、占 253 MB 内存。winshotx 在三块屏幕下，114 毫秒就完整显示选区，只占 33 MB。安装包 3.09 MB，开源。">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<script>
+// La politica de movimiento de la casa: las animaciones se ven siempre, y lo que cambia es
+// cuanto recorren. Un dial, `--motion-gain`: 1 de serie, 0,25 si el sistema pide reducir el
+// movimiento, y 0 con `?motion=off`, que es la valvula de quien no quiere ninguno (el enlace
+// del pie). Va antes del CSS para que la primera pintada ya salga con el bueno.
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+  // Lo que hace el CSS por su cuenta al bajar (la demo que se encoge) no puede multiplicar
+  // por el dial dentro de una animación sin dejar de ir fluido: con esto elige la suave.
+  h.classList.toggle("suave", gain > 0 && gain < 1);
+})();
+</script>
+<link rel="stylesheet" href="../estilos.css?v=78e88366">
+<link rel="preload" as="image" href="../img/escritorio-zh.webp?v=fe15ff1c">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "winshotx",
+  "alternateName": "Snipping Tool alternative for Windows",
+  "description": "Free and open source screenshot and screen recording tool for Windows and Linux. Region, window and scrolling capture with a pixel magnifier, GIF and MP4 recording with system audio, microphone and webcam, and an editor with zooms, backgrounds and automatic redaction. Shows the selection already painted 114 ms after the shortcut with three screens and uses 33 MB of memory.",
+  "url": "https://winshotx.com/zh/",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Screen capture",
+  "operatingSystem": "Windows 10, Windows 11, Linux",
+  "softwareVersion": "0.6.6",
+  "fileSize": "3.09 MB",
+  "downloadUrl": "https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe",
+  "installUrl": "https://github.com/Mun1to/winshotx/releases/latest",
+  "softwareHelp": "https://winshotx.com/docs/",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "screenshot": "https://winshotx.com/img/editor-zh.webp",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "author": { "@type": "Person", "name": "Munir Torres", "url": "https://munito.dev" },
+  "featureList": [
+    "Region, window, whole screen and scrolling screenshots with a pixel magnifier and hex colour",
+    "Screen recording to GIF and MP4 at 15, 30 or 60 fps",
+    "System audio and microphone on separate tracks, and a webcam overlay",
+    "Keeps the last 15, 30 or 60 seconds without having pressed record",
+    "Editor with manual zooms or zoom on every click, your own backgrounds, rounded corners and shadow",
+    "Trims, cuts and speeds up on the timeline",
+    "Automatic redaction of emails, phone numbers, cards and IDs, also in video",
+    "Command line and MCP server for AI agents",
+    "Fully offline, no account and no telemetry"
+  ]
+}
+</script>
+<script type="application/ld+json" data-faq>
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-Hans",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "winshotx 免费吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "免费，全部功能都免费。它是 MIT 许可的开源软件：完整代码就在 GitHub 上，没有使用期限，也没有付费才能解锁的功能。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "需要账号或联网吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要。它不要求注册账号，不往任何云端发送内容，离线也能用；只有检查新版本时才会联网。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支持哪些系统？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Windows 10（1903 或更高版本）、Windows 11，从 0.6.0 版起还支持 Linux（X11，或 Wayland 上的 GNOME）：Debian 和 Ubuntu 用 .deb，Fedora 用 .rpm，其他发行版用 AppImage，但 AppImage 不能保存 MP4 视频。macOS 暂不支持。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "应用支持哪些语言？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "西班牙语、英语、中文和俄语。默认跟随 Windows 的语言，也可以随时在「设置」里换成别的。所有标签、说明和欢迎页都有翻译。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎么安装和更新？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "安装包 3.09 MB，只装到你的用户目录，不动系统，所以 Windows 不会要求管理员权限。在应用里点一个按钮就能更新，每次下载的文件都带签名，验证通过才会安装。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能用 winget 安装吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以。它已收录在官方的 winget-pkgs 目录里：winget install Mun1to.winshotx 安装，winget upgrade Mun1to.winshotx 更新。新版本要过几个小时才会出现在目录里，在那之前，应用可以在「设置」里自行更新。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Microsoft Store 里有吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有，2026 年 9 月 7 日起上架：apps.microsoft.com。是同一个应用，只不过那里的安装包由 Microsoft 签名，更新也由 Store 负责，所以应用自带的更新功能不会插手。从本页下载安装包，或者用 winget 安装，得到的东西完全一样。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能截什么、录什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "一块区域、一个窗口或整个屏幕都能截，长页面会自动滚动截完；视频和 GIF 可选 15、30 或 60 fps，电脑声音和麦克风分轨录制，需要的话还能加上摄像头；没按录制，也能留下最近 15、30 或 60 秒。编辑器里，缩放可以手动添加，也可以每次点击自动放大；背景可以用自己的，还有圆角和阴影、时间轴剪辑、十种标注工具、马赛克，以及一键遮盖个人信息。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "AI 智能体能用它吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "能。Claude Code、Codex、Cursor，或任何会用终端的智能体，都可以用 winshotx agent 命令录制、停止、导出和截图；支持 MCP 的，用 winshotx mcp 就能把它当服务器接入。录制期间，屏幕上照样会显示边框。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "和 Windows 的截图工具比，它还缺什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "缺两样。一是它不是系统自带的，得自己安装；二是它只支持四种语言：西班牙语、英语、中文和俄语，而 Windows 自带的那个什么语言都支持。逐项对比就在下面，winshotx 输在哪里也写了。"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- La marca es nuestra; los demás iconos son los mismos de lucide-react que usa la app,
+     copiados tal cual del paquete para que la demo no mienta. -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Logo de GitHub, el oficial de su pagina de marca. Va relleno, no de trazo
+       como los de lucide, por eso lleva su propio viewBox de 16. -->
+  <symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+  <symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+  <!-- La misma marca en un solo color, para la marca de agua de los ajustes. -->
+  <symbol id="marca-gris" viewBox="0 0 64 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+      <path d="M24 24 40 40"/><path d="M40 24 24 40"/>
+    </g>
+  </symbol>
+  <g id="lucide">
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-play"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/></symbol>
+    <symbol id="i-link-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+    <symbol id="i-mouse-pointer-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+    <symbol id="i-volume-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-volume-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
+    <symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+    <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-gif" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="1.6" y="4.4" width="20.8" height="15.2" rx="3.4"/>
+      <g stroke-width="1.7">
+        <path d="M9.5 10.2a2.5 2.5 0 0 0-4.4 1.8 2.5 2.5 0 0 0 4.5 1.6v-1.4H8.2"/>
+        <path d="M12.7 9.7v4.6"/>
+        <path d="M19 9.7h-3.1v4.6M15.9 12h2.5"/>
+      </g>
+    </symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+    </symbol>
+    <symbol id="i-app-window" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+    </symbol>
+    <symbol id="i-text-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/>
+      <path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/>
+      <path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/>
+    </symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>
+    </symbol>
+    <symbol id="i-square-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.9a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/>
+    </symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+    </symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
+    </symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+    <symbol id="i-arrow-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17 17 7"/><path d="M9 7h8v8"/></symbol>
+    <symbol id="i-curva" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19C5 10 10 6 18 6"/><path d="M14 3l4 3-3 4"/></symbol>
+    <symbol id="i-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 2 2 22"/></symbol>
+    <symbol id="i-square-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5" width="16" height="14" rx="2"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></symbol>
+    <symbol id="i-highlighter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol>
+    <symbol id="i-paso" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M10.5 9.5 12.5 8v8" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+    <symbol id="i-mosaico" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="2.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="7.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".35"/><rect x="12.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="17.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".9"/>
+      <rect x="2.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".35"/><rect x="7.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="12.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".9"/><rect x="17.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".6"/>
+      <rect x="2.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="7.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".9"/><rect x="12.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="17.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".35"/>
+      <rect x="2.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".9"/><rect x="7.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="12.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".35"/><rect x="17.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-image-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-panel-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 15h18"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-webcam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="10" r="8"/><circle cx="12" cy="10" r="3"/><path d="M7 22h10"/><path d="M12 22v-4"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/>
+      <path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 19 2 12l9-7v14Z"/><path d="M22 19l-9-7 9-7v14Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  </g>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="./" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="#funciones">功能</a>
+      <a href="#demo">试一试</a>
+      <a href="#comparativa">对比</a>
+      <a href="docs/">使用指南</a>
+      <a href="changelog/">更新日志</a>
+      <a href="support/">技术支持</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="语言: 中文"><span lang="zh-Hans">中文</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../" hreflang="es" lang="es">Español</a>
+          <a href="../en/" hreflang="en" lang="en">English</a>
+          <a href="../zh/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+          <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>菜单</span></summary>
+        <div class="menu-panel">
+          <a href="#funciones">功能</a>
+          <a href="#demo">试一试</a>
+          <a href="#comparativa">对比</a>
+          <a href="docs/">使用指南</a>
+          <a href="changelog/">更新日志</a>
+          <a href="support/">技术支持</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub 上的源代码</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<header class="portada" data-cruceta>
+  <div class="env">
+    <h1>截图，<em>比眨眼还快</em></h1>
+    <p class="bajada">在 Windows 和 Linux 上截图、录视频、录 GIF。<b>免费，无需账号，数据不上云。</b></p>
+    <div class="botones">
+      <a class="btn uno" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载 Windows 版</span></a>
+      <!-- La Microsoft Store desde el 7 de septiembre de 2026, con su insignia oficial («Descargar desde
+           Microsoft Store»): los SVG de get.microsoft.com/images, sin tocar, en img/microsoft-store/. Microsoft
+           pide no estirarla, no cambiarle el color y dejarle aire, y la quiere en la primera pantalla.
+           Su propio componente pone la clara con el tema oscuro y la oscura con el claro, y aquí igual. -->
+      <a class="tienda" href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener"><img class="insignia-clara" src="../img/microsoft-store/zh-cn-light.svg" width="161" height="44" alt="从 Microsoft Store 下载"><img class="insignia-oscura" src="../img/microsoft-store/zh-cn-dark.svg" width="161" height="44" alt="从 Microsoft Store 下载"></a>
+    </div>
+    <!-- Lo demás, recogido (Munito, 26-dic: la portada iba «saturada»): el peso, los sistemas, winget, la
+         portable y Linux estaban sueltos entre los botones y la demo. El botón los nombra, para que quien
+         busca uno de ellos lo encuentre, y todo el texto está en la página aunque no se abra.
+         Linux desde la 0.6.0. Sus paquetes llevan la versión en el nombre (winshotx_0.6.0_amd64.deb), así
+         que no hay un enlace fijo a cada uno: van a la última versión, igual que la portable. -->
+    <details class="formas">
+      <summary><span>Linux、便携版和 winget</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <ul class="formas-panel">
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Linux</b><span>.deb、.rpm 或 AppImage，支持 X11，或 Wayland 上的 GNOME。AppImage 不能保存 MP4。</span></a></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>便携版</b><span>Windows 版，无需安装。</span></a></li>
+        <li><div><b>winget</b><code>winget install Mun1to.winshotx</code></div></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><b>安装包</b><span>3.09 MB，适用于 Windows 10 和 11。</span></a></li>
+      </ul>
+    </details>
+
+    <!-- Las notas giradas de los lados (las pidió Munito el 14-nov): lo que tiene winshotx que
+         no tienen las otras, en tono de fan y escrito a mano. Aquí quedan dos, cada una con su flecha; las
+         otras dos («gratis de verdad» y «sin cuenta») están en el cierre, junto al último botón de descargar.
+         Todo lo que dicen es verdad: el instalador mide 3,09 MB y tres disquetes (1.474.560 bytes cada
+         uno) guardan 4.423.680. Decía «dos» hasta la 0.4.7 (2.948.934 bytes, cabía por 186) y la 0.4.8 se
+         pasó por 22.748. Antes de subir el peso del instalador, mira que siga cabiendo; si no, se cambia. -->
+    <div class="fans">
+      <!-- Las flechas de las notas se dibujan aquí con JavaScript (el script común, «las
+           flechas de las notas»), de la nota a lo que señala (data-flecha), medidas en la
+           página: así la punta llega siempre a su sitio, a cualquier ancho y en todos los idiomas. -->
+      <svg class="garabatos" aria-hidden="true"></svg>
+      <div class="fan f-a" data-flecha=".portada h1 em" data-punta="final" data-sale="arriba" data-curva="0.2"><p><b>114 毫秒。</b>你连眼睛都没来得及眨。</p></div>
+      <div class="fan f-c" data-flecha=".portada .btn.uno" data-punta="caja" data-sale="derecha" data-curva="0.14"><p><b>3.09 MB。</b>三张软盘就装得下。</p></div>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= el escaparate: la demo, en vez de una foto ======================= -->
+<section id="demo" class="escaparate" aria-label="在线演示">
+  <!-- En el móvil, la demo es la app de escritorio entera, encogida para caber (como las de
+       Orquio y Adeorq), y tocarla la abre a pantalla completa: entonces esta caja se queda fija
+       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=071153f9, «la demo
+       en el móvil»). En el ordenador la cabecera, el botón y la frase no salen. -->
+  <div class="env" aria-label="winshotx 在线演示">
+    <div class="capa-cabeza">
+      <p class="capa-titulo">在线演示</p>
+      <span class="capa-botones">
+        <button type="button" class="capa-boton" data-capa="reiniciar"><svg aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>重置</span></button>
+        <button type="button" class="capa-boton cierra" data-capa="cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg><span>关闭</span></button>
+      </span>
+    </div>
+    <div class="demo-cabeza">
+      <div class="pestanas" role="tablist">
+        <button class="pestana" role="tab" aria-selected="true" data-panel="p-sel">
+          <svg aria-hidden="true"><use href="#i-camera"/></svg> <span>框选</span>
+        </button>
+        <button class="pestana" role="tab" aria-selected="false" data-panel="p-edi">
+          <svg aria-hidden="true"><use href="#i-pencil"/></svg> <span>编辑器</span>
+        </button>
+        <button class="pestana" role="tab" aria-selected="false" data-panel="p-set">
+          <svg aria-hidden="true"><use href="#i-sliders"/></svg> <span>设置</span>
+        </button>
+      </div>
+      <p class="pista-demo" id="pista-demo" aria-live="polite">这可不是视频：<b>在下面的屏幕上拖一下试试</b>，就像在你自己的屏幕上那样。</p>
+    </div>
+
+    <!-- La pantalla de la demo. En el ordenador, estas dos cajas no hacen nada; en el móvil, la
+         de fuera es el hueco con su marco y la de dentro, la app a su tamaño de escritorio,
+         encogida con `transform` (demo.js?v=071153f9 pone la escala). -->
+    <div class="hueco-demo">
+    <div class="pantalla-demo" id="pantalla-demo">
+    <div class="escala-demo">
+
+    <!-- ======================= 1. seleccionar ======================= -->
+    <!-- Lo de dentro es la ventana de selección de la 0.4.6: la barra de modos de arriba y,
+         al soltar, la barra de la captura con sus mismos botones y sus mismos atajos. El
+         escritorio congelado es una foto de verdad, la de nuestra guía. -->
+    <div class="marco" id="p-sel" role="tabpanel">
+      <div class="lienzo-caja" id="caja">
+        <canvas id="escritorio"></canvas>
+        <div class="velo" id="velo"></div>
+        <div class="seleccion" id="sel"></div>
+        <div class="tiradores" id="tiradores"></div>
+        <div class="tamano" id="medida">0 × 0</div>
+        <div class="lupa" id="lupa"><canvas id="zoom" width="116" height="116"></canvas><div class="hex" id="hex">#000000</div></div>
+        <div class="modos" id="modos">
+          <button class="viva" data-modo="foto" title="图片 · F"><svg><use href="#i-camera"/></svg></button>
+          <button data-modo="video" title="视频 · V"><svg><use href="#i-video"/></svg></button>
+          <button data-modo="gif" title="GIF · G"><svg><use href="#i-gif"/></svg></button>
+          <span class="raya"></span>
+          <button data-modo="pantalla" title="整个屏幕 · P"><svg><use href="#i-monitor"/></svg></button>
+          <button data-accion="scroll" title="滚动截图"><svg><use href="#i-scroll"/></svg></button>
+          <button data-accion="soltar" title="选择松开后的操作"><svg><use href="#i-panel-bottom"/></svg></button>
+          <span class="raya"></span>
+          <button data-accion="ajustes" title="winshotx 设置"><svg><use href="#i-settings"/></svg></button>
+          <button class="mata" data-accion="cancelar" title="退出而不截图 · Esc"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="elige-pantalla" id="elige-pantalla">
+          <span class="numero-pantalla">1</span>
+          <span class="cartel-pantalla"><kbd>1</kbd> <em id="cartel-pantalla">或点击截取整个屏幕</em></span>
+        </div>
+        <div class="herramientas" id="herramientas">
+          <button class="acento" title="复制 · Enter" data-accion="copiar"><svg><use href="#i-copy"/></svg><span>复制</span></button>
+          <button title="保存 · Ctrl+S" data-accion="guardar"><svg><use href="#i-download"/></svg></button>
+          <button title="保存到… · Ctrl+Shift+S" data-accion="guardar-en"><svg><use href="#i-folder-open"/></svg></button>
+          <button title="编辑 · E" data-accion="editar"><svg><use href="#i-pencil"/></svg></button>
+          <button title="贴图 · A" data-accion="anclar"><svg><use href="#i-pin"/></svg></button>
+          <button title="复制文字 · T" data-accion="texto"><svg><use href="#i-type"/></svg></button>
+          <button class="grabar" data-accion="grabar" hidden><i class="punto"></i><span id="texto-grabar">录制视频</span></button>
+          <span class="raya"></span>
+          <button class="mata" title="取消 · Esc" data-accion="cancelar"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="marco-grabar" id="marco-grabar" hidden></div>
+        <div class="barra-grabando" id="barra-grabando" hidden>
+          <i class="punto"></i><span id="reloj-grabando">0:00</span>
+          <button id="parar-grabando">停止</button>
+        </div>
+        <div class="fantasma" id="fantasma" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg></div>
+      </div>
+    </div>
+
+    <!-- ========================= 2. editor ========================= -->
+    <!-- Calcado del editor de la 0.4.6: arriba las diez marcas, el mosaico y los colores;
+         en medio la imagen con su fondo; abajo la línea de tiempo con su carril de zooms; y a
+         la derecha el formato, el Estudio y guardar. -->
+    <div class="marco" id="p-edi" role="tabpanel" hidden>
+      <header class="edi-titulo">
+        <span class="edi-nombre">编辑器 <span class="edi-sub" id="edi-sub"></span></span>
+        <span class="edi-controles">
+          <button aria-label="最小化"><svg><use href="#i-minus"/></svg></button>
+          <button class="cerrar" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+        </span>
+      </header>
+      <div class="edi-cuerpo">
+        <main class="edi-main">
+          <div class="edi-marcas" id="edi-marcas">
+            <button data-marca="flecha" title="箭头 · 1"><svg><use href="#i-arrow-mark"/></svg></button>
+            <button data-marca="curva" title="曲线箭头"><svg><use href="#i-curva"/></svg></button>
+            <button data-marca="linea" title="直线"><svg><use href="#i-slash"/></svg></button>
+            <button data-marca="caja" title="矩形 · 2"><svg><use href="#i-square-mark"/></svg></button>
+            <button data-marca="elipse" title="椭圆"><svg><use href="#i-circle"/></svg></button>
+            <button data-marca="lapiz" title="画笔"><svg><use href="#i-pencil"/></svg></button>
+            <button data-marca="texto" title="文字 · 3"><svg><use href="#i-type"/></svg></button>
+            <button data-marca="resaltar" title="高亮 · 4"><svg><use href="#i-highlighter"/></svg></button>
+            <button data-marca="paso" title="编号步骤 · 5"><svg><use href="#i-paso"/></svg></button>
+            <button data-marca="foco" title="聚光灯"><svg><use href="#i-focus"/></svg></button>
+            <span class="raya"></span>
+            <button data-marca="mosaico" title="马赛克 · 6"><svg><use href="#i-mosaico"/></svg></button>
+            <span class="raya"></span>
+            <span class="colores" id="colores">
+              <button class="color viva" style="--c:#f43f5e" aria-label="红色"></button>
+              <button class="color" style="--c:#0a9bff" aria-label="蓝色"></button>
+              <button class="color" style="--c:#22c55e" aria-label="绿色"></button>
+              <button class="color" style="--c:#eab308" aria-label="黄色"></button>
+              <button class="color" style="--c:#171717" aria-label="黑色"></button>
+            </span>
+            <span class="raya"></span>
+            <button class="con-nombre" data-accion="encuadrar" title="只保留图像的一部分 (C)"><svg><use href="#i-crop"/></svg><span>裁剪画面</span></button>
+            <span class="edi-derecha">
+              <button class="con-nombre" data-accion="copiar-texto" title="复制图片中的文字"><svg><use href="#i-text-select"/></svg><span>复制文字</span></button>
+              <button class="con-nombre" data-accion="tapar" title="涂黑隐私信息"><svg><use href="#i-shield-check"/></svg><span>遮盖个人信息</span></button>
+              <button data-accion="deshacer" title="撤销上一步 (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+              <button data-accion="quitar-todas" title="全部清除"><svg><use href="#i-x"/></svg></button>
+            </span>
+          </div>
+          <div class="edi-vista" id="edi-vista">
+            <div class="edi-fondo con-fondo" id="edi-fondo"><canvas id="lienzo-editor"></canvas></div>
+          </div>
+          <section class="edi-tiempo" id="edi-tiempo">
+            <div class="edi-mandos">
+              <button class="edi-play" id="reproducir" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+              <button class="edi-vol" id="silenciar" aria-label="预览静音 · M"><svg><use href="#i-volume-2"/></svg></button>
+              <span class="edi-reloj" id="edi-reloj">0:00.0</span>
+            </div>
+            <div class="edi-linea">
+              <div class="tira-pista" id="tira-pista"></div>
+              <div class="tira-zooms" id="tira-zooms"><span class="tira-zooms-pista">点击此处添加缩放</span></div>
+              <div class="tira-pie">
+                <span id="tira-dice"></span>
+                <span class="tira-botones">
+                  <button class="tira-boton" id="tira-cortar" disabled><svg><use href="#i-scissors"/></svg><span>在此剪切</span></button>
+                  <button class="tira-boton" id="tira-acelerar"><svg><use href="#i-gauge"/></svg><span>加速打字部分</span></button>
+                </span>
+                <button class="tira-entero" id="tira-entero" hidden>使用完整视频</button>
+                <span id="tira-total"></span>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <aside class="edi-panel">
+          <div class="edi-pestanas" id="formatos">
+            <button data-formato="mp4" class="viva">MP4</button>
+            <button data-formato="gif">GIF</button>
+            <button data-formato="png">PNG</button>
+            <button data-formato="jpg">JPG</button>
+          </div>
+          <div class="edi-scroll">
+            <p class="edi-para" id="edi-para"></p>
+            <div class="fila-toggle edi-solo-video"><span class="txt">声音</span><button class="palanca" data-on="1"></button></div>
+
+            <div class="edi-plegable abierto" id="edi-estudio">
+              <button class="edi-plegar" aria-expanded="true"><span>录屏效果</span><svg><use href="#i-chevron-down"/></svg></button>
+              <div class="edi-cajon"><div class="edi-dentro">
+                <span class="edi-grupo">样式</span>
+                <button class="edi-ancho" data-accion="estilo">将样式另存为…</button>
+                <span class="edi-grupo">背景</span>
+                <div class="edi-fondos" id="edi-fondos">
+                  <button data-fondo="" aria-label="无背景"><svg viewBox="0 0 20 20"><line x1="4" y1="16" x2="16" y2="4"/></svg></button>
+                  <button data-fondo="rgb(255 255 255)" aria-label="白色"></button>
+                  <button data-fondo="rgb(232 232 234)" aria-label="灰色"></button>
+                  <button data-fondo="rgb(18 18 20)" aria-label="黑色"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(30 41 59), rgb(15 23 42))" aria-label="夜色"></button>
+                  <button class="viva" data-fondo="linear-gradient(135deg, rgb(88 116 245), rgb(168 85 217))" aria-label="日落"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(34 197 152), rgb(56 132 232))" aria-label="薄荷"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(14 165 233), rgb(30 64 175))" aria-label="海洋"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(251 113 133), rgb(245 158 11))" aria-label="珊瑚"></button>
+                </div>
+                <div class="edi-dos">
+                  <button data-accion="fondo-imagen"><svg><use href="#i-image-plus"/></svg><span>图片</span></button>
+                  <button data-accion="fondo-escritorio"><svg><use href="#i-monitor"/></svg><span>桌面</span></button>
+                  <button data-accion="fondo-video"><svg><use href="#i-film"/></svg><span>视频或 GIF</span></button>
+                  <button data-accion="fondo-colores"><svg><use href="#i-palette"/></svg><span>更多颜色</span></button>
+                </div>
+                <div class="campo" id="fila-aire">
+                  <div class="campo-cab"><span>周围留白</span><span id="v-aire">48 px</span></div>
+                  <input type="range" id="aire" min="0" max="120" value="48" aria-label="周围留白">
+                </div>
+                <div class="campo" id="fila-esquinas">
+                  <div class="campo-cab"><span>圆角</span><span id="v-esquinas">14 px</span></div>
+                  <input type="range" id="esquinas" min="0" max="40" value="14" aria-label="圆角">
+                </div>
+                <div class="fila-toggle" id="fila-sombra"><span class="txt">阴影</span><button class="palanca" id="sombra" data-on="1"></button></div>
+                <div class="edi-solo-video">
+                  <span class="edi-grupo">指针</span>
+                  <div class="campo">
+                    <div class="campo-cab"><span>尺寸</span><span id="v-puntero">32 px</span></div>
+                    <input type="range" id="puntero" min="16" max="64" value="32" aria-label="指针大小">
+                  </div>
+                  <div class="fila-toggle"><span class="txt"><span>平滑移动</span><small>消除手抖造成的指针晃动</small></span><button class="palanca" data-on="1"></button></div>
+                  <div class="fila-toggle"><span class="txt">标记点击</span><button class="palanca" id="marcar-clics" data-on="1"></button></div>
+                  <span class="edi-grupo">缩放</span>
+                  <div class="campo">
+                    <div class="campo-cab"><span>点击时缩放</span><span id="v-zoom-clics" class="apagado">不缩放</span></div>
+                    <input type="range" id="zoom-clics" min="0" max="100" value="0" aria-label="点击时缩放">
+                  </div>
+                </div>
+              </div></div>
+            </div>
+
+            <div class="edi-plegable" id="edi-mas">
+              <button class="edi-plegar" aria-expanded="false"><span>更多设置</span><svg><use href="#i-chevron-down"/></svg></button>
+              <div class="edi-cajon"><div class="edi-dentro">
+                <div class="campo">
+                  <div class="campo-cab"><span>质量</span><span id="v-calidad">80%</span></div>
+                  <input type="range" id="calidad" min="10" max="100" value="80" aria-label="质量">
+                </div>
+                <div class="campo edi-solo-video">
+                  <div class="campo-cab"><span>帧率</span><span id="v-fps">30 fps</span></div>
+                  <input type="range" id="fps" min="5" max="60" value="30" aria-label="帧率">
+                </div>
+                <span class="edi-grupo">尺寸</span>
+                <div class="dimensiones">
+                  <label class="numero"><span>宽</span><span><input id="ancho" value="800" inputmode="numeric"><i>px</i></span></label>
+                  <button class="candado" id="candado" title="锁定比例"><svg><use href="#i-link-2"/></svg></button>
+                  <label class="numero"><span>高</span><span><input id="alto" value="500" inputmode="numeric"><i>px</i></span></label>
+                </div>
+                <div class="porcientos" id="porcientos">
+                  <button data-pct="100">100%</button><button data-pct="75">75%</button><button data-pct="50">50%</button>
+                </div>
+                <div class="fila-toggle" id="fila-bucle" hidden><span class="txt">无限循环</span><button class="palanca" data-on="1"></button></div>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="edi-abajo">
+            <button class="edi-guardar" id="btn-guardar"><svg><use href="#i-save"/></svg> <span>保存</span> <span id="btn-guardar-formato">MP4</span></button>
+            <div class="edi-segundos">
+              <button id="btn-copiar" title="导出并复制到剪贴板"><svg><use href="#i-clipboard"/></svg> <span>复制</span></button>
+              <button id="btn-guardar-en" title="选择保存位置（Ctrl+Shift+S）"><svg><use href="#i-download"/></svg> <span>保存到…</span></button>
+            </div>
+            <div class="edi-estimado">
+              <span class="edi-carpeta"><svg><use href="#i-folder-open"/></svg> <span>C:\Users\yo\Pictures\winshotx</span></span>
+              <span id="v-peso">≈ 1,4 MB</span>
+            </div>
+            <!-- El aria-live va en un envoltorio que existe siempre: puesto en el propio
+                 boton oculto, el lector no lo tiene registrado cuando aparece el texto. -->
+            <div aria-live="polite">
+            <button class="edi-resultado" id="edi-resultado" hidden>
+              <svg width="14" height="14"><use href="#i-folder-open"/></svg><span></span>
+            </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ========================= 3. ajustes ========================= -->
+    <!-- Las cinco pestañas de la 0.4.6, con sus mismas filas y sus mismos atajos de serie. -->
+    <div class="marco" id="p-set" role="tabpanel" hidden>
+      <header class="cab-set">
+        <span class="ver-set">版本 0.6.6</span>
+        <nav class="pes-set" role="tablist">
+          <button class="viva" data-set="s-cap">截图</button>
+          <button data-set="s-gra">录屏</button>
+          <button data-set="s-his">历史记录</button>
+          <button data-set="s-tec">Windows 快捷键</button>
+          <button data-set="s-app">应用</button>
+        </nav>
+        <button class="salir">退出</button>
+      </header>
+
+      <!-- ===== Capturar ===== -->
+      <div class="ajustes" id="s-cap">
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>按下快捷键时</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-camera"/></svg><span><span>区域截图</span></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>2</kbd></span>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-square-pen"/></svg><span><span>截图并打开编辑器</span></span></span>
+              <span class="campo-atajo"><kbd>Win</kbd><kbd>Shift</kbd><kbd>L</kbd></span>
+            </div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-timer"/></svg><span><span>截图前等待</span><small>按下快捷键，屏幕随即冻结</small></span></span>
+              <div class="segmentado">
+                <button class="viva">不等待</button><button>3 秒</button><button>5 秒</button>
+              </div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-eye-off"/></svg><span><span>隐藏桌面图标</span><small>只在截图的瞬间隐藏</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+          <section class="tarjeta">
+            <h3>截图之后</h3>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-panel-bottom"/></svg><span><span>角落缩略图</span></span></span>
+              <div class="segmentado cinco">
+                <button>否</button><button>5 s</button><button class="viva">10 s</button><button>30 s</button><button>直到关闭</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>截图</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-mouse-pointer-2"/></svg><span><span>包含鼠标指针</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-zoom-in"/></svg><span><span>像素放大镜</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-crop"/></svg><span><span>松开鼠标时</span><small>弹出工具栏，可复制、保存或编辑</small></span></span>
+              <div class="segmentado dos" id="seg-soltar">
+                <button class="viva">显示工具栏</button><button>自动复制</button>
+              </div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-clipboard"/></svg><span><span>保存时同时复制</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-volume-2"/></svg><span><span>快门声</span></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-hash"/></svg><span><span>截图背景</span><small>截图原样输出</small></span></span>
+              <div class="segmentado cuatro">
+                <button class="viva">无背景</button><button>少</button><button>正常</button><button>多</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Grabar ===== -->
+      <div class="ajustes" id="s-gra" hidden>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>录制方式</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-video"/></svg><span><span>区域录屏</span><small>再按一次同一个快捷键即可停止</small></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>5</kbd></span>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-zoom-in"/></svg><span><span>缩放键</span><small>把画面放大到鼠标所在位置</small></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>9</kbd></span>
+            </div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-gauge"/></svg><span><span>帧率</span></span></span>
+              <div class="segmentado">
+                <button>15 fps</button><button class="viva">30 fps</button><button>60 fps</button>
+              </div>
+            </div>
+          </section>
+          <section class="tarjeta">
+            <h3>声音</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-volume-2"/></svg><span><span>系统声音</span><small>扬声器播放什么，视频里就录下什么</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-mic"/></svg><span><span>麦克风</span><small>你的声音，边录边讲解</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-bell"/></svg><span><span>开始时的声音</span><small>录制开始前响起，绝不会录进视频</small></span></span>
+              <button class="palanca" data-on="1"></button></div>
+          </section>
+          <section class="tarjeta">
+            <h3>录制结束时</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-square-pen"/></svg><span><span>结束后打开编辑器</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>最近几秒</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-history"/></svg><span><span>始终录制最近片段</span><small class="bien">屏幕 2 · 1280 × 720 · 3.2 MB/秒</small></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-timer"/></svg><span><span>保留时长</span></span></span>
+              <div class="segmentado ajustado"><button>15 s</button><button class="viva">30 s</button><button>60 s</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-monitor"/></svg><span><span>监视哪个屏幕</span></span></span>
+              <div class="segmentado ajustado"><button class="viva">鼠标所在屏幕</button><button>1 ★</button><button>2</button><button>3</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-zoom-in"/></svg><span><span>质量</span><small>1280 × 720 · 最大占用 438.7 MB 磁盘</small></span></span>
+              <div class="segmentado ajustado"><button class="viva">720p</button><button>1080p</button><button>原生</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-gauge"/></svg><span><span>流畅度</span><small>帧每秒</small></span></span>
+              <div class="segmentado ajustado"><button class="viva">15</button><button>30</button><button>60</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-video"/></svg><span><span>保留最近片段</span><small>在编辑器里打开刚才的片段，录制不中断</small></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>6</kbd></span>
+            </div>
+          </section>
+          <section class="tarjeta">
+            <h3>摄像头</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-webcam"/></svg><span><span>同时录制摄像头</span><small>你的画面单独存成一个文件</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Historial ===== -->
+      <!-- Lo que guardes en esta demo aparece aquí, como en la app: copiar, guardar o
+           exportar desde el editor deja su miniatura. -->
+      <div class="ajustes historial" id="s-his" hidden>
+        <div class="his-cab">
+          <div class="his-filtros" id="his-filtros">
+            <button class="viva" data-filtro="todo">全部</button><button data-filtro="foto">截图</button><button data-filtro="video">视频</button>
+          </div>
+          <button class="his-carpeta"><svg><use href="#i-folder-open"/></svg><span>打开截图文件夹</span></button>
+        </div>
+        <div class="his-vacio" id="his-vacio">
+          <b>还没有保存任何内容</b>
+          <span>你保存的截图和导出的视频会显示在这里，最新的在前。</span>
+        </div>
+        <div class="his-rejilla" id="his-rejilla"></div>
+      </div>
+
+      <!-- ===== Teclas de Windows ===== -->
+      <div class="ajustes" id="s-tec" hidden>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Windows 的截图快捷键</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-keyboard"/></svg><span><span>Print Screen</span><small>现在按它会打开截图工具</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-app-window"/></svg><span><span>Win + Shift + S</span><small>代价是失去 Win+S 搜索</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>截图工具</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-scissors"/></svg><span><span>截图工具</span><small>只有卸载，它才会彻底安静</small></span></span>
+              <span class="botoncitos"><button>查看方法</button><button>卸载</button></span></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== La app ===== -->
+      <div class="ajustes" id="s-app" hidden>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>文件</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-folder-open"/></svg><span><span>保存位置</span><small>C:\Users\yo\Pictures\winshotx</small></span></span>
+              <span class="botoncitos"><button>打开</button><button>更改</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-hard-drive"/></svg><span><span>录制缓存</span><small>空</small></span></span>
+              <span class="botoncitos"><button disabled>清空</button></span></div>
+          </section>
+          <section class="tarjeta">
+            <h3>winshotx</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-book-open"/></svg><span><span>欢迎</span></span></span>
+              <span class="botoncitos"><button>再次查看</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-compass"/></svg><span><span>设置导览</span><small>共七站，每个分区一站</small></span></span>
+              <span class="botoncitos"><button>开始</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-power"/></svg><span><span>开机启动</span></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>外观</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-palette"/></svg><span><span>主题</span></span></span>
+              <div class="segmentado ajustado"><button>自动</button><button>浅色</button><button class="viva">深色</button></div>
+            </div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-languages"/></svg><span><span>语言</span></span></span>
+              <div class="segmentado cinco"><button>自动</button><button class="viva">西班牙语</button><button>英语</button><button>中文</button><button>Русский</button></div>
+            </div>
+          </section>
+          <section class="tarjeta">
+            <h3>关于</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.6</b></span><small>winshotx.com</small></span></span>
+              <span class="botoncitos"><button>官网</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-coffee"/></svg><span><span>请我喝杯咖啡</span><small>buymeacoffee.com/munito</small></span></span>
+              <span class="botoncitos"><button>请一杯</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila" viewBox="0 0 16 16"><use href="#i-github"/></svg><span><span>代码与问题反馈</span><small>开源，MIT 许可</small></span></span>
+              <span class="botoncitos"><button>代码</button><button>反馈问题</button></span></div>
+          </section>
+        </div>
+      </div>
+
+      <svg class="marca-agua" aria-hidden="true"><use href="#marca-gris"/></svg>
+
+      <!-- La barra de abajo: lo que se toca a menudo, en cualquier pestaña. -->
+      <footer class="barra-set">
+        <span class="mini-seg tema">
+          <button aria-label="自动主题"><svg><use href="#i-monitor"/></svg></button>
+          <button aria-label="浅色主题"><svg><use href="#i-sun"/></svg></button>
+          <button class="viva" aria-label="深色主题"><svg><use href="#i-moon"/></svg></button>
+        </span>
+        <span class="mini-seg">
+          <button>自动</button><button class="viva">ES</button><button>EN</button><button>中</button>
+        </span>
+        <span class="mini-etiqueta">松开时</span>
+        <span class="mini-seg" id="mini-soltar">
+          <button class="viva">工具栏</button><button>复制</button>
+        </span>
+        <button class="mini-boton"><svg><use href="#i-compass"/></svg> 导览</button>
+        <span class="barra-set-derecha">
+          <button class="mini-boton"><svg><use href="#i-coffee"/></svg> <span>支持</span></button>
+          <span class="al-dia"><svg><use href="#i-check"/></svg> <span>已是最新</span></span>
+        </span>
+      </footer>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- Debajo de la demo, solo en el móvil: verla en grande y que se ve mejor en el ordenador. -->
+    <div class="demo-movil">
+      <button type="button" class="btn uno" data-capa="abrir"><svg aria-hidden="true"><use href="#i-maximize"/></svg><span>全屏</span></button>
+      <p>在电脑上体验这个演示，效果更好。</p>
+    </div>
+
+    <p class="aviso" id="aviso" aria-live="polite"><svg width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
+    <p class="capa-gira">把手机横过来，画面更大。</p>
+  </div>
+</section>
+
+<!-- ======================= lo que es de verdad ======================= -->
+<section class="pruebas" aria-label="数据一览">
+  <div class="env">
+    <div class="prueba"><b>3,000+</b><span>仅 GitHub 一处的下载量</span></div>
+    <div class="prueba"><b>winget</b><span>和 <a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a>，都能直接安装</span></div>
+    <div class="prueba"><b>3.09 MB</b><span>整个安装包就这么大，没有任何捆绑</span></div>
+    <div class="prueba"><b>MIT</b><span>开源，全部代码公开可查</span></div>
+  </div>
+</section>
+
+<!-- ======================= capturar, grabar y editar ======================= -->
+<!-- Un paso cada 260 px de rueda (GUSTOS, 8: «por cada 2 o 3 scroll ya pasar a la siguiente
+     fase»). En el móvil, los tres seguidos, cada uno con su foto. -->
+<section id="funciones" class="momentos">
+  <div class="momentos-pista" id="momentos-pista">
+    <div class="env momentos-pegado">
+      <div class="momentos-izq">
+        <div class="pasos-momento" id="pasos-momento" role="tablist" aria-label="功能">
+          <button data-i="0" aria-current="step">截图</button>
+          <button data-i="1">录屏</button>
+          <button data-i="2">编辑</button>
+        </div>
+        <div class="momentos-textos">
+          <article class="momento activo" data-i="0">
+            <svg class="ico-suelto" aria-hidden="true"><use href="#i-camera"/></svg>
+            <h2>截图精确到像素</h2>
+            <p>按下快捷键，屏幕随即冻结，你在一张静止的画面上框选，选的时候什么都不会动。</p>
+            <ul class="lista">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>6 倍放大镜，准确显示颜色值</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>点一下，截下整个窗口</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>长页面自动滚动，一张图截完</span></li>
+            </ul>
+            <img class="foto foto-movil" src="../img/capturar-zh.webp?v=d764cc05" width="1140" height="720" loading="lazy" alt="winshotx 在冻结的屏幕上框选，旁边的工具栏可以复制、保存或编辑">
+          </article>
+          <article class="momento" data-i="1">
+            <svg class="ico-suelto" aria-hidden="true"><use href="#i-video"/></svg>
+            <h2>录下正在发生的一切</h2>
+            <p>把一块区域、一个窗口或整个屏幕录成 MP4 或 GIF，需要时还能加上你的声音和摄像头。</p>
+            <ul class="lista">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>电脑声音和麦克风，各占一条音轨</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>摄像头画面可以是圆形，圆角大小也随你调</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>按一个键，留下最近 30 秒</span></li>
+            </ul>
+            <img class="foto foto-movil" src="../img/grabar-zh.webp?v=2184768f" width="1140" height="720" loading="lazy" alt="选好一块要录成视频的区域，旁边是红色的录制按钮">
+          </article>
+          <article class="momento" data-i="2">
+            <svg class="ico-suelto" aria-hidden="true"><use href="#i-pencil"/></svg>
+            <h2>修一修，就拿得出手</h2>
+            <p>在编辑器的时间轴上剪辑，再加上背景、圆角和阴影，都不用离开这个窗口。</p>
+            <ul class="lista">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>缩放可以手动添加，也可以每次点击自动放大</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>剪掉中间一段，加速拖沓的部分</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>一键遮盖邮箱、银行卡号和银行账号</span></li>
+            </ul>
+            <img class="foto foto-movil" src="../img/editor-zh.webp?v=0f605f55" width="1280" height="800" loading="lazy" alt="winshotx 编辑器，图片加上了「录屏效果」里的背景、圆角和阴影">
+          </article>
+        </div>
+      </div>
+      <div class="momentos-fotos" aria-hidden="true">
+        <img class="foto activa" src="../img/capturar-zh.webp?v=d764cc05" width="1140" height="720" loading="lazy" alt="">
+        <img class="foto" src="../img/grabar-zh.webp?v=2184768f" width="1140" height="720" loading="lazy" alt="">
+        <img class="foto" src="../img/editor-zh.webp?v=0f605f55" width="1280" height="800" loading="lazy" alt="">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= para agentes de IA ======================= -->
+<section id="agentes" class="seccion agentes">
+  <div class="env">
+    <div>
+      <svg class="ico-suelto" aria-hidden="true"><use href="#i-terminal"/></svg>
+      <h2 style="margin-top:18px">你的 AI 智能体也能录屏</h2>
+      <p>Claude Code、Codex 或 Cursor 都能用 winshotx 录屏、停止、导出视频，也能截图：一条命令，或者接上它的 MCP 服务器，就能搞定。录制期间，屏幕上照样会显示边框。</p>
+      <div class="fan suelta" style="--giro:-3deg"><p>智能体负责录演示。<b>你去喝杯咖啡。</b></p></div>
+      <div class="botones"><a class="btn dos" href="docs/#agentes">如何接入</a></div>
+    </div>
+    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=be9ac78e): por eso es un grupo y no
+         una imagen, y cada línea `.orden` va suelta, sin su «PS>», que no se escribe. -->
+    <div class="terminal" role="group" aria-label="终端里的 winshotx 命令，供 AI 智能体使用">
+      <div class="terminal-barra"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="com"># 只需一次：添加到 Claude Code</span>
+<span class="orden"><span class="ps">PS&gt;</span> claude mcp add --scope user winshotx -- "$env:LOCALAPPDATA\winshotx\winshotx.exe" mcp</span>
+<span class="com aparte"># 或者在任意终端里</span>
+<span class="orden"><span class="ps">PS&gt;</span> winshotx agent record --screen 0 --max-seconds 20</span>
+<span class="orden"><span class="ps">PS&gt;</span> winshotx agent stop</span>
+<span class="ok">{"ok":true,"session":"3f9c0a1b2d", ...}</span>
+<span class="orden"><span class="ps">PS&gt;</span> winshotx agent export 3f9c0a1b2d --out demo.mp4 --zoom-on-clicks 0.5</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= novedades ======================= -->
+<section id="novedades" class="seccion novedades-inicio">
+  <div class="env">
+    <div class="cabeza-seccion">
+      <h2>最近更新</h2>
+      <p class="entradilla">在应用里就能自动更新。下面是最近三个版本。</p>
+    </div>
+    <!-- novedades:desde (lo escribe generar-novedades.mjs a partir de versiones.json) -->
+    <div class="novedades-portada">
+      <article class="novedad">
+        <p class="cuando">版本 0.6.5 至 0.6.6 · 2026 年 12 月 26 日</p>
+        <h3><a href="changelog/#v0-6-6">屏幕不再变黑，「最近几秒」占用的空间大幅减少</a></h3>
+        <p><b>截图时屏幕不再变黑。</b>以前开着放大镜时，如果刚好在移动鼠标的瞬间关闭截图，这块屏幕之后每次截图都会是黑的，按 Esc 也退不出去，只能重启 winshotx。现在，即使截图界面因为别的原因停止响应，也会自动重建。</p>
+      </article>
+      <article class="novedad">
+        <p class="cuando">版本 0.6.4 至 0.6.5 · 2026 年 12 月 21 日</p>
+        <h3><a href="changelog/#v0-6-5">待机更省内存，快捷键适配任意键盘布局</a></h3>
+        <p><b>winshotx 待机时占用的内存少了很多。</b>为了让快捷键按下即开，它会提前备好几个页面；现在截图关闭几秒后，这些页面会转入低内存模式，按下快捷键时再唤醒。三块屏幕时，内存从约 232 MB 降到约 35 MB，快捷键的速度不变。</p>
+      </article>
+      <article class="novedad">
+        <p class="cuando">版本 0.6.3 至 0.6.4 · 2026 年 12 月 18 日</p>
+        <h3><a href="changelog/#v0-6-4">支持俄语，Ctrl+C 复制图片，编辑器颜色更多</a></h3>
+        <p><b>winshotx 有俄语版了</b>（#25），从设置到编辑器全部翻译。Windows 是俄语时会自动启用。现在一共四种语言，设置底栏里的语言选项也改成了下拉列表。</p>
+      </article>
+    </div>
+    <!-- novedades:hasta -->
+    <div class="novedades-mas"><a class="btn dos" href="changelog/">所有版本</a></div>
+  </div>
+</section>
+
+<!-- ======================= preguntas ======================= -->
+<section id="preguntas" class="seccion preguntas">
+  <div class="env">
+    <div class="lateral">
+      <h2>大家真正<wbr>关心的问题</h2>
+      <p class="entradilla">没找到你的问题？在 GitHub 上提个 issue，我会回答，并补充到这里。</p>
+      <div class="botones"><a class="btn dos" href="https://github.com/Mun1to/winshotx/issues" rel="noopener">去 GitHub 提问</a></div>
+    </div>
+    <div class="faq">
+      <details>
+        <summary><h3>winshotx 免费吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>免费，全部功能都免费。它是 MIT 许可的开源软件：完整代码就在 GitHub 上，没有使用期限，也没有付费才能解锁的功能。</p></div>
+      </details>
+      <details>
+        <summary><h3>需要账号或联网吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>不需要。它不要求注册账号，不往任何云端发送内容，离线也能用；只有检查新版本时才会联网。</p></div>
+      </details>
+      <details>
+        <summary><h3>支持哪些系统？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Windows 10（1903 或更高版本）、Windows 11，从 0.6.0 版起还支持 Linux（X11，或 Wayland 上的 GNOME）：Debian 和 Ubuntu 用 .deb，Fedora 用 .rpm，其他发行版用 AppImage，但 AppImage 不能保存 MP4 视频。macOS 暂不支持。</p></div>
+      </details>
+      <details>
+        <summary><h3>应用支持哪些语言？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>西班牙语、英语、中文和俄语。默认跟随 Windows 的语言，也可以随时在「设置」里换成别的。所有标签、说明和欢迎页都有翻译。</p></div>
+      </details>
+      <details>
+        <summary><h3>怎么安装和更新？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>安装包 3.09 MB，只装到你的用户目录，不动系统，所以 Windows 不会要求管理员权限。在应用里点一个按钮就能更新，每次下载的文件都带签名，验证通过才会安装。</p></div>
+      </details>
+      <details>
+        <summary><h3>能用 winget 安装吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>可以。它已收录在官方的 winget-pkgs 目录里：<code>winget install Mun1to.winshotx</code> 安装，<code>winget upgrade Mun1to.winshotx</code> 更新。新版本要过几个小时才会出现在目录里，在那之前，应用可以在「设置」里自行更新。</p></div>
+      </details>
+      <details>
+        <summary><h3>Microsoft Store 里有吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>有，2026 年 9 月 7 日起上架：<a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">apps.microsoft.com</a>。是同一个应用，只不过那里的安装包由 Microsoft 签名，更新也由 Store 负责，所以应用自带的更新功能不会插手。从本页下载安装包，或者用 winget 安装，得到的东西完全一样。</p></div>
+      </details>
+      <details>
+        <summary><h3>能截什么、录什么？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p><a href="screenshot/">一块区域、一个窗口或整个屏幕</a>都能截，长页面会自动滚动截完；<a href="screen-recorder/">视频</a>和 <a href="screen-to-gif/">GIF</a> 可选 15、30 或 60 fps，电脑声音和麦克风分轨录制，需要的话还能加上摄像头；没按录制，也能留下最近 15、30 或 60 秒。编辑器里，缩放可以手动添加，也可以每次点击自动放大；背景可以用自己的，还有圆角和阴影、时间轴剪辑、十种标注工具、马赛克，以及一键遮盖个人信息。</p></div>
+      </details>
+      <details>
+        <summary><h3>AI 智能体能用它吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>能。Claude Code、Codex、Cursor，或任何会用终端的智能体，都可以用 <code>winshotx agent</code> 命令录制、停止、导出和截图；支持 MCP 的，用 <code>winshotx mcp</code> 就能把它当服务器接入。录制期间，屏幕上照样会显示边框。</p></div>
+      </details>
+      <details>
+        <summary><h3>和 Windows 的截图工具比，它还缺什么？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>缺两样。一是它不是系统自带的，得自己安装；二是它只支持四种语言：西班牙语、英语、中文和俄语，而 Windows 自带的那个什么语言都支持。逐项对比就在下面，winshotx 输在哪里也写了。</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= la comparativa, abajo del todo ======================= -->
+<!-- La escribe generar-comparativa.mjs desde comparativa.mjs: no se toca a mano. Las cifras de
+     la pestaña de Recortes son las medidas, en el mismo equipo con Windows 11, tres veces seguidas
+     y las dos arrancando desde cero; lo demás sale de la web oficial de cada una, con el enlace
+     debajo. -->
+<section id="comparativa" class="seccion comparativa">
+  <div class="env">
+    <div class="cabeza-seccion">
+      <h2>正面对比</h2>
+      <p class="entradilla">winshotx 能做而另外十款做不到的，以及它们比 winshotx 强的地方。速度和内存是实测，其余信息来自各家官网。</p>
+      <div class="fan suelta" style="--giro:3deg"><p>速度是 Windows 自带的 <b>8 倍</b>。随口一提。</p></div>
+    </div>
+
+    <p class="rival-pregunta" id="rival-pregunta">你现在用哪一款？</p>
+    <div class="pestanas rivales" role="radiogroup" aria-labelledby="rival-pregunta">
+      <label class="pestana"><input type="radio" name="rival" value="recortes" checked><span>截图工具</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="gamebar"><span>Game Bar</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="sharex"><span>ShareX</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="greenshot"><span>Greenshot</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="flameshot"><span>Flameshot</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="screentogif"><span>ScreenToGif</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="obs"><span>OBS</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="lightshot"><span>Lightshot</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="picpick"><span>PicPick</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="snagit"><span>Snagit</span></label>
+    </div>
+    <div class="frentes">
+      <div class="frente" id="frente-recortes">
+        <div class="medidas" id="medidas">
+          <div class="medida">
+            <div class="medida-num">114 ms</div>
+            <div class="medida-que">从按下快捷键到选区完整显示（三块屏幕）</div>
+            <div class="barras">
+              <div class="barra-medida nuestra"><span class="nombre">winshotx</span><span class="pista"><span class="llena" style="--largo:12.4%;--dura:114ms"></span></span><span class="cuanto">114 ms</span></div>
+              <div class="barra-medida"><span class="nombre">截图工具</span><span class="pista"><span class="llena" style="--largo:100%;--dura:920ms"></span></span><span class="cuanto">920 ms</span></div>
+            </div>
+          </div>
+          <div class="medida">
+            <div class="medida-num">33 MB</div>
+            <div class="medida-que">截图时的内存占用</div>
+            <div class="barras">
+              <div class="barra-medida nuestra"><span class="nombre">winshotx</span><span class="pista"><span class="llena" style="--largo:13%"></span></span><span class="cuanto">33 MB</span></div>
+              <div class="barra-medida"><span class="nombre">截图工具</span><span class="pista"><span class="llena" style="--largo:100%"></span></span><span class="cuanto">253 MB</span></div>
+            </div>
+          </div>
+          <div class="medida">
+            <div class="medida-num">31 MB</div>
+            <div class="medida-que">在托盘待命时的内存占用</div>
+            <div class="barras">
+              <div class="barra-medida nuestra"><span class="nombre">winshotx</span><span class="pista"><span class="llena" style="--largo:31.6%"></span></span><span class="cuanto">31 MB</span></div>
+              <div class="barra-medida"><span class="nombre">截图工具</span><span class="pista"><span class="llena" style="--largo:100%"></span></span><span class="cuanto">98 MB</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="fuentes">在同一台 Windows 11 电脑上实测，各跑三次，都是冷启动。选区已经显示在屏幕上，才停止计时。</p>
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num palabras">Windows 自带</div><div class="medida-que">截图工具</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>截图工具：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>截图工具：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>截图工具：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>截图工具：邮箱和电话</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>截图工具：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>把截图贴在所有窗口之上</b><span>截图工具：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>支持 Linux；自动滚动，截下整个长页面；录制 GIF；把摄像头画面叠在视频上；添加箭头、文字和编号步骤。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">截图工具赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-download"/></svg><div><b>Windows 自带</b><span>截图工具：是</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>截图工具：64 种语言；winshotx：4 种</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>识别图片中的文字；录制 MP4 视频；录制电脑声音和麦克风；截取区域。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="snipping-tool-alternative/">与截图工具对比</a></div>
+      </div>
+      <div class="frente" id="frente-gamebar">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num palabras">Windows 自带</div><div class="medida-que">Xbox Game Bar</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>Xbox Game Bar：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>Xbox Game Bar：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>Xbox Game Bar：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>Xbox Game Bar：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>把截图贴在所有窗口之上</b><span>Xbox Game Bar：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>支持 Linux</b><span>Xbox Game Bar：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>自动滚动，截下整个长页面；识别图片和视频中的文字；录制 GIF；把摄像头画面叠在视频上；添加箭头、文字和编号步骤；不需要账号；截取屏幕上的一块区域。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">Xbox Game Bar 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-download"/></svg><div><b>Windows 自带</b><span>Xbox Game Bar：是</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>Xbox Game Bar：63 种语言；winshotx：4 种</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>留下最近几秒，不用事先按录制；录制 MP4 视频；录制电脑声音和麦克风。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="xbox-game-bar-alternative/">与 Game Bar 对比</a></div>
+      </div>
+      <div class="frente" id="frente-sharex">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">145 MB</div><div class="medida-que">ShareX</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>ShareX：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>ShareX：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>ShareX：不支持，但有命令行</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>ShareX：不支持，需手动</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>ShareX：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>支持 Linux</b><span>ShareX：不支持</span></div></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="frente-sub">ShareX 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>ShareX：29 种语言；winshotx：4 种</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>上传截图并生成链接</b><span>ShareX：支持</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>把截图贴在所有窗口之上；自动滚动截长页面；识别图片中的文字；录制 GIF；叠加摄像头画面；录制 MP4 视频；录制电脑声音和麦克风；添加箭头、文字和编号步骤；截取区域。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="sharex-alternative/">与 ShareX 对比</a></div>
+      </div>
+      <div class="frente" id="frente-greenshot">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">4 MB</div><div class="medida-que">Greenshot</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>Greenshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>Greenshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>Greenshot：仅测试版支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>Greenshot：不支持，需手动</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>Greenshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>把截图贴在所有窗口之上</b><span>Greenshot：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>支持 Linux；自动滚动，截下整个长页面；录制 GIF；把摄像头画面叠在视频上；录制 MP4 视频；录制电脑声音和麦克风。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">Greenshot 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>Greenshot：39 种语言；winshotx：4 种</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>上传截图并生成链接</b><span>Greenshot：需要插件</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>识别图片中的文字；添加箭头、文字和编号步骤；截取区域。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="greenshot-alternative/">与 Greenshot 对比</a></div>
+      </div>
+      <div class="frente" id="frente-flameshot">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">19 MB</div><div class="medida-que">Flameshot</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>Flameshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>Flameshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>Flameshot：不支持，但有命令行</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>Flameshot：不支持，需手动</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>Flameshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-scroll"/></svg><div><b>自动滚动，截下整个长页面</b><span>Flameshot：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>识别图片和视频中的文字；录制 GIF；把摄像头画面叠在视频上；录制 MP4 视频；录制电脑声音和麦克风。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">Flameshot 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>Flameshot：43 种语言；winshotx：4 种</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>支持 Mac</b><span>Flameshot：支持</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>把截图贴在所有窗口之上；添加箭头、文字和编号步骤；截取区域；在 Linux 上运行。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="flameshot-alternative/">与 Flameshot 对比</a></div>
+      </div>
+      <div class="frente" id="frente-screentogif">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">75 MB</div><div class="medida-que">ScreenToGif</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>ScreenToGif：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>ScreenToGif：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>ScreenToGif：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>ScreenToGif：不支持，需手动</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>ScreenToGif：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>把截图贴在所有窗口之上</b><span>ScreenToGif：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>支持 Linux；自动滚动，截下整个长页面；识别图片和视频中的文字；把摄像头画面叠在视频上；添加箭头、文字和编号步骤；录制 MP4 视频；录制电脑声音和麦克风；截取屏幕上的一块区域。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">ScreenToGif 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>ScreenToGif：29 种语言；winshotx：4 种</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>上传截图并生成链接</b><span>ScreenToGif：支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-film"/></svg><div><b>逐帧编辑 GIF</b><span>ScreenToGif：支持</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>录制 GIF。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="screentogif-alternative/">与 ScreenToGif 对比</a></div>
+      </div>
+      <div class="frente" id="frente-obs">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">187 MB</div><div class="medida-que">OBS Studio</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>OBS Studio：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>OBS Studio：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>OBS Studio：不支持，但可通过 WebSocket 控制</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>OBS Studio：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>把截图贴在所有窗口之上</b><span>OBS Studio：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-scroll"/></svg><div><b>自动滚动，截下整个长页面</b><span>OBS Studio：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>识别图片和视频中的文字；录制 GIF；添加箭头、文字和编号步骤；截取屏幕上的一块区域。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">OBS Studio 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>OBS Studio：57 种语言；winshotx：4 种</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>支持 Mac</b><span>OBS Studio：支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-video"/></svg><div><b>直播推流</b><span>OBS Studio：支持</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>留下最近几秒，不用事先按录制；叠加摄像头画面；录制 MP4 视频；录制电脑声音和麦克风；在 Linux 上运行。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="obs-studio-alternative/">与 OBS 对比</a></div>
+      </div>
+      <div class="frente" id="frente-lightshot">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">2.4 MB</div><div class="medida-que">Lightshot</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>Lightshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>Lightshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>Lightshot：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>Lightshot：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>Lightshot：不能录屏</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>把截图贴在所有窗口之上</b><span>Lightshot：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>支持 Linux；自动滚动，截下整个长页面；识别图片和视频中的文字；录制 GIF；把摄像头画面叠在视频上；录制 MP4 视频；录制电脑声音和麦克风。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">Lightshot 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>支持 Mac</b><span>Lightshot：支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>上传截图并生成链接</b><span>Lightshot：会公开在 prnt.sc 上</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>截取区域。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="lightshot-alternative/">与 Lightshot 对比</a></div>
+      </div>
+      <div class="frente" id="frente-picpick">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">69 MB</div><div class="medida-que">PicPick</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-wallet"/></svg><div><b>免费，办公也能用</b><span>PicPick：仅限个人使用</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>PicPick：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>PicPick：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>PicPick：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>自动遮盖图片里的个人信息</b><span>PicPick：不支持，需手动</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>PicPick：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>把截图贴在所有窗口之上；支持 Linux；识别图片和视频中的文字。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">PicPick 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>PicPick：20 多种语言；winshotx：4 种</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>上传截图并生成链接</b><span>PicPick：支持</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>自动滚动截长页面；录制 GIF；叠加摄像头画面；录制 MP4 视频；录制电脑声音和麦克风；添加箭头、文字和编号步骤；截取区域。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="picpick-alternative/">与 PicPick 对比</a></div>
+      </div>
+      <div class="frente" id="frente-snagit">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3.09 MB</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">441 MB</div><div class="medida-que">Snagit</div></div>
+            <p class="frente-cifras-que">安装包大小。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">winshotx 赢在哪</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-wallet"/></svg><div><b>免费，办公也能用</b><span>Snagit：按年订阅</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>视频缩放跟着点击走，还能加背景</b><span>Snagit：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>自动遮盖视频里的个人信息</b><span>Snagit：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>可由 AI 智能体操控</b><span>Snagit：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>不用事先按录制，也能留下最近几秒</b><span>Snagit：不支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>把截图贴在所有窗口之上</b><span>Snagit：不支持</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>此外：</b>支持 Linux，不需要账号。</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">Snagit 赢在哪</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>支持更多语言</b><span>Snagit：6 种语言；winshotx：4 种</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>支持 Mac</b><span>Snagit：支持</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>上传截图并生成链接</b><span>Snagit：支持</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>两者都能：</b>自动遮盖图片里的个人信息；自动滚动截长页面；识别图片中的文字；录制 GIF；叠加摄像头画面；录制 MP4 视频；录制电脑声音和麦克风；添加箭头、文字和编号步骤；截取区域。</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="snagit-alternative/">与 Snagit 对比</a></div>
+      </div>
+    </div>
+    <p class="fuentes">以上内容于 2026 年 11 月 15 日逐一核对过各家的官网、帮助页面和更新说明：<a href="https://support.microsoft.com/en-us/windows/use-snipping-tool-to-capture-screenshots-00246869-1843-655f-f220-97299b865f6b" rel="noopener">截图工具</a>、<a href="https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-record-your-screen-with-xbox-game-bar" rel="noopener">Xbox Game Bar</a>、<a href="https://getsharex.com/changelog" rel="noopener">ShareX 22.4</a>、<a href="https://getgreenshot.org/help/" rel="noopener">Greenshot 1.3</a>、<a href="https://flameshot.org/" rel="noopener">Flameshot 15</a>、<a href="https://github.com/NickeManarin/ScreenToGif/releases/tag/2.43.2" rel="noopener">ScreenToGif 2.43</a>、<a href="https://obsproject.com/kb/" rel="noopener">OBS Studio 33</a>、<a href="https://app.prntscr.com/en/learnmore.html" rel="noopener">Lightshot</a>、<a href="https://picpick.app/en/features/" rel="noopener">PicPick 7.6</a>、<a href="https://www.techsmith.com/snagit/features/" rel="noopener">Snagit 2027</a>。「不支持」是指它的官方资料里都没有提到；ScreenToGif 用的是作者现在称为旧版的那个版本。如果有什么变了，<a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">告诉我</a>，我会改正。</p>
+  </div>
+</section>
+
+<!-- ======================= el cierre ======================= -->
+<section class="seccion cierre">
+  <div class="env centrado">
+    <h2>点两下，就装好了</h2>
+    <p class="entradilla">安装包只装到你的用户目录，不动系统，所以 Windows 不会要求管理员权限。以后在应用里点一个按钮就能更新。</p>
+    <div class="botones">
+      <a class="btn uno" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载 winshotx</span></a>
+      <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener">查看代码</a>
+      <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
+    </div>
+    <p class="letra-chica">winshotx 免费，也没有付费版：如果它帮你省了时间，请我喝杯咖啡就是支持它的唯一方式。</p>
+    <!-- Las dos notas que estaban arriba hasta el 26-dic, donde se decide la descarga. -->
+    <div class="fans fans-cierre">
+      <div class="fan" style="--giro:-4deg"><p>真免费：<b>不是试用 7 天</b>，也不用订阅。</p></div>
+      <div class="fan" style="--giro:3deg"><p><b>无需账号。</b>连邮箱都不问你要。</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>没有账号，没有云端，没有套路</h2>
+        <p>Windows 和 Linux 上的截图与录屏工具，免费开源。</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">实用教程</h2>
+        <ul>
+          <li><a href="screen-recorder/">录制屏幕</a></li>
+          <li><a href="screenshot/">截取屏幕</a></li>
+          <li><a href="screen-to-gif/">录制 GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">产品</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">下载 Windows 版</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">下载 Linux 版</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">便携版</a></li>
+          <li><a href="changelog/">更新日志</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">帮助</h2>
+        <ul>
+          <li><a href="docs/">使用指南</a></li>
+          <li><a href="#preguntas">常见问题</a></li>
+          <li><a href="support/">技术支持</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">反馈问题</a></li>
+          <li><a href="docs/#agentes">接入 AI 智能体</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">可替代的软件</h2>
+        <ul>
+          <li><a href="snipping-tool-alternative/">截图工具</a></li>
+          <li><a href="xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="sharex-alternative/">ShareX</a></li>
+          <li><a href="greenshot-alternative/">Greenshot</a></li>
+          <li><a href="flameshot-alternative/">Flameshot</a></li>
+          <li><a href="screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="obs-studio-alternative/">OBS</a></li>
+          <li><a href="lightshot-alternative/">Lightshot</a></li>
+          <li><a href="picpick-alternative/">PicPick</a></li>
+          <li><a href="snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="./" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · 由 <a href="https://munito.dev">Munir Torres</a> 制作</span>
+      <span class="pie-legal">
+        <a href="privacy/">隐私</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT 许可</a>
+        <a class="valvula sin-mov" href="?motion=off">减少动画</a><a class="valvula con-mov" href="./">开启全部动画</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../cruceta.js?v=a40756ff"></script>
+<script src="../leer.js?v=be9ac78e"></script>
+<script>window.FRASES_DEMO = {"raton":{"pistaSel":"这可不是视频：<b>在下面的屏幕上拖一下试试</b>，就像在你自己的屏幕上那样。","pistaFantasma":"框选就是这样。<b>轮到你了</b>：在任意位置拖一下，或者点铅笔编辑。","pistaHay":"可以复制、保存、贴图，或点<b>铅笔</b>在编辑器里打开。按 <kbd>V</kbd> 和 <kbd>G</kbd> 切换到视频和 GIF。","pistaGrabar":"现在点<b>录制</b>，在区域里移动鼠标，随便点几下：这些都会录进视频。","pistaGrabando":"正在录制：在边框里<b>移动鼠标，点几下</b>。","pistaEdiVideo":"点一下<b>播放</b>，在下面的轨道上加个缩放，换个背景，或者直接在画面上画。","pistaEdiFoto":"用上方的标注工具画几笔，换个背景，然后<b>保存</b>。","pistaSet":"真实的设置界面，五个分区都在。你在演示里保存的内容会出现在<b>历史记录</b>里。","teQuedasCon":"保留 {trozo}，共 {total}","arrastra":"拖动蓝色边缘即可剪辑","principio":"起点：拖动即可剪辑（I 键）","final":"终点：拖动即可剪辑（O 键）","quitarZoom":"删除这个缩放","reproducir":"播放","pausar":"暂停","paraMp4":"带声音的视频，在哪里都能打开。","paraGif":"自动循环播放，没有声音。适合粘贴到聊天里。","paraPng":"原样保存图片，画质无损。","paraJpg":"同一张图片，文件小得多。","paraPngVideo":"只保存你正在看的这一帧，画质无损。","paraJpgVideo":"只保存你正在看的这一帧，文件小得多。","guardado":"已保存","copiado":"已复制","abrirCarpeta":"打开文件夹","copiada":"已复制到剪贴板 · {m} px。想贴哪里就贴哪里。","noCopia":"在应用里会直接进剪贴板；在网页上，浏览器不允许复制图片。","guardada":"已保存 · {m} px。就在你的下载文件夹里。","guardadaApp":"已保存到 Pictures\\winshotx · {m} px","texto":"在应用里，按 T 会用 Windows 自带的文字识别读取图片中的文字，并帮你复制好。","anclada":"已贴在所有窗口之上。可以拖动，点 X 关闭。","scroll":"用滚动截图时，应用会自动往下滚动窗口，把整个页面拼成一张长图。","soltarBarra":"松开鼠标后弹出工具栏，和现在一样。","soltarCopia":"松开鼠标后，截图自动复制。设置里也有同样的开关。","pantallaFoto":"已截取整个屏幕 · {m} px","cartelFoto":"或点击截取整个屏幕","cartelVideo":"或点击录制整个屏幕","cartelGif":"或点击将整个屏幕录制为 GIF","grabarVideo":"录制视频","grabarGif":"录制 GIF","tapar":"这张图里没有邮箱、电话、银行卡或西班牙身份证号：没什么要遮的。","copiarTexto":"在应用里，这会用 Windows 自带的文字识别读取文字并复制。","acelerar":"这段录制里没人打字：这个功能用来加速你打字的片段。","fondoArchivo":"在应用里，可以在这里选择你自己的图片、视频或颜色。","estilo":"在应用里，这会把背景、圆角和指针存成一个有名字的样式，下次录制直接用。","encuadrar":"在图片上拖动，只保留其中一块。","escribe":"在此输入","exportar":"导出","bloqueada":"锁定比例","libre":"自由比例","nombreFoto":"截图","nombreVideo":"录屏","cerrar":"关闭","sinZoom":"不缩放","verGrande":"全屏查看演示"},"dedo":{"pistaSel":"这可不是视频：<b>用手指在屏幕上拖一下试试</b>，就像在自己电脑上用鼠标那样。","pistaHay":"可以复制、保存、贴图，或点<b>铅笔</b>在编辑器里打开。在上方可以切换到视频和 GIF。","pistaGrabar":"现在点<b>录制</b>，用手指在区域里拖动，随便点几下：这些都会录进视频。","pistaGrabando":"正在录制：在边框里<b>拖动手指，点几下</b>。"}};</script>
+<script src="../demo.js?v=071153f9"></script>
+</body>
+</html>

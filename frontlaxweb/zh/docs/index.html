@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>winshotx 使用指南 · 快捷键、录制与导出</title>
+<meta name="description" content="winshotx 怎么用：安装、快捷键、带放大镜的区域截图、录制 GIF 和 MP4、带时间轴和录屏效果的编辑器、导出与设置。">
+<link rel="canonical" href="https://winshotx.com/zh/docs/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/docs/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/docs/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/docs/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/docs/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:url" content="https://winshotx.com/zh/docs/">
+<meta property="og:title" content="winshotx 使用指南">
+<meta property="og:description" content="安装、快捷键、区域截图、录制 GIF 和 MP4、带录屏效果的编辑器，以及导出。">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx 114 毫秒，Windows 截图工具 920 毫秒">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="winshotx 使用指南">
+<meta name="twitter:description" content="安装、快捷键、区域截图、录制 GIF 和 MP4、编辑器和导出。">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script>
+// El dial de movimiento de la casa, igual que en la portada (ver index.html): sin él, el
+// enlace «Menos animaciones» del pie no hacía nada en esta página.
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+})();
+</script>
+<link rel="stylesheet" href="../../estilos.css?v=78e88366">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "winshotx", "item": "https://winshotx.com/zh/" },
+    { "@type": "ListItem", "position": 2, "name": "使用指南", "item": "https://winshotx.com/zh/docs/" }
+  ]
+}
+</script>
+<script type="application/ld+json" data-faq>
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-Hans",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "在 Windows 上怎么把屏幕录成 GIF？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按 Ctrl+Shift+5，拖动选出区域，再按一次停止。编辑器会载入每一帧，再由导出面板生成 GIF。不需要安装 FFmpeg。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "它是 Windows 截图工具的免费替代品吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是的，MIT 许可，开源。在同一台电脑上实测：三块屏幕时，按下快捷键 114 毫秒后选区就完整显示（指鼠标所在的那块，另外两块在 233 毫秒内），Windows 自带的要 920 毫秒；内存占用 33 MB，对方是 253 MB。Windows 自带的仍有两点占优：系统预装，而且 Windows 有的语言它都支持。自动遮盖个人信息，winshotx 从 0.3.0 开始就能做到，而且用的是马赛克，会把像素彻底销毁，而不是模糊了事。这些在首页的对比里都逐项写明了。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "它会把我的截图上传到哪里吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。没有账号，没有遥测，没有上传。唯一的联网请求是去 GitHub 看有没有新版本，而 Microsoft Store 版连这个都没有。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "可以更改快捷键吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以，在设置里。点一下输入框，按下你想要的组合键。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能用 Print Screen 键截图吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以。设置 → Windows 快捷键里有一个开关，会把这个键从截图工具手中接过来交给 winshotx，第一次打开应用时也会问你。它会关掉 Windows 里把该键分给截图工具的那项设置；以后你关闭这个开关，一切就恢复原样。Win+Shift+S 则是另一回事：Windows 会抢在所有程序之前处理它。它有单独的开关，也有代价，下一个问题里会讲。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎样让 Win+Shift+S 不再打开 Windows 截图工具？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "用设置 → Windows 快捷键里的接管 Win+Shift+S 开关。这个组合键在任何程序看到之前就被 Windows 处理了，所以快捷键、键盘钩子、系统策略都抢不到它；唯一管用的办法，是在 Windows 键的快捷键里关掉 S。这有代价，拨动开关之前它就会告诉你：那份名单按字母登记，而不是按组合键，所以 Win+S 搜索也会一起失效。点「应用」按钮会重启资源管理器，让改动生效；关掉开关，一切恢复原样。单独做成一个开关是有意的：接管 Print Screen 没有任何代价，谁也不该因此白白丢掉搜索。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎么把 GIF 粘贴到 Slack 或 Discord？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "用导出面板里的复制。PNG 以图片的形式进剪贴板，JPG、GIF 和 MP4 则同时以文件和路径文字的形式进剪贴板：可以直接粘贴到 Slack、Discord 或文件资源管理器，粘贴到文本框里则是路径。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "需要管理员权限吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要。它只为当前用户安装，所以管理员权限窗口根本不会出现。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支持 macOS 或 Linux 吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Linux 支持，从 0.6.0 版开始：需要 X11 或 Wayland 上的 GNOME，提供 .deb、.rpm 和 AppImage，其中 AppImage 不能保存 MP4 视频。macOS 暂不支持。"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+<symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="../" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="../#funciones">功能</a>
+      <a href="../#demo">试一试</a>
+      <a href="../#comparativa">对比</a>
+      <a class="aqui" aria-current="page" href="../docs/">使用指南</a>
+      <a href="../changelog/">更新日志</a>
+      <a href="../support/">技术支持</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="语言: 中文"><span lang="zh-Hans">中文</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../../docs/" hreflang="es" lang="es">Español</a>
+          <a href="../../en/docs/" hreflang="en" lang="en">English</a>
+          <a href="../../zh/docs/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+          <a href="../../ru/docs/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>菜单</span></summary>
+        <div class="menu-panel">
+          <a href="../#funciones">功能</a>
+          <a href="../#demo">试一试</a>
+          <a href="../#comparativa">对比</a>
+          <a class="aqui" aria-current="page" href="../docs/">使用指南</a>
+          <a href="../changelog/">更新日志</a>
+          <a href="../support/">技术支持</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub 上的源代码</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<main class="leer">
+  <div class="env">
+    <header class="leer-cabeza">
+      <h1>winshotx 使用指南</h1>
+      <p class="entradilla">应用的全部功能，按你会用到的顺序来讲。特意只写成一页。</p>
+    </header>
+
+    <div class="leer-rejilla">
+      <nav class="leer-indice" aria-label="本页内容">
+        <a href="#instalar">安装</a>
+        <a href="#capturar">截图</a>
+        <a href="#grabar">录屏</a>
+        <a href="#editor">编辑器</a>
+        <a href="#exportar">导出</a>
+        <a href="#atajos-guia">快捷键</a>
+        <a href="#ajustes">设置</a>
+        <a href="#agentes">AI 智能体</a>
+        <a href="#preguntas">常见问题</a>
+      </nav>
+
+      <div class="texto">
+
+  <section id="instalar" class="con-foto">
+  <div>
+    <div data-demo="recorte">
+    <h2>安装</h2>
+    <p>下载安装包，打开就行。它只有 3.09 MB，只为当前用户安装，绝不会弹出管理员权限窗口。需要 Windows 10（1903 或更高版本）。</p>
+    <div class="botones">
+      <a class="btn uno" data-demo="boton" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">
+        <span>下载 Windows 版</span></a>
+      <a class="btn dos" href="https://github.com/Mun1to/winshotx/releases">所有版本</a>
+    </div>
+    </div>
+    <p class="tienda"><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener"><img class="insignia-clara" src="../../img/microsoft-store/zh-cn-light.svg" width="161" height="44" alt="从 Microsoft Store 下载"><img class="insignia-oscura" src="../../img/microsoft-store/zh-cn-dark.svg" width="161" height="44" alt="从 Microsoft Store 下载"></a></p>
+    <p>在 Linux 上，它支持 X11 和 Wayland 上的 GNOME。到 <a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">GitHub 的最新版本页</a>下载：Debian 和 Ubuntu 用 .deb，Fedora 用 .rpm，其他发行版用 AppImage。<b>AppImage 不能保存 MP4 视频</b>，只能保存 GIF、PNG 和 JPG：要 MP4，请用 .deb 或 .rpm。Linux 上有哪些不同，写在<a href="https://github.com/Mun1to/winshotx/blob/main/packaging/linux/README.md" rel="noopener">单独的页面</a>里（英文）。</p>
+    <p>它驻留在系统托盘里，没有自己的窗口。Windows 会把新图标藏起来，没看到的话，就到任务栏的 <code>^</code> 箭头后面找。</p>
+    <p>它会自动更新。有新版本时，<b>设置</b>的底栏会出现「立即更新」，点一下就会下载、安装并重启应用。每次下载的文件都带签名，安装之前先验证，被篡改的文件过不了关。</p>
+    <p>第一次启动时，欢迎页会自动打开，一共四步：快捷键、你喜欢怎样截图、是否让 <kbd>Print Screen</kbd> 键打开 winshotx 而不是 Windows 截图工具，以及是否开机启动。以后可以在<b>设置 → 帮助与 winshotx → 欢迎</b>里再看一遍。</p>
+  </div>
+    <figure><img src="../../img/bienvenida-zh.webp?v=9d4ac68f" width="900" height="723" alt="winshotx 的欢迎页，第一次启动时自动打开"></figure>
+  </section>
+
+  <section id="capturar" class="con-foto">
+  <div>
+    <h2>区域截图</h2>
+    <p>按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，屏幕随即冻结，拖动选出你要的部分。你看到的是一张冻结的画面，不是透明窗口，所以放大镜能精确到像素，底下也没有任何东西闪动。</p>
+    <ul class="lista">
+      <li><b>自动识别窗口。</b>移动鼠标但不拖动，下方的窗口会高亮；点一下就截下整个窗口，坐标分毫不差。</li>
+      <li><b>放大镜。</b>还没有选区时，一个 6 倍放大镜会跟着鼠标，显示下方像素的十六进制颜色值。想从屏幕上取色，这是最快的办法。</li>
+      <li><b>微调。</b>方向键每次把选区移动一个像素，加上 <kbd>Shift</kbd> 每次十个，加上 <kbd>Alt</kbd> 则改为调整大小。</li>
+      <li><b>多台显示器。</b>所有屏幕同时冻结，各按各的缩放比例；选区是 100 × 100，得到的文件就是 100 × 100 个真实像素。</li>
+      <li><b>直达编辑器。</b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> 截图方式一样，但松开鼠标就打开编辑器，跳过工具栏。适合截完还要加工的图。</li>
+    </ul>
+    <p>松开鼠标后会发生什么，取决于你在<b>设置 → 截图之后</b>里选的方式。两种方式用同一个快捷键，框选方法也一样。</p>
+    <ul class="lista">
+      <li><b>显示工具栏。</b>选区旁边会出现一条小工具栏：复制、保存、保存到…、编辑、贴图、复制文字、读取二维码，或按 <kbd>Esc</kbd> 取消。</li>
+      <li><b>自动复制。</b>什么都不会弹出：松开鼠标，图片就已经在剪贴板里，直接粘贴即可。点一下窗口，就复制整个窗口。</li>
+    </ul>
+    <p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span>要图片、视频还是 GIF，在框选之前选好：点顶部工具栏，或按 F、V、G。用录制快捷键打开时，已经是视频模式：松开鼠标，录制就开始。</span></p>
+  </div>
+    <figure><img src="../../img/capturar-zh.webp?v=d764cc05" width="1140" height="720" loading="lazy" alt="winshotx 在冻结的屏幕上框选，旁边的工具栏可以复制、保存或编辑"></figure>
+  </section>
+
+  <section id="grabar" class="con-foto">
+  <div>
+    <h2>录屏</h2>
+    <p>按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd>，拖动选出区域，再按一次同一个快捷键停止。录制期间，区域四周有一圈细边框，还有一条带计时的录制栏。</p>
+    <p>录制使用 Windows Graphics Capture，可选 15、30 或 60 fps，不会有悬浮层混进视频，处理器的负担也几乎为零。每一帧都写入磁盘上的无损缓存，所以录完还能逐帧编辑。</p>
+    <p>声音也能录：系统声音（扬声器播放的一切）和你的麦克风，各占一条音轨，在编辑器里分别调音量。两者在设置里各有开关，也可以只开一个。以 1× 以外的速度导出时没有声音，面板会提前告诉你：拉伸音轨又不改变音高，完全是另一个难题。</p>
+    <p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span><b>最近几秒。</b>开启后，winshotx 会一直录制并丢弃旧内容，所以不用事先按录制，按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> 就能留下最近 15、30 或 60 秒。屏幕、质量和流畅度由你选，它会提前告诉你最多占用多少磁盘。保存时，录制不会中断。</span></p>
+  </div>
+    <figure><img src="../../img/grabar-zh.webp?v=2184768f" width="1140" height="720" loading="lazy" alt="选好一块要录成视频的区域，旁边是红色的录制按钮"></figure>
+  </section>
+
+  <section id="editor" class="con-foto">
+  <div>
+    <h2>编辑器</h2>
+    <p>停止录制后，编辑器会打开整段内容：时间轴横贯窗口，拖动两端就能剪辑；右侧的「录屏效果」负责让它更好看。</p>
+    <ul class="lista">
+      <li><b>时间轴。</b>整段录制按时间铺满窗口宽度。点哪里就跳到哪里，也可以按住拖动浏览。</li>
+      <li><b>剪辑。</b>拖动两条蓝色边缘，留下想要的一段，拖动时预览会显示准确的剪切点；也可以按 <kbd>I</kbd> 和 <kbd>O</kbd> 在当前位置剪切。剪切精确到毫秒，画面静止的片段里也一样。</li>
+      <li><b>一键变竖屏。</b>点 9:16、4:5、1:1 或 16:9，就会放上该比例下最大的裁剪框，自动居中，拖到哪里比例都不变。显示器录下来的画面总是横的，所以要变成 9:16，就一定得裁剪画面。</li>
+      <li><b>只播放保留的部分。</b><kbd>Space</kbd> 从片段开头播放，到结尾就停；方向键逐帧移动。</li>
+      <li><b>尺寸。</b>宽和高默认锁定在一起，比例不会走样。还有 100%、75% 和 50% 三个按钮。</li>
+      <li><b>每次点击自动放大。</b>录制中的每次点击，镜头都会推近，推多近<em>录完之后</em>再决定：点击的位置在录制时就记下来了，调大、调小或去掉，都不用重录。镜头移动的速度也由你选：慢、正常或快。</li>
+      <li><b>圆圈、按键和指针。</b>点击的地方出现一个圆圈，刚按下的快捷键显示成一个小标签（只显示带修饰键的快捷键，单个按键绝不显示：没有哪个密码前面带着 Ctrl），指针按你要的大小绘制，平滑移动能消除手抖，静止时还可以隐藏。</li>
+      <li><b>背景、圆角和阴影。</b>八种内置背景，也可以用自己的（图片、桌面壁纸、视频或一种颜色），再加上周围留白、圆角和阴影，一边调，预览一边变。视频要放进幻灯片或帖子时正好用得上。</li>
+      <li><b>速度。</b>录好的内容可以调成 0.5×、2× 或 4×。教程里总有些什么都没发生的时段。</li>
+      <li><b>十一种标注工具。</b>箭头、曲线箭头、直线、矩形、椭圆、画笔、文字（直接在图片上输入）、高亮、编号步骤、聚光灯，以及会彻底销毁隐私数据的马赛克。不只是图片，视频上也能用。</li>
+      <li><b>手动缩放。</b>点击时间轴下方的轨道，就在那里加上一个缩放：可以拖动位置，拉动边缘改变长短，还能决定放大多少、要不要跟随鼠标。</li>
+      <li><b>遮盖个人信息。</b>一个按钮，找出邮箱、银行卡号、银行账号（IBAN），以及西班牙的电话号码和身份证号，全部打上马赛克，视频里也行。</li>
+      <li><b>声音和摄像头。</b>电脑声音和麦克风是两条独立的音轨，各有各的音量，如果录下来是无声的，它会提醒你；摄像头画面叠在上面，可以是圆形，圆角大小也随你调。<kbd>M</kbd> 让预览静音。</li>
+    </ul>
+  </div>
+    <figure><img src="../../img/editor-zh.webp?v=0f605f55" width="1280" height="800" loading="lazy" alt="winshotx 编辑器，图片加上了「录屏效果」里的背景、圆角和阴影"></figure>
+  </section>
+
+  <section id="exportar">
+    <h2>导出</h2>
+    <p>四种格式：静态图片用 PNG 和 JPG，要在聊天里循环播放用 GIF，再长一些的用 MP4。写入文件之前，面板就会显示预计大小。</p>
+    <div class="tabla"><table>
+      <thead><tr>
+        <th>格式</th>
+        <th>怎么生成</th>
+        <th>什么时候用</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row"><b>PNG</b></th>
+          <td>直接从冻结的画面上裁下来，无损。</td>
+          <td>一张静态图片、一份问题反馈、一个颜色。</td>
+        </tr>
+        <tr>
+          <th scope="row"><b>JPG</b></th>
+          <td>同一张图片，文件大小由质量滑块决定。</td>
+          <td>发到聊天里，或上传到限制文件大小的表单里的截图。</td>
+        </tr>
+        <tr>
+          <th scope="row"><b>GIF</b></th>
+          <td>纯 Rust 实现：全局调色板、Floyd-Steinberg 抖动，只写入前后两帧之间变化的矩形。</td>
+          <td>简短的界面操作片段。到处都能循环播放，不需要播放器。</td>
+        </tr>
+        <tr>
+          <th scope="row"><b>MP4</b></th>
+          <td>Media Foundation，硬件 H.264 编码。依赖体积为零。</td>
+          <td>超过几秒，或者画面动作较多的内容。</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p><b>保存</b>会把文件写入磁盘。<b>复制</b>会把它放进剪贴板：PNG 以图片的形式，JPG、GIF 和 MP4 则<b>同时有两种形式：文件本身，以及写成文字的路径</b>。在能拖放文件的地方（Slack、Discord、文件资源管理器），粘贴出来的是视频；在任何文本框里，粘贴出来的是路径。</p>
+    <p>如果你的 <code>PATH</code> 里刚好有 <code>ffmpeg</code>，面板还会多出一个最高质量的引擎。winshotx 从不下载它，也不附带它：没有它，上面说的一切照常工作。</p>
+  </section>
+
+  <section id="atajos-guia">
+    <h2>快捷键</h2>
+    <div class="tabla"><table>
+      <thead><tr><th>按键</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd></th><td>区域截图</td></tr>
+        <tr>
+          <th scope="row"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd></th><td>录制一块区域，再按一次停止</td></tr>
+        <tr>
+          <th scope="row"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd></th><td>留下最近几秒，前提是已开启「最近几秒」</td></tr>
+        <tr>
+          <th scope="row"><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></th><td>截图并直接打开编辑器</td></tr>
+        <tr>
+          <th scope="row"><kbd>Print Screen</kbd></th><td>区域截图，前提是已从截图工具手中接管该键</td></tr>
+
+        <tr>
+          <th scope="row"><kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>C</kbd></th><td>把选区复制到剪贴板</td></tr>
+        <tr>
+          <th scope="row"><kbd>Ctrl</kbd>+<kbd>S</kbd></th><td>保存选区</td></tr>
+        <tr>
+          <th scope="row"><kbd>E</kbd></th><td>在编辑器中打开选区</td></tr>
+        <tr>
+          <th scope="row"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></th><td>把选区保存到你选的位置</td></tr>
+        <tr>
+          <th scope="row"><kbd>A</kbd></th><td>把选区变成贴图：悬浮在所有窗口之上，留在原来的位置</td></tr>
+        <tr>
+          <th scope="row"><kbd>T</kbd></th><td>复制选区里的文字，由 Windows 自带的 OCR 识别</td></tr>
+        <tr>
+          <th scope="row"><kbd>C</kbd></th><td>复制鼠标下的颜色，也就是放大镜显示的那个</td></tr>
+        <tr>
+          <th scope="row"><kbd>R</kbd></th><td>在同一块区域重复上一次截图</td></tr>
+        <tr>
+          <th scope="row"><kbd>S</kbd></th><td>滚动截图：自动向下滚动页面，拼成一张图</td></tr>
+        <tr>
+          <th scope="row"><kbd>W</kbd></th><td>只录制鼠标下方的窗口</td></tr>
+        <tr>
+          <th scope="row"><kbd>F</kbd> / <kbd>V</kbd> / <kbd>G</kbd></th><td>在框选之前选择图片、视频或 GIF</td></tr>
+        <tr>
+          <th scope="row"><kbd>P</kbd> · <kbd>1</kbd>…<kbd>9</kbd></th><td>整个屏幕：每台显示器都会显示编号，按哪个数字就截哪一块</td></tr>
+        <tr>
+          <th scope="row"><kbd>0</kbd></th><td>一次截下所有屏幕，各在各的位置</td></tr>
+        <tr>
+          <th scope="row"><kbd>Ctrl</kbd>+<kbd>A</kbd></th><td>选中整台显示器</td></tr>
+        <tr>
+          <th scope="row"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></th><td>移动选区，<kbd>Shift</kbd> 每次十个像素，<kbd>Alt</kbd> 调整大小</td></tr>
+        <tr>
+          <th scope="row"><kbd>Esc</kbd></th><td>取消</td></tr>
+      </tbody>
+    </table></div>
+    <p>在编辑器里：拖动时间轴的蓝色边缘来剪辑，或按 <kbd>I</kbd> 和 <kbd>O</kbd> 在预览位置剪切；<kbd>Space</kbd> 播放，<kbd>C</kbd> 裁剪画面，方向键逐帧移动，<kbd>M</kbd> 让预览静音，<kbd>Ctrl</kbd>+<kbd>S</kbd> 按面板当前的设置导出，<kbd>Ctrl</kbd>+<kbd>C</kbd> 复制，<kbd>Esc</kbd> 关闭。</p>
+    <p>标注时：<kbd>1</kbd> 箭头，<kbd>2</kbd> 矩形，<kbd>3</kbd> 文字，<kbd>4</kbd> 高亮，<kbd>5</kbd> 编号步骤，<kbd>6</kbd> 马赛克。<kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销上一步，步骤会自动编号。</p>
+  </section>
+
+  <section id="ajustes" class="con-foto">
+  <div>
+    <h2>设置</h2>
+    <p>右键点击托盘图标，弹出的是 winshotx 自己的菜单：有「最近几秒」的开关，每项功能旁边都写着对应的快捷键。从那里进入<b>设置</b>。要改两个全局快捷键，点一下输入框，再按下新的组合键；如果已经被其他应用占用，输入框会变红并提示你。</p>
+    <p>下面有一个开关，可以把 <kbd>Print Screen</kbd> 键从截图工具手中接过来，并告诉你 Windows 是不是真的放手了。</p>
+    <p>一共八个分区，在左侧排成一列图标，没有什么藏在三层菜单底下。顶部有搜索框（<kbd>Ctrl</kbd>+<kbd>F</kbd>），输入名称就能直达任何设置：</p>
+    <ul class="lista">
+      <li><b>截图。</b>两个快捷键、截图前等待多久（不等待、3 秒或 5 秒）、截图瞬间隐藏桌面图标、鼠标指针和放大镜。</li>
+      <li><b>截图之后。</b>松开鼠标时发生什么、保存时是否同时复制、角落缩略图、快门声和截图背景。</li>
+      <li><b>录屏。</b>快捷键、缩放键、帧率、结束后打开编辑器、系统声音、麦克风、开始时的声音和摄像头。</li>
+      <li><b>最近几秒。</b>一直循环录制、自动丢掉旧内容的功能：是否开启、监视哪个屏幕、用哪个键保留、保留时长、质量和流畅度。</li>
+      <li><b>历史记录。</b>你保存过的截图和视频，最新的在前：可以再复制一次、在文件夹中显示，或移到回收站。</li>
+      <li><b>Windows 快捷键。</b>从截图工具手中接管 <kbd>Print Screen</kbd> 和 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>；想让截图工具彻底消失，也可以在这里卸载它。</li>
+      <li><b>应用。</b>保存位置、录制缓存、开机启动、主题（自动、浅色或深色）和语言（自动、西班牙语、英语、中文或俄语）。</li>
+      <li><b>帮助与 winshotx。</b>欢迎页、设置导览、版本号、「请我喝杯咖啡」和源代码。</li>
+    </ul>
+    <p>右侧的「效果预览」会把你正在调的设置直接画出来，不用试就知道结果。每个分区下方都有一条底栏，放着最常动的几项：主题、语言、松开后的操作、导览、更新和「支持」。</p>
+    <p>这些都可以在<a href="../#demo">首页的在线演示</a>里随便点，什么都不用安装。</p>
+  </div>
+    <figure><img src="../../img/ajustes-zh.webp?v=6e938127" width="900" height="723" loading="lazy" alt="winshotx 的设置，「截图」分区"></figure>
+  </section>
+
+  <section id="agentes">
+    <h2>接入 AI 智能体</h2>
+    <p>AI 智能体（Claude Code、Codex、Cursor，或任何支持 MCP 的智能体）可以自己使用 winshotx：<b>录屏、停止、导出成品 MP4 或 GIF，还有截图</b>，每个文件存到了哪里也会告诉它。全程不用人碰鼠标。</p>
+    <!-- La orden va en su propio bloque, que se copia con un clic (leer.js?v=be9ac78e): dentro de la
+         frase se partía en cuatro renglones en el móvil. -->
+    <p>要添加到 Claude Code，在 PowerShell 里运行：</p>
+    <p class="orden-bloque"><code>claude mcp add --scope user winshotx -- "$env:LOCALAPPDATA\winshotx\winshotx.exe" mcp</code></p>
+    <p>安装包和 winget 都会装到这个位置，除非你当时选了别的文件夹；如果用便携版，请换成你解压到的文件夹。</p>
+    <p>不用 MCP，任何脚本也能在终端里用 <code>winshotx.exe agent</code> 做同样的事：它会返回一行 JSON，告诉你结果如何、文件在哪里。</p>
+    <p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span><b>智能体启动的录制，看起来和你自己录的一模一样</b>，有边框，也有录制栏，屏幕是不是正在被录，你一眼就能看出来。而且除非智能体要求，它不会发出任何声音。</span></p>
+    <p><a href="https://github.com/Mun1to/winshotx/blob/main/docs/AGENTS-API.md">如何添加到各个智能体，以及全部命令</a>。</p>
+  </section>
+
+  <section id="preguntas">
+    <h2>大家真正<wbr>关心的问题</h2>
+    <div class="faq">
+      <details>
+        <summary><h3>在 Windows 上怎么把屏幕录成 GIF？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd>，拖动选出区域，再按一次停止。编辑器会载入每一帧，再由导出面板生成 GIF。不需要安装 FFmpeg。</p></div>
+      </details>
+      <details>
+        <summary><h3>它是 Windows 截图工具的免费替代品吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>是的，MIT 许可，开源。在同一台电脑上实测：三块屏幕时，按下快捷键 114 毫秒后选区就完整显示（指鼠标所在的那块，另外两块在 233 毫秒内），Windows 自带的要 920 毫秒；内存占用 33 MB，对方是 253 MB。Windows 自带的仍有两点占优：系统预装，而且 Windows 有的语言它都支持。自动遮盖个人信息，winshotx 从 0.3.0 开始就能做到，而且用的是马赛克，会把像素彻底销毁，而不是模糊了事。这些在首页的对比里都逐项写明了。</p></div>
+      </details>
+      <details>
+        <summary><h3>它会把我的截图上传到哪里吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>不会。没有账号，没有遥测，没有上传。唯一的联网请求是去 GitHub 看有没有新版本，而 Microsoft Store 版连这个都没有。</p></div>
+      </details>
+      <details>
+        <summary><h3>可以更改快捷键吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>可以，在<b>设置</b>里。点一下输入框，按下你想要的组合键。</p></div>
+      </details>
+      <details>
+        <summary><h3>能用 Print Screen 键截图吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>可以。<b>设置 → Windows 快捷键</b>里有一个开关，会把这个键从截图工具手中接过来交给 winshotx，第一次打开应用时也会问你。它会关掉 Windows 里把该键分给截图工具的那项设置；以后你关闭这个开关，一切就恢复原样。Win+Shift+S 则是另一回事：Windows 会抢在所有程序之前处理它。它有单独的开关，也有代价，下一个问题里会讲。</p></div>
+      </details>
+      <details>
+        <summary><h3>怎样让 Win+Shift+S 不再打开 Windows 截图工具？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>用<b>设置 → Windows 快捷键</b>里的<b>接管 Win+Shift+S</b> 开关。这个组合键在任何程序看到之前就被 Windows 处理了，所以快捷键、键盘钩子、系统策略都抢不到它；唯一管用的办法，是在 Windows 键的快捷键里关掉 S。这有代价，拨动开关之前它就会告诉你：那份名单按字母登记，而不是按组合键，所以 <b>Win+S</b> 搜索也会一起失效。点「应用」按钮会重启资源管理器，让改动生效；关掉开关，一切恢复原样。单独做成一个开关是有意的：接管 <kbd>Print Screen</kbd> 没有任何代价，谁也不该因此白白丢掉搜索。</p></div>
+      </details>
+      <details>
+        <summary><h3>怎么把 GIF 粘贴到 Slack 或 Discord？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>用导出面板里的<b>复制</b>。PNG 以图片的形式进剪贴板，JPG、GIF 和 MP4 则同时以文件和路径文字的形式进剪贴板：可以直接粘贴到 Slack、Discord 或文件资源管理器，粘贴到文本框里则是路径。</p></div>
+      </details>
+      <details>
+        <summary><h3>需要管理员权限吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>不需要。它只为当前用户安装，所以管理员权限窗口根本不会出现。</p></div>
+      </details>
+      <details>
+        <summary><h3>支持 macOS 或 Linux 吗？</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Linux 支持，从 0.6.0 版开始：需要 X11 或 Wayland 上的 GNOME，提供 .deb、.rpm 和 AppImage，其中 AppImage 不能保存 MP4 视频。macOS 暂不支持。</p></div>
+      </details>
+    </div>
+  </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>没有账号，没有云端，没有套路</h2>
+        <p>Windows 和 Linux 上的截图与录屏工具，免费开源。</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">实用教程</h2>
+        <ul>
+          <li><a href="../screen-recorder/">录制屏幕</a></li>
+          <li><a href="../screenshot/">截取屏幕</a></li>
+          <li><a href="../screen-to-gif/">录制 GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">产品</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">下载 Windows 版</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">下载 Linux 版</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">便携版</a></li>
+          <li><a href="../changelog/">更新日志</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">帮助</h2>
+        <ul>
+          <li><a href="../docs/">使用指南</a></li>
+          <li><a href="../#preguntas">常见问题</a></li>
+          <li><a href="../support/">技术支持</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">反馈问题</a></li>
+          <li><a href="../docs/#agentes">接入 AI 智能体</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">可替代的软件</h2>
+        <ul>
+          <li><a href="../snipping-tool-alternative/">截图工具</a></li>
+          <li><a href="../xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="../sharex-alternative/">ShareX</a></li>
+          <li><a href="../greenshot-alternative/">Greenshot</a></li>
+          <li><a href="../flameshot-alternative/">Flameshot</a></li>
+          <li><a href="../screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="../obs-studio-alternative/">OBS</a></li>
+          <li><a href="../lightshot-alternative/">Lightshot</a></li>
+          <li><a href="../picpick-alternative/">PicPick</a></li>
+          <li><a href="../snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="../" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · 由 <a href="https://munito.dev">Munir Torres</a> 制作</span>
+      <span class="pie-legal">
+        <a href="../privacy/">隐私</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT 许可</a>
+        <a class="valvula sin-mov" href="?motion=off">减少动画</a><a class="valvula con-mov" href="./">开启全部动画</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../leer.js?v=be9ac78e"></script>
+</body>
+</html>

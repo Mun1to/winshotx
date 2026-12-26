@@ -107,6 +107,18 @@
   --aire: clamp(48px, 7.5vh, 104px);
 }
 
+/* El chino y el ruso, con su letra: sin esto el navegador ponía la primera que encontraba con esos signos.
+   Y la de las notas a mano: Ink Free no tiene ni unos ni otros, y mezclaba dos letras en la misma nota. */
+:lang(zh) {
+  --letra: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --letra-titulo: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --letra-mano: "Kaiti SC", "STKaiti", "KaiTi", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", cursive;
+  font-family: var(--letra);
+}
+:lang(ru) { --letra-mano: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
+/* En chino los titulares y las frases cortas se parten por la puntuación, no a mitad de una palabra. */
+:lang(zh) :is(h1, h2, h3, .bajada, .fan p, .btn) { word-break: keep-all; overflow-wrap: anywhere; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* [hidden] tiene que ganar a los display de las reglas de abajo */
 [hidden] { display: none !important; }
@@ -192,11 +204,37 @@ nav.barra.compacta .barra-dentro {
   color: var(--suave); transition: background .18s, color .18s;
 }
 .barra .gh svg { width: 21px; height: 21px; }
-.barra .idioma {
-  padding: 9px 14px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--texto);
-  transition: background .18s;
+/* El selector de idioma: el que está puesto, escrito en su idioma, con su flecha. Se abre encima de la
+   página, creciendo hacia abajo en 0,18 s (es algo que se elige y se va), y deja en esta misma página. */
+.idiomas { position: relative; }
+.idiomas > summary {
+  display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px 0 14px; border-radius: 10px;
+  list-style: none; cursor: pointer; user-select: none; white-space: nowrap;
+  font: 600 15px/1 var(--letra); color: var(--texto); transition: background .18s;
 }
-.barra .gh:hover, .barra .idioma:hover { background: var(--realce-medio); color: var(--texto); text-decoration: none; }
+.idiomas > summary::-webkit-details-marker { display: none; }
+.idiomas > summary:hover, .idiomas[open]:not(.cerrando) > summary { background: var(--realce-medio); }
+.idiomas > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+.idiomas > summary svg { width: 17px; height: 17px; color: var(--suave); transition: rotate .18s; }
+.idiomas[open]:not(.cerrando) > summary svg { rotate: 180deg; }
+.idiomas-panel a {
+  display: flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 44px; padding: 0 12px;
+  border-radius: 9px; font-size: 16px; font-weight: 550; color: var(--texto); white-space: nowrap;
+}
+.idiomas-panel a:hover { background: var(--realce-medio); text-decoration: none; }
+.idiomas-panel a svg { width: 18px; height: 18px; flex: none; color: var(--azul); }
+@media (min-width: 1021px) {
+  .idiomas-panel {
+    position: absolute; top: calc(100% + 12px); right: 0; min-width: 176px; padding: 6px; display: grid; gap: 2px;
+    border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 1px var(--linea), var(--sombra-barra);
+    animation: despliega .18s ease-out;
+  }
+  .idiomas.cerrando .idiomas-panel { animation: despliega .14s ease-in reverse forwards; }
+}
+/* Lo que se despliega encima de la página crece desde su borde de arriba. El recorte lleva margen para que
+   la sombra no se corte, y el recorrido no va con el dial: lo pide quien pulsa. */
+@keyframes despliega { from { clip-path: inset(0 -40px 100% -40px); opacity: .4; } to { clip-path: inset(0 -40px -60px -40px); opacity: 1; } }
+.barra .gh:hover { background: var(--realce-medio); color: var(--texto); text-decoration: none; }
 .barra .baja { height: 42px; padding: 0 16px; font-size: 15px; border-radius: 10px; }
 .barra .baja svg { width: 17px; height: 17px; }
 @media (max-width: 1020px) {
@@ -204,7 +242,7 @@ nav.barra.compacta .barra-dentro {
   .barra-dentro { grid-template-columns: 1fr auto; }
   /* En el móvil y la tableta todo lo de la barra se pulsa con el dedo: 44 px de alto, como poco. */
   .logo-nombre { min-height: 44px; }
-  .barra .idioma { padding-block: 10px; }
+  .idiomas > summary { height: 44px; }
   .barra .gh { width: 44px; height: 44px; }
   .barra .baja { height: 44px; }
 }
@@ -232,7 +270,7 @@ nav.barra.compacta .barra-dentro {
       translate .55s cubic-bezier(.22, 1, .36, 1), border-radius .5s cubic-bezier(.4, 0, .2, 1), background-color .3s;
   }
   nav.barra.menu-abierto .barra-dentro,
-  nav.barra:has(.menu[open]:not(.con-js)) .barra-dentro {
+  nav.barra:has(.menu[open]:not(.con-js), .idiomas[open]:not(.con-js)) .barra-dentro {
     height: calc(var(--alto) + var(--menu-alto, 330px));
     max-width: var(--lleno); border-radius: 22px;
     /* «El menú del móvil, opaco y ordenado» (GUSTOS-DE-DISENO, 9): abierto, sin cristal. */
@@ -251,15 +289,20 @@ nav.barra.compacta .barra-dentro {
   .menu:is(.abierto, [open]:not(.con-js)) .cierra { display: block; }
   /* Las páginas, dentro de la píldora, justo debajo de su fila de arriba. Cerrado no se ven ni
      se pueden alcanzar con el tabulador; se esconden cuando la píldora ya se ha recogido. */
-  .menu-panel {
+  .idiomas { position: static; }
+  .idiomas:is(.con-js:not(.abierto)) > summary { background: none; }
+  .idiomas:is(.con-js:not(.abierto)) > summary svg { rotate: none; }
+  .menu-panel, .idiomas-panel {
     position: absolute; top: var(--alto); left: 0; right: 0;
     display: grid; gap: 2px 8px;
     padding: 0 10px 12px; text-align: left;
     visibility: hidden; transition: visibility 0s .55s;
   }
-  nav.barra.menu-abierto .menu-panel,
-  .menu[open]:not(.con-js) .menu-panel { visibility: visible; transition-delay: 0s; }
-  .menu-panel a {
+  .abierto > .menu-panel, .abierto > .idiomas-panel,
+  .menu[open]:not(.con-js) .menu-panel, .idiomas[open]:not(.con-js) .idiomas-panel { visibility: visible; transition-delay: 0s; }
+  /* De un panel a otro sin cerrar la píldora: el que se va, fuera ya. */
+  .menu-abierto :not(.abierto) > :is(.menu-panel, .idiomas-panel) { transition: none; }
+  .menu-panel a, .idiomas-panel a {
     display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px;
     border-radius: 10px; font-size: 17px; font-weight: 550; color: var(--texto);
     /* Entran uno tras otro bajando un poco mientras la píldora crece; al cerrar se van juntos y
@@ -267,17 +310,17 @@ nav.barra.compacta .barra-dentro {
     opacity: 0; translate: 0 calc(-10px * var(--motion-gain, 1));
     transition: opacity .16s, translate .16s, background .18s;
   }
-  nav.barra.menu-abierto .menu-panel a,
-  .menu[open]:not(.con-js) .menu-panel a {
+  .abierto > .menu-panel a, .abierto > .idiomas-panel a,
+  .menu[open]:not(.con-js) .menu-panel a, .idiomas[open]:not(.con-js) .idiomas-panel a {
     opacity: 1; translate: 0 0;
     transition: opacity .32s ease calc(70ms + var(--n, 0) * 40ms), translate .45s cubic-bezier(.22, 1, .36, 1) calc(70ms + var(--n, 0) * 40ms), background .18s;
   }
-  .menu-panel a:nth-child(2) { --n: 1; }
-  .menu-panel a:nth-child(3) { --n: 2; }
-  .menu-panel a:nth-child(4) { --n: 3; }
-  .menu-panel a:nth-child(5) { --n: 4; }
-  .menu-panel a:nth-child(6) { --n: 5; }
-  .menu-panel a:nth-child(7) { --n: 6; }
+  :is(.menu-panel, .idiomas-panel) a:nth-child(2) { --n: 1; }
+  :is(.menu-panel, .idiomas-panel) a:nth-child(3) { --n: 2; }
+  :is(.menu-panel, .idiomas-panel) a:nth-child(4) { --n: 3; }
+  :is(.menu-panel, .idiomas-panel) a:nth-child(5) { --n: 4; }
+  :is(.menu-panel, .idiomas-panel) a:nth-child(6) { --n: 5; }
+  :is(.menu-panel, .idiomas-panel) a:nth-child(7) { --n: 6; }
   .menu-panel a:hover { background: var(--realce-medio); text-decoration: none; }
   .menu-panel a.aqui { text-decoration: none; box-shadow: inset 3px 0 0 var(--azul); }
   .menu-panel svg { width: 20px; height: 20px; flex: none; color: var(--suave); }
@@ -287,15 +330,22 @@ nav.barra.compacta .barra-dentro {
 /* En la tableta, las seis páginas en dos filas de tres: en una sola fila no caben a 641 px. */
 @media (min-width: 641px) and (max-width: 1020px) {
   .menu-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .idiomas-panel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .idiomas-panel a { justify-content: center; gap: 10px; }
   .menu-panel a { padding: 0 10px; font-size: 16px; white-space: nowrap; }
 }
 @media (max-width: 520px) {
   .barra .gh { display: none; }
   .menu-panel .menu-gh { display: flex; }
+  /* A 390 caben el logo, el idioma y «Menú» con su nombre, también en ruso, que es el más largo. */
+  .barra-dentro { gap: 6px; padding: 0 8px 0 16px; }
+  .barra .acciones { gap: 4px; }
+  .idiomas > summary { padding: 0 6px 0 9px; gap: 4px; }
+  .menu > summary { padding: 0 10px; gap: 7px; }
 }
-/* En lo más estrecho (360) no caben el logo, «English» y «Menú» con su nombre: el botón se
+/* En lo más estrecho (360) no caben el logo, el idioma y «Menú» con su nombre: el botón se
    queda con el dibujo, y el nombre sigue ahí para el lector de pantalla. */
-@media (max-width: 379px) {
+@media (max-width: 385px) {
   .menu > summary { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .menu > summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
@@ -340,6 +390,8 @@ nav.barra.compacta .barra-dentro {
 /* ---------- títulos y secciones ---------- */
 h1 { font-size: clamp(40px, 5.2vw, 86px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 750; }
 h1 em { font-style: normal; color: var(--azul); }
+/* El titular ruso es más largo: un punto más pequeño, para que la nota de los 114 ms quepa a su lado. */
+@media (min-width: 1100px) { :lang(ru) .portada h1 { font-size: clamp(40px, 4.4vw, 74px); } }
 h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 720; }
 .entradilla { color: var(--suave); max-width: 62ch; font-size: clamp(18px, 1.25vw, 21px); margin-top: 16px; }
 /* Las secciones de la portada. Lo que esta fuera de la pantalla no se pinta hasta que llega:
@@ -351,37 +403,67 @@ h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.
 .cabeza-seccion.centrado { margin-inline: auto; }
 
 /* ---------- portada ---------- */
-.portada { position: relative; padding: clamp(36px, 6vh, 84px) 0 clamp(34px, 5vh, 60px); text-align: center; }
+.portada { position: relative; z-index: 2; padding: clamp(40px, 7vh, 92px) 0 clamp(26px, 4vh, 48px); text-align: center; }
 .portada::before {
   content: ""; position: absolute; inset: -220px 0 auto; height: 980px; z-index: -1; pointer-events: none;
   background: radial-gradient(58% 48% at 50% 32%, var(--halo), transparent 72%);
 }
 .portada > .env { position: relative; z-index: 1; }
 .bajada { font-size: clamp(19px, 1.4vw, 24px); line-height: 1.5; color: var(--suave); max-width: 50ch; margin: 24px auto 0; }
-.bajada b { color: var(--texto); }
-.portada .botones { justify-content: center; margin-top: 34px; }
-.nota { color: var(--suave); font-size: 15.5px; margin-top: 18px; }
-.nota + .nota { margin-top: 6px; }
-.nota code { color: var(--texto); font-size: 14.5px; white-space: nowrap; }
-.nota a { color: var(--texto); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.nota a:hover { color: var(--azul); }
+.bajada { text-wrap: balance; }
+/* La segunda frase, en su renglón. */
+.bajada b { display: block; color: var(--texto); }
+.portada .botones { justify-content: center; align-items: center; gap: 14px; margin-top: 32px; }
 
 /* ---------- la insignia oficial de la Microsoft Store ----------
    Los SVG de Microsoft tal cual (img/microsoft-store/), sin estirar ni cambiarles el color: solo
    crecen enteros, de los 44 px que miden a los 54 de los botones. Su propio componente pone la
    clara con el tema oscuro y la oscura con el claro, y lo mismo aquí. Al pasar el ratón sube como
    los botones: mover la insignia no es tocarla, y el componente de Microsoft también se mueve. */
-.tienda { margin-top: 22px; }
-.tienda a { display: inline-block; border-radius: 6px; transition: transform .18s; }
-.tienda a:hover { transform: translateY(calc(-2px * var(--motion-gain, 1))); }
-.tienda a:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; }
+p.tienda { margin-top: 22px; }
+a.tienda, .tienda a { display: inline-block; border-radius: 6px; transition: transform .18s; }
+a.tienda:hover, .tienda a:hover { transform: translateY(calc(-2px * var(--motion-gain, 1))); }
+a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; }
 .tienda img { display: block; height: 54px; width: auto; }
 .tienda .insignia-oscura { display: none; }
 @media (prefers-color-scheme: light) {
   .tienda .insignia-clara { display: none; }
   .tienda .insignia-oscura { display: block; }
 }
-.tienda + .nota { margin-top: 20px; }
+
+/* ---------- las otras formas de tenerla: Linux, portable, winget y el instalador ----------
+   Un botón que las nombra y, al pulsarlo, la lista entera por encima de la demo: la página no se mueve. */
+.formas { position: relative; justify-self: center; width: fit-content; margin: 18px auto 0; }
+.formas > summary {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 18px; border-radius: 11px;
+  list-style: none; cursor: pointer; user-select: none; white-space: nowrap;
+  background: var(--realce-medio); font: 600 16px/1 var(--letra); color: var(--texto); transition: background .18s;
+}
+.formas > summary::-webkit-details-marker { display: none; }
+.formas > summary:hover, .formas[open]:not(.cerrando) > summary { background: var(--realce-fuerte); }
+.formas > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+.formas > summary svg { width: 18px; height: 18px; color: var(--suave); transition: rotate .18s; }
+.formas[open]:not(.cerrando) > summary svg { rotate: 180deg; }
+.formas-panel {
+  position: absolute; z-index: 5; top: calc(100% + 8px); left: 50%; margin-left: calc(min(460px, 100vw - 40px) / -2);
+  width: min(460px, 100vw - 40px); padding: 8px; display: grid; gap: 2px; list-style: none; text-align: left;
+  border-radius: 16px; background: var(--panel); box-shadow: 0 0 0 1px var(--linea), var(--sombra-foto);
+  animation: despliega .18s ease-out;
+}
+.formas.cerrando .formas-panel { animation: despliega .14s ease-in reverse forwards; }
+.formas-panel li > * { display: grid; grid-template-columns: 7em 1fr; align-items: center; gap: 4px 14px; min-height: 52px; padding: 9px 14px; border-radius: 10px; color: var(--texto); }
+.formas-panel a:hover { background: var(--realce-medio); text-decoration: none; }
+.formas-panel a:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
+.formas-panel b { font-size: 17px; }
+.formas-panel span { font-size: 17px; line-height: 1.4; color: var(--suave); }
+.formas-panel code { justify-self: start; font-size: 14.5px; }
+.formas-panel .copiable { margin-left: -6px; }
+@media (max-width: 420px) { .formas-panel li > * { grid-template-columns: 1fr; } }
+/* En ancho, de dos en dos: así se ve entero también en un portátil bajito, sin tener que bajar. */
+@media (min-width: 768px) {
+  .formas-panel { width: 640px; margin-left: -320px; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .formas-panel li > * { grid-template-columns: 1fr; align-content: start; height: 100%; padding: 10px 14px; }
+}
 
 /* ---------- las notas giradas de los lados ----------
    Texto suelto, girado y como escrito a mano con rotulador, sin caja, con lo que tiene
@@ -393,6 +475,8 @@ h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.
   font: 400 20px/1.18 var(--letra-mano); text-wrap: balance;
   transform: rotate(var(--giro, -4deg));
 }
+.fan p { text-wrap: balance; }
+.fan:lang(zh) { width: max-content; max-width: min(100%, 15em); }
 .fan b { font-weight: 700; color: var(--texto); }
 /* En la portada la cruceta pasa por detrás de las notas: con un halo suave del color del
    fondo, su línea se corta antes de tocar la letra y no parece que la tache. Suave y no un
@@ -418,10 +502,8 @@ h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.
   .portada h1 em { display: block; }
   .portada > .env > .bajada { grid-row: 2; }
   .portada > .env > .botones { grid-row: 3; }
-  .portada > .env > .nota { grid-row: 4; text-wrap: balance; }
-  .portada > .env > .tienda { grid-row: 5; }
-  .portada > .env > .nota.linux { grid-row: 6; }
-  .fans { display: contents; }
+  .portada > .env > .formas { grid-row: 4; }
+  .portada .fans { display: contents; }
   .fan { width: 11em; max-width: 100%; font-size: clamp(20px, 1.45vw, 26px); }
   /* Un solo lienzo encima de la cabecera, quieto, con las flechas medidas en la página: el
      trazo de rotulador y, debajo, un halo del color del fondo. La cruceta que sigue al ratón
@@ -440,15 +522,13 @@ h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.
   .garabatos:not(.con-luz) .halo-luz { display: none; }
   .garabatos .luz, .garabatos .luz-fin { stop-color: var(--halo); }
   .garabatos .luz-fin { stop-opacity: 0; }
-  .fan.f-b { grid-column: 1; grid-row: 2; justify-self: start; margin-top: 20px; --giro: -7deg; }
   .fan.f-a { grid-column: 3; grid-row: 2; justify-self: end; margin-top: 34px; --giro: 6deg; }
-  /* La de los disquetes señala el tamaño del instalador: deja sitio a su flecha. */
-  .fan.f-c { grid-column: 1; grid-row: 4 / 6; justify-self: end; max-width: calc(100% - 84px); margin-right: 84px; --giro: 4deg; }
-  .fan.f-d { grid-column: 3; grid-row: 3 / 6; justify-self: end; --giro: -5deg; }
+  /* La de los disquetes señala el botón de descargar: deja sitio a su flecha. */
+  .fan.f-c { grid-column: 1; grid-row: 3 / 5; justify-self: end; max-width: calc(100% - 96px); margin: 34px 96px 0 0; --giro: -5deg; }
+  @media (max-width: 1439px) { .fan:lang(zh) { font-size: 17px; } .fan.f-c { max-width: calc(100% - 70px); margin-right: 70px; } }
 }
-@media (min-width: 1600px) {
-  .fan.f-b, .fan.f-d { margin-inline: 3%; }
-}
+.fans-cierre { margin-top: 44px; gap: 18px 64px; }
+.fans-cierre .fan { width: auto; max-width: 17em; }
 /* Las notas sueltas de otras secciones: al lado de su titular, giradas, y en el móvil debajo. */
 /* Van en su sitio del texto también en pantalla ancha: la regla de arriba las sacaba del
    flujo (absolute) y pisaban el botón de debajo («Cómo se conecta») y las fuentes. */
@@ -466,7 +546,7 @@ h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.
   opacity: var(--brillo-demo); border-radius: 60px;
 }
 .demo-cabeza { display: grid; justify-items: center; gap: 8px; margin-bottom: 18px; text-align: center; }
-.pista-demo { color: var(--suave); font-size: 16.5px; min-height: 1.6em; }
+.pista-demo { color: var(--suave); font-size: 17px; min-height: 1.6em; }
 .pista-demo b { color: var(--texto); }
 .pista-demo kbd {
   font: 600 13px/1 var(--letra); padding: 3px 7px; border-radius: 6px;
@@ -654,6 +734,7 @@ html.capa-abierta { overflow: hidden; overscroll-behavior: none; }
   transition: color .14s, border-color .14s;
 }
 .pestana svg { width: 17px; height: 17px; }
+@media (max-width: 385px) { .pestanas { gap: 14px; } :lang(ru) .pestanas { gap: 10px; } .btn { padding-inline: 18px; } }
 .pestana:hover { color: var(--texto); }
 .pestana[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--azul); }
 .pestana:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; border-radius: 4px; }
@@ -1217,7 +1298,7 @@ html.capa-abierta { overflow: hidden; overscroll-behavior: none; }
   display: block; font: 750 clamp(34px, 2.9vw, 50px)/1.05 var(--letra-titulo);
   letter-spacing: -0.035em; color: var(--texto); font-variant-numeric: tabular-nums;
 }
-.prueba span { display: block; margin-top: 8px; color: var(--suave); font-size: 16.5px; line-height: 1.45; }
+.prueba span { display: block; margin-top: 8px; color: var(--suave); font-size: 17px; line-height: 1.45; }
 .prueba a { color: inherit; }
 @media (max-width: 860px) { .pruebas .env { grid-template-columns: 1fr 1fr; row-gap: 30px; } }
 
@@ -1337,7 +1418,6 @@ html.capa-abierta { overflow: hidden; overscroll-behavior: none; }
 }
 .copiado-globo[data-visible], .copiable[data-copiado] .copiado { opacity: 1; transform: none; }
 @media (hover: none) { .copiable.en-frase { background: var(--realce-medio); } }
-.nota .copiable.en-frase { padding: 3px 7px; }
 
 /* En fila: la fila entera se pulsa, el dibujo a la derecha y «Copiado» a su izquierda. */
 .copiable.en-fila { display: block; }
@@ -1391,7 +1471,7 @@ html.capa-abierta { overflow: hidden; overscroll-behavior: none; }
    el móvil lo que se pulsa mide 44 o más: la zona de dedo crece por arriba y por abajo sin mover nada. */
 @media (max-width: 860px) { .novedad h3 a { display: inline-block; padding-block: 10px; margin-block: -10px; } }
 .novedad h3 a:hover { color: var(--azul); text-decoration: none; }
-.novedad p { margin-top: 10px; color: var(--suave); font-size: 16.5px; }
+.novedad p { margin-top: 10px; color: var(--suave); font-size: 17px; }
 .novedades-mas { margin-top: 36px; }
 @media (max-width: 860px) { .novedades-portada { grid-template-columns: 1fr; } }
 
@@ -1506,7 +1586,7 @@ html.motion .medidas:not(.vistas) .llena { --lleno: 0; }
 .frente-lista span { display: block; margin-top: 3px; color: var(--suave); font-size: 16px; }
 .frente-nada { color: var(--suave); }
 .frente-mas { margin-top: 14px; padding-left: 38px; color: var(--suave); font-size: 15.5px; }
-.frente-empatan { margin-top: 40px; max-width: 90ch; color: var(--suave); font-size: 16.5px; }
+.frente-empatan { margin-top: 40px; max-width: 90ch; color: var(--suave); font-size: 17px; }
 .frente-pagina { margin-top: 24px; }
 :is(.frente-mas, .frente-empatan) b { color: var(--texto); }
 
@@ -1534,32 +1614,131 @@ html.motion .medidas:not(.vistas) .llena { --lleno: 0; }
 .cierre .botones { justify-content: center; margin-top: 30px; }
 .cierre .entradilla { margin-inline: auto; }
 
-/* ---------- el pie, por grupos con nombre ---------- */
-.pie { border-top: 1px solid var(--linea); padding: 64px 0 40px; margin-top: 24px; color: var(--suave); }
-.pie-rejilla { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 32px; }
-.pie .quien p { margin-top: 14px; font-size: 15.5px; max-width: 30ch; }
-.pie-titulo { font: 700 16px/1.3 var(--letra); color: var(--texto); margin-bottom: 14px; letter-spacing: 0; }
-.pie ul { list-style: none; display: grid; gap: 10px; font-size: 15.5px; }
-.pie li a { color: var(--suave); }
-.pie li a:hover { color: var(--texto); }
-.pie-abajo { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-top: 52px; font-size: 15px; }
-.pie-abajo a { color: var(--suave); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.pie-abajo a:hover { color: var(--texto); }
-@media (max-width: 860px) {
-  .pie-rejilla { grid-template-columns: 1fr 1fr; }
-  .pie .quien { grid-column: 1 / -1; }
-  /* Con el dedo, cada enlace con su zona de 44 px de alto, pegadas: el renglón casi no cambia. */
-  .pie ul { gap: 0; }
-  .pie li a, html.quieto .pie li .valvula.con-mov { display: inline-flex; align-items: center; min-height: 44px; }
-  .pie-titulo { margin-bottom: 4px; }
+/* ---------- el pie ----------
+   Como el de Orquio: el lema y los contactos a la izquierda, los enlaces en columnas a la derecha (de la más
+   corta a la más larga), la marca gigante de lado a lado, un escritorio en pixel art que es lo que hace la app,
+   y encima de la mesa solo lo legal. El fondo baja del color de la página al azul de la marca. */
+.pie {
+  --cielo-1: #0b1d33; --cielo-2: #0d3d6c; --mesa: #0a1422; --mesa-canto: #29435f; --mesa-texto: #b9c6d6; --hoja: url(img/pie-noche.png?v=1);
+  margin-top: 24px; overflow: clip; color: var(--suave);
+  background: linear-gradient(var(--fondo), var(--cielo-1) 46%, var(--cielo-2) 92%);
 }
-/* Las páginas por problema y las «alternativa a»: una fila más, con las mismas columnas. */
-.pie-paginas { margin-top: 40px; }
-.pie-alternativas { grid-column: 2 / -1; }
-.pie-alternativas ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 32px; }
-@media (max-width: 860px) {
-  .pie-paginas > div { grid-column: 1 / -1; }
-  .pie-alternativas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+@media (prefers-color-scheme: light) {
+  .pie { --cielo-1: #dceefd; --cielo-2: #8fcbfb; --mesa: #f4f9fd; --mesa-canto: #ffffff; --mesa-texto: #33475c; --hoja: url(img/pie-dia.png?v=1); }
+}
+/* El lema y los grupos, uno al lado del otro si caben enteros; si no, cada uno en su fila: los grupos nunca
+   se aprietan, y en ruso, que es más largo, eso pasa antes. */
+.pie-arriba { display: flex; flex-wrap: wrap; gap: 44px clamp(48px, 6vw, 120px); padding-top: 72px; }
+.pie-lema { flex: 1 1 340px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; justify-content: space-between; gap: 24px 32px; }
+.pie-lema > div:first-child { flex: 1 1 300px; }
+/* En ruso, el lema en su fila y los grupos debajo: al lado se quedaba en tres renglones y con los botones apilados. */
+:lang(ru) .pie-lema { flex-basis: 420px; }
+.pie-grupos { flex: 999 0 max-content; }
+.pie-lema h2 { color: var(--texto); font-size: clamp(27px, 2.1vw, 36px); line-height: 1.12; letter-spacing: -0.025em; }
+.pie-lema p { margin-top: 12px; font-size: 17px; line-height: 1.5; text-wrap: balance; }
+.pie-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.pie-botones .btn { height: 48px; padding: 0 18px; font-size: 16px; }
+.pie-grupos { display: flex; justify-content: space-between; gap: 36px 28px; }
+.pie-titulo { font: 700 16px/1.3 var(--letra); color: var(--texto); margin-bottom: 14px; letter-spacing: 0; }
+.pie ul { list-style: none; display: grid; gap: 11px; font-size: 16px; line-height: 1.4; }
+.pie li a { color: var(--suave); white-space: nowrap; }
+.pie li a:hover { color: var(--texto); }
+.pie-alternativas ul { grid-template-columns: auto auto; column-gap: 36px; }
+
+/* La palabra, del ancho de la página, y las cuatro esquinas de la selección alrededor de la x. */
+.pie-escena { position: relative; margin-top: 64px; }
+.pie-palabra { display: block; position: relative; }
+.pie-palabra svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pie-palabra .letras { stroke: var(--marca-x); stroke-width: 26; }
+.pie-palabra .esquinas { stroke: #0a9bff; stroke-width: 22; }
+@media (prefers-color-scheme: light) { .pie-palabra .esquinas { stroke: #0077cc; } }
+.pie-palabra .esquinas path { transition: transform .42s cubic-bezier(.3, 1.2, .4, 1); }
+.pie-palabra .esquinas path:nth-child(1) { transform: translate(var(--x0), var(--y0)); }
+.pie-palabra .esquinas path:nth-child(2) { transform: translate(var(--x1), var(--y0)); }
+.pie-palabra .esquinas path:nth-child(3) { transform: translate(var(--x1), var(--y1)); }
+.pie-palabra .esquinas path:nth-child(4) { transform: translate(var(--x0), var(--y1)); }
+/* Al llegar, las esquinas vienen de recortar la palabra entera: despacio, para que se vea. */
+.pie-palabra.llegando .esquinas path { transition: transform .95s cubic-bezier(.6, 0, .2, 1); }
+html.quieto .pie-palabra .esquinas path { transition: none; }
+
+/* La palabra sale de detrás de la mesa mientras la página acaba de bajar: la mueve el navegador con el propio
+   scroll. Donde no sabe hacerlo, y en el móvil, está en su sitio desde el principio. */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  @media (min-width: 768px) {
+    .pie-escena { timeline-scope: --mesa; }
+    .mesa { position: relative; view-timeline: --mesa block; }
+    .pie-palabra svg { animation: sale-la-marca linear both; animation-timeline: --mesa; animation-range: entry 0% entry 100%; }
+  }
+  @keyframes sale-la-marca { from { transform: translateY(calc(26% * var(--motion-gain, 1))); } to { transform: none; } }
+}
+
+/* El escritorio: una hoja de dibujos (img/pie-*.png) y cada cosa, su trozo. `--p` es lo que mide un píxel
+   del dibujo; las medidas de cada pieza las imprime hacer-pie.mjs. Donde no caben todas, salen menos, nunca
+   cortadas. */
+.mesa { --p: 3px; display: flex; justify-content: space-between; align-items: flex-end; width: min(100% - 48px, 1720px); margin: 26px auto 0; }
+.mesa > * {
+  flex: none; display: block; width: calc(var(--w) * var(--p)); height: calc(var(--h) * var(--p));
+  background: var(--hoja) 0 calc(var(--y) * -1 * var(--p)) / calc(552 * var(--p)) auto no-repeat; image-rendering: pixelated;
+  animation: fotogramas calc(var(--f) * var(--t, .3s)) steps(var(--f)) infinite;
+}
+@keyframes fotogramas { to { background-position-x: calc(var(--w) * var(--f) * -1 * var(--p)); } }
+.mesa .lampara { --w: 38; --h: 62; --y: 0; --f: 1; animation: none; }
+.mesa .captura { --w: 92; --h: 74; --y: 62; --f: 6; --t: .55s; }
+.mesa .disquetes { --w: 44; --h: 32; --y: 136; --f: 1; animation: none; }
+.mesa .portatil { --w: 96; --h: 58; --y: 168; --f: 4; --t: .4s; }
+.mesa .taza { --w: 30; --h: 40; --y: 226; --f: 4; --t: .35s; }
+.mesa .vertical { --w: 52; --h: 88; --y: 266; --f: 6; --t: .32s; }
+.mesa .editor { --w: 104; --h: 68; --y: 354; --f: 4; --t: .7s; }
+.mesa .planta { --w: 30; --h: 46; --y: 422; --f: 1; animation: none; }
+/* Fuera de la pantalla no se mueve nada, y con «Menos animaciones» se queda en el fotograma que se entiende. */
+.pie-escena.lejos .mesa > * { animation-play-state: paused; }
+html.quieto .mesa > * { animation: none; }
+html.quieto .mesa .captura { background-position-x: calc(-368 * var(--p)); }
+@media (max-width: 1719px) { .mesa .lampara { display: none; } }
+@media (max-width: 1499px) { .mesa .planta { display: none; } }
+@media (max-width: 1329px) { .mesa .vertical { display: none; } }
+@media (max-width: 1149px) { .mesa { --p: 2px; } .mesa .vertical, .mesa .planta { display: block; } }
+@media (max-width: 959px) { .mesa .planta, .mesa .vertical, .mesa .disquetes { display: none; } }
+@media (max-width: 719px) { .mesa .editor { display: none; } }
+@media (max-width: 479px) { .mesa { width: 100%; justify-content: space-evenly; } .mesa .portatil { display: none; } .mesa .disquetes { display: block; } }
+
+/* La mesa: su canto con luz y, encima, lo legal en una línea. */
+.pie-suelo { position: relative; background: var(--mesa); box-shadow: inset 0 3px 0 var(--mesa-canto); color: var(--mesa-texto); }
+.pie-abajo { display: flex; justify-content: space-between; align-items: center; gap: 8px 28px; flex-wrap: wrap; padding: 21px 0 20px; font-size: 15px; }
+.pie-legal { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+.pie-abajo a { color: inherit; }
+.pie-abajo > span:first-child a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pie-abajo a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* En el móvil, cada grupo es una fila que se pliega, todo desde el mismo borde izquierdo y con 48 px de dedo;
+   debajo, la marca, la mesa y el © y se acaba la página. El botón de cada título lo pone leer.js. */
+@media (max-width: 767px) {
+  .pie-arriba { display: block; padding-top: 52px; }
+  .pie-lema { gap: 22px; }
+  .pie-grupos { display: block; margin-top: 28px; }
+  .pie-grupo + .pie-grupo { border-top: 1px solid var(--linea); }
+  .pie-grupo:not(.plegable) { padding: 14px 0; }
+  .pie-titulo { font-size: 17px; margin: 0; }
+  .pie-titulo button {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0; border: 0; background: none;
+    font: inherit; color: inherit; text-align: left; cursor: pointer;
+  }
+  .pie-titulo button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 6px; }
+  .pie-titulo button svg { width: 20px; height: 20px; color: var(--suave); transition: rotate .42s cubic-bezier(.4, 0, .2, 1); }
+  .pie-grupo.abierto .pie-titulo button svg { rotate: 180deg; }
+  .pie-cajon { display: grid; grid-template-rows: 1fr; }
+  .plegable .pie-cajon { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .42s cubic-bezier(.4, 0, .2, 1), visibility 0s .42s; }
+  .plegable.abierto .pie-cajon { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+  .pie-cajon > ul { overflow: hidden; min-height: 0; }
+  .pie ul { gap: 0; }
+  .pie li a { display: flex; align-items: center; min-height: 48px; }
+  .pie-alternativas ul { grid-template-columns: 1fr 1fr; }
+  .pie-escena { margin-top: 44px; }
+  .mesa { margin-top: 20px; }
+  .pie-abajo { padding: 14px 0 10px; gap: 2px 24px; }
+  .pie-abajo a, html.quieto .pie-abajo .valvula.con-mov { display: inline-flex; align-items: center; min-height: 44px; }
+  .pie-abajo .valvula.con-mov, html.quieto .pie-abajo .valvula.sin-mov { display: none; }
+  .pie-legal { gap: 0 22px; }
 }
 
 
@@ -1649,6 +1828,8 @@ html.quieto .valvula.con-mov { display: inline; }
 }
 .leer-cabeza { max-width: 900px; }
 .leer-cabeza h1 { font-size: clamp(40px, 4.4vw, 72px); }
+/* En ruso hay títulos de una sola palabra de dieciocho letras. */
+@media (max-width: 520px) { :lang(ru) .leer-cabeza h1 { font-size: 8.4vw; } }
 .leer-cabeza .entradilla { margin-top: 18px; }
 .leer-rejilla {
   display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: clamp(36px, 4.5vw, 84px);

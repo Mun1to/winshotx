@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как записать экран в Windows 10 и 11 со звуком</title>
+<meta name="description" content="Как записать экран средствами самой Windows и что добавляет winshotx: камеру поверх видео, приближение на каждый щелчок и скрытие личных данных.">
+<link rel="canonical" href="https://winshotx.com/ru/screen-recorder/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/grabar-pantalla/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/screen-recorder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/screen-recorder/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/screen-recorder/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/grabar-pantalla/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:url" content="https://winshotx.com/ru/screen-recorder/">
+<meta property="og:title" content="Как записать экран в Windows 10 и 11 со звуком">
+<meta property="og:description" content="Как записать экран средствами самой Windows и что добавляет winshotx: камеру поверх видео, приближение на каждый щелчок и скрытие личных данных.">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx: 114 мс против 920 мс у «Ножниц»">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Как записать экран в Windows 10 и 11 со звуком">
+<meta name="twitter:description" content="Как записать экран средствами самой Windows и что добавляет winshotx: камеру поверх видео, приближение на каждый щелчок и скрытие личных данных.">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<script>
+// El dial de movimiento de la casa, igual que en la portada (ver index.html).
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+})();
+</script>
+<link rel="stylesheet" href="../../estilos.css?v=78e88366">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "winshotx", "item": "https://winshotx.com/ru/" },
+    { "@type": "ListItem", "position": 2, "name": "Записать экран", "item": "https://winshotx.com/ru/screen-recorder/" }
+  ]
+}
+</script>
+<script type="application/ld+json" data-faq>
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "ru",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Как записать экран в Windows 11, ничего не устанавливая?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "С помощью «Ножниц»: нажмите Win+Shift+R, выберите область и нажмите «Начать». Чтобы закончить, нажмите «Остановить» и сохраните видео."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Записываются ли звук компьютера и микрофон?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да: системный звук (всё, что звучит в колонках) и ваш микрофон, каждый на своей дорожке и со своей громкостью в редакторе. По умолчанию оба выключены: у каждого свой переключатель в разделе Настройки → Запись, включать его нужно до начала записи, и любой может работать без другого."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "winshotx бесплатный?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да, полностью. Это программа с открытым кодом под лицензией MIT: весь код лежит на GitHub, ограничений по времени нет, и ни одна функция не спрятана за оплатой."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "В каких версиях Windows он работает?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "В Windows 10 (версия 1903 и новее) и в Windows 11."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- Esta página la escribe generar-paginas.mjs: no se edita a mano, que se pisa la próxima vez. -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+<symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="../" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="../#funciones">Функции</a>
+      <a href="../#demo">Демо</a>
+      <a href="../#comparativa">Сравнение</a>
+      <a href="../docs/">Справка</a>
+      <a href="../changelog/">Что нового</a>
+      <a href="../support/">Поддержка</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="Язык: Русский"><span lang="ru">Русский</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../../grabar-pantalla/" hreflang="es" lang="es">Español</a>
+          <a href="../../en/screen-recorder/" hreflang="en" lang="en">English</a>
+          <a href="../../zh/screen-recorder/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="../../ru/screen-recorder/" hreflang="ru" lang="ru" aria-current="true">Русский<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Скачать</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>Меню</span></summary>
+        <div class="menu-panel">
+          <a href="../#funciones">Функции</a>
+          <a href="../#demo">Демо</a>
+          <a href="../#comparativa">Сравнение</a>
+          <a href="../docs/">Справка</a>
+          <a href="../changelog/">Что нового</a>
+          <a href="../support/">Поддержка</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>Код на GitHub</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<main class="leer">
+  <div class="env">
+    <header class="leer-cabeza">
+      <h1>Как записать экран в Windows</h1>
+      <p class="entradilla">В Windows 11 нажмите <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, и «Ножницы» запишут выбранную область, устанавливать ничего не нужно. В игре или программе сработает и <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> из Xbox Game Bar. А если вам нужны камера поверх видео, приближение на каждый щелчок или скрытые личные данные, winshotx сделает это бесплатно и без регистрации.</p>
+      <p class="botones"><a class="btn uno" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Скачать для Windows</span></a></p>
+    </header>
+
+    <div class="leer-rejilla">
+      <nav class="leer-indice" aria-label="На этой странице">
+        <a href="#windows">Средствами Windows</a>
+        <a href="#pasos">Через winshotx</a>
+        <a href="#comparar">Сравнить</a>
+        <a href="#preguntas">Вопросы</a>
+      </nav>
+
+      <div class="texto">
+<section id="windows">
+<h2>Что уже есть в Windows</h2>
+<p>Если короткое видео нужно лишь изредка, этого хватит:</p>
+<ul class="lista">
+<li><b>«Ножницы» в Windows 11.</b> Нажмите <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, выберите область и нажмите «Начать». Чтобы закончить, нажмите «Остановить» и сохраните видео.</li>
+<li><b>Xbox Game Bar в Windows 10 и 11.</b> Откройте игру или программу и нажмите <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>, чтобы начать, и ещё раз, чтобы остановить. Записывается только эта игра или программа.</li>
+</ul>
+</section>
+
+<section id="pasos" class="con-foto">
+<div>
+<h2>Как записать экран в winshotx</h2>
+<ol class="lista pasos">
+<li><b>Установите winshotx.</b> Он весит 3,09 МБ, ставится только для вашего пользователя и никогда не показывает запрос прав администратора.</li>
+<li><b>Включите звук, если он вам нужен.</b> По умолчанию он выключен: в разделе <b>Настройки → Запись</b> включите <b>Системный звук</b> (всё, что звучит в колонках) и <b>Микрофон</b> (ваш голос).</li>
+<li><b>Нажмите <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd> и выделите область.</b> Отпустите мышь, и запись начнётся. Чтобы записать только одно окно, наведите на него мышь и нажмите <kbd>W</kbd>.</li>
+<li><b>Чтобы остановить, снова нажмите <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd>.</b> Откроется редактор со всей записью.</li>
+<li><b>Обрежьте и сохраните.</b> Потяните синие края шкалы времени и нажмите <kbd>Ctrl</kbd>+<kbd>S</kbd>, чтобы экспортировать MP4.</li>
+</ol>
+<p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span><b>Не успели?</b> Если включена постоянная запись, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> сохранит последние 15, 30 или 60 секунд, даже если вы не нажимали запись.</span></p>
+</div>
+<figure><img src="../../img/grabar-ru.webp?v=02cff4e1" width="1140" height="720" loading="lazy" alt="Область, выбранная для записи видео, с красной кнопкой записи"></figure>
+</section>
+
+<section id="comparar">
+<h2>Что добавляет winshotx</h2>
+<p>Все три, строка за строкой, в том числе там, где выигрывает Windows:</p>
+<div class="tabla comparar"><table>
+<thead><tr><th scope="col">Функция</th><th scope="col">winshotx</th><th scope="col">Ножницы</th><th scope="col">Xbox Game Bar</th></tr></thead>
+<tbody>
+<tr><th scope="row">Запись видео MP4</th><td>15, 30 или 60 кадров/с</td><td>Да</td><td>Игры или программы</td></tr>
+<tr><th scope="row">Звук компьютера и микрофон</th><td>Каждый на своей дорожке</td><td>Да</td><td>Да</td></tr>
+<tr><th scope="row">Ваша камера поверх видео</th><td>Круглая или с углами</td><td>Нет</td><td>Нет</td></tr>
+<tr><th scope="row">Видео с приближением к вашим щелчкам и с фоном</th><td>Да, при экспорте</td><td>Нет</td><td>Нет</td></tr>
+<tr><th scope="row">Скрытие личных данных в видео</th><td>Да</td><td>Нет</td><td>Нет</td></tr>
+<tr><th scope="row">Последние секунды, даже если вы не нажимали запись</th><td>15, 30 или 60 с</td><td>Нет</td><td>30 с игры</td></tr>
+<tr><th scope="row">Уже есть в Windows</th><td>Нет</td><td>Да</td><td>Да</td></tr>
+</tbody>
+</table></div>
+<p>Пользуетесь чем-то другим? Сравните winshotx с <a href="../obs-studio-alternative/">OBS Studio</a>, <a href="../xbox-game-bar-alternative/">Xbox Game Bar</a> или <a href="../sharex-alternative/">ShareX</a>.</p>
+</section>
+
+<section id="preguntas">
+<h2>Вопросы</h2>
+<h3>Как записать экран в Windows 11, ничего не устанавливая?</h3>
+<p>С помощью «Ножниц»: нажмите <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, выберите область и нажмите «Начать». Чтобы закончить, нажмите «Остановить» и сохраните видео.</p>
+<h3>Записываются ли звук компьютера и микрофон?</h3>
+<p>Да: системный звук (всё, что звучит в колонках) и ваш микрофон, каждый на своей дорожке и со своей громкостью в редакторе. По умолчанию оба выключены: у каждого свой переключатель в разделе <b>Настройки → Запись</b>, включать его нужно до начала записи, и любой может работать без другого.</p>
+<h3>winshotx бесплатный?</h3>
+<p>Да, полностью. Это программа с открытым кодом под лицензией MIT: весь код лежит на GitHub, ограничений по времени нет, и ни одна функция не спрятана за оплатой.</p>
+<h3>В каких версиях Windows он работает?</h3>
+<p>В Windows 10 (версия 1903 и новее) и в Windows 11.</p>
+</section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>Без регистрации, без облака и без сюрпризов</h2>
+        <p>Скриншоты и запись экрана для Windows и Linux. Бесплатно и с открытым кодом.</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Угостить меня кофе</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Инструкции</h2>
+        <ul>
+          <li><a href="../screen-recorder/">Записать экран</a></li>
+          <li><a href="../screenshot/">Сделать скриншот</a></li>
+          <li><a href="../screen-to-gif/">Записать GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Продукт</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">Скачать для Windows</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Скачать для Linux</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Портативная версия</a></li>
+          <li><a href="../changelog/">Что нового</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Помощь</h2>
+        <ul>
+          <li><a href="../docs/">Справка</a></li>
+          <li><a href="../#preguntas">Вопросы</a></li>
+          <li><a href="../support/">Поддержка</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Сообщить об ошибке</a></li>
+          <li><a href="../docs/#agentes">Для ИИ-агентов</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">Вместо чего</h2>
+        <ul>
+          <li><a href="../snipping-tool-alternative/">Ножницы</a></li>
+          <li><a href="../xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="../sharex-alternative/">ShareX</a></li>
+          <li><a href="../greenshot-alternative/">Greenshot</a></li>
+          <li><a href="../flameshot-alternative/">Flameshot</a></li>
+          <li><a href="../screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="../obs-studio-alternative/">OBS</a></li>
+          <li><a href="../lightshot-alternative/">Lightshot</a></li>
+          <li><a href="../picpick-alternative/">PicPick</a></li>
+          <li><a href="../snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="../" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · Автор: <a href="https://munito.dev">Munir Torres</a></span>
+      <span class="pie-legal">
+        <a href="../privacy/">Конфиденциальность</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">Лицензия MIT</a>
+        <a class="valvula sin-mov" href="?motion=off">Меньше анимации</a><a class="valvula con-mov" href="./">Вся анимация</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../leer.js?v=be9ac78e"></script>
+</body>
+</html>

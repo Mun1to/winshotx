@@ -6,8 +6,8 @@
  * La corre generar-en.mjs antes que nada, que es quien saca después la versión inglesa de los
  * data-en y pone las huellas: basta con correr `node frontlaxweb/generar-en.mjs`.
  *
- * También reparte estas páginas por donde tienen que estar: el pie de la portada, sitemap.xml,
- * llms.txt y los enlaces ingleses de la 404.
+ * También reparte estas páginas por donde tienen que estar: el pie de la portada y llms.txt. Y escribe
+ * sitemap.xml entero.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -16,6 +16,7 @@ import { leerPortada, cromoPara, spritePara } from "./cromo.mjs";
 import { HERRAMIENTAS, FILAS, TEXTOS, COMPROBADO } from "./comparativa.mjs";
 import { el, dos, nombre, txt, minuscula, lista, escapar, reparto, frenteDos, medidas } from "./generar-comparativa.mjs";
 import { PROBLEMAS, ALTERNATIVAS, TODAS, ACTUALIZADO, DESCARGA } from "./paginas.mjs";
+import { IDIOMAS, SITIO, rutaDe } from "./idiomas.mjs";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const BASE = "https://winshotx.com/";
@@ -225,26 +226,22 @@ export const NUEVAS = [...PROBLEMAS.map(contenidoProblema), ...ALTERNATIVAS.map(
 /* ------------------------------------------------------- el pie de la portada */
 const rutaPortada = join(aqui, "index.html");
 const enlacePie = (p) => `          <li>${el("a", `href="${p.es}/"`, p.pie)}</li>`;
-const bloquePie = `<!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
-    <div class="pie-rejilla pie-paginas">
-      <div>
-        ${el("h2", 'class="pie-titulo"', t("Cómo se hace", "How to"))}
+// Dos trozos del pie, cada uno entre sus marcas: el grupo más corto va el primero y el más largo, el último.
+const grupoPie = (clase, titulo, paginas) => `<!-- ${clase}:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo${clase === "alternativas" ? " pie-alternativas" : ""}">
+        ${el("h2", 'class="pie-titulo"', titulo)}
         <ul>
-${PROBLEMAS.map(enlacePie).join("\n")}
+${paginas.map(enlacePie).join("\n")}
         </ul>
       </div>
-      <div class="pie-alternativas">
-        ${el("h2", 'class="pie-titulo"', t("Alternativa a", "Alternative to"))}
-        <ul>
-${ALTERNATIVAS.map(enlacePie).join("\n")}
-        </ul>
-      </div>
-    </div>
-    <!-- paginas:hasta -->`;
+      <!-- ${clase}:hasta -->`;
 const portadaHtml = await readFile(rutaPortada, "utf8");
-const marcas = /<!-- paginas:desde[\s\S]*?<!-- paginas:hasta -->/;
-if (!marcas.test(portadaHtml)) throw new Error("el pie de la portada no tiene las marcas paginas:desde y paginas:hasta");
-const nuevaPortada = portadaHtml.replace(marcas, () => bloquePie);
+let nuevaPortada = portadaHtml;
+for (const [clase, titulo, paginas] of [["paginas", t("Cómo se hace", "How to"), PROBLEMAS], ["alternativas", t("Alternativa a", "Alternative to"), ALTERNATIVAS]]) {
+  const marcas = new RegExp(`<!-- ${clase}:desde[\\s\\S]*?<!-- ${clase}:hasta -->`);
+  if (!marcas.test(nuevaPortada)) throw new Error(`el pie de la portada no tiene las marcas ${clase}:desde y ${clase}:hasta`);
+  nuevaPortada = nuevaPortada.replace(marcas, () => grupoPie(clase, titulo, paginas));
+}
 if (nuevaPortada !== portadaHtml) await writeFile(rutaPortada, nuevaPortada, "utf8");
 
 /* --------------------------------------------------------------- escribirlas */
@@ -356,20 +353,37 @@ for (const p of NUEVAS) {
   await writeFile(join(aqui, p.es, "index.html"), documento(p), "utf8");
 }
 
-/* -------------------------------------------------- el sitemap, llms.txt y la 404 */
-const entradaSitemap = (loc, p) => `  <url>
-    <loc>${BASE}${loc}/</loc>
-    <lastmod>${p.actualizado ?? ACTUALIZADO}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="${BASE}${p.es}/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="${BASE}en/${p.en}/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${p.es}/"/>
-  </url>`;
-const rutaSitemap = join(aqui, "sitemap.xml");
-const sitemap = (await readFile(rutaSitemap, "utf8")).replace(/\s*<!-- paginas:desde[\s\S]*?<!-- paginas:hasta -->/, "");
-const bloqueSitemap = TODAS.flatMap((p) => [entradaSitemap(p.es, p), entradaSitemap(`en/${p.en}`, p)]).join("\n");
-await writeFile(rutaSitemap, sitemap.replace("</urlset>", () => `  <!-- paginas:desde (lo escribe generar-paginas.mjs) -->\n${bloqueSitemap}\n  <!-- paginas:hasta -->\n</urlset>`), "utf8");
+/* --------------------------------------------------------- el sitemap y llms.txt */
+// El sitemap entero sale de aquí: cada página en los cuatro idiomas, con las otras tres al lado. La fecha es
+// la de la última vez que cambió lo que dice; las de /zh/ y /ru/ nacieron el 26 de diciembre de 2026.
+const NACEN = "2026-12-26";
+const FIJAS = {
+  portada: ["2026-12-26", "weekly", "1.0"],
+  docs: ["2026-08-24", "monthly", "0.8"],
+  privacidad: ["2026-08-31", "yearly", "0.3"],
+  novedades: ["2026-12-26", "monthly", "0.5"],
+  soporte: ["2026-11-15", "monthly", "0.5"],
+};
+const entradasSitemap = SITIO.flatMap((p) => {
+  const suya = TODAS.find((x) => x.es === p.id);
+  const [fecha, cada, peso] = FIJAS[p.id] ?? [suya.actualizado ?? ACTUALIZADO, "monthly", "0.7"];
+  const otras = [...IDIOMAS.map((i) => [i.lang, i.id]), ["x-default", "es"]]
+    .map(([lang, id]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${BASE}${rutaDe(p, id)}"/>`).join("\n");
+  return IDIOMAS.map(({ id }) => `  <url>
+    <loc>${BASE}${rutaDe(p, id)}</loc>
+    <lastmod>${(id === "zh" || id === "ru") && fecha < NACEN ? NACEN : fecha}</lastmod>
+    <changefreq>${cada}</changefreq>
+    <priority>${peso}</priority>
+${otras}
+  </url>`);
+});
+await writeFile(join(aqui, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lo escribe generar-paginas.mjs: no se edita a mano. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entradasSitemap.join("\n")}
+</urlset>
+`, "utf8");
 
 const rutaLlms = join(aqui, "llms.txt");
 const llms = (await readFile(rutaLlms, "utf8")).replace(/## How-to guides\n[\s\S]*?(?=## Documentation\n)/, "");
@@ -377,13 +391,5 @@ const lineaLlms = (p) => `- [${p.titulo.en}](${BASE}en/${p.en}/) ([Spanish](${BA
 const bloqueLlms = `## How-to guides\n\n${NUEVAS.filter((p) => !p.herramienta).map(lineaLlms).join("\n")}\n\n## Comparisons\n\nEach page says where winshotx wins and where the other tool wins, with sources.\n\n${NUEVAS.filter((p) => p.herramienta).map(lineaLlms).join("\n")}\n\n`;
 if (!llms.includes("## Documentation\n")) throw new Error("llms.txt no tiene la sección Documentation");
 await writeFile(rutaLlms, llms.replace("## Documentation\n", () => `${bloqueLlms}## Documentation\n`), "utf8");
-
-// Quien se pierde dentro de /en/ lee la 404 en inglés, y sus enlaces van a la página inglesa.
-const ruta404 = join(aqui, "404.html");
-const pagina404 = await readFile(ruta404, "utf8");
-const ingles = { "/novedades/": "/en/changelog/", "/privacidad/": "/en/privacy/", "/soporte/": "/en/support/", ...Object.fromEntries(TODAS.map((p) => [`/${p.es}/`, `/en/${p.en}/`])) };
-const nueva404 = pagina404.replace(/var ingles = \{[^}]*\};/, () => `var ingles = ${JSON.stringify(ingles)};`);
-if (nueva404 === pagina404 && !pagina404.includes(JSON.stringify(ingles))) throw new Error("la 404 no tiene su tabla de enlaces ingleses");
-if (nueva404 !== pagina404) await writeFile(ruta404, nueva404, "utf8");
 
 console.log(`paginas: ${PROBLEMAS.length} por problema y ${ALTERNATIVAS.length} alternativas`);

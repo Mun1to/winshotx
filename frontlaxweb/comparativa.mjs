@@ -194,8 +194,8 @@ export const FILAS = [
     id: "mac", pierde: true, es: "Funcionar en Mac", en: "Run on Mac",
     vende: { es: "Funciona en Mac", en: "Runs on Mac" },
     icono: "i-monitor",
-    v: { wx: N(), recortes: N(), gamebar: N(), sharex: N(), greenshot: N(), flameshot: S("Mac", "Mac"), screentogif: N(), obs: S("Mac", "Mac"),
-      lightshot: S("Mac", "Mac"), picpick: N(), snagit: S("Mac", "Mac") },
+    v: { wx: N(), recortes: N(), gamebar: N(), sharex: N(), greenshot: N(), flameshot: S(), screentogif: N(), obs: S(),
+      lightshot: S(), picpick: N(), snagit: S() },
   },
   {
     id: "compartir", pierde: true, es: "Subir y compartir con un enlace", en: "Upload and share a link",

@@ -127,3 +127,7 @@ The guide covers install, region capture with the magnifier, GIF and MP4 recordi
 few seconds ring, the editor and its studio, export, the keyboard shortcuts and the settings.
 It also answers the questions people actually ask, such as how to record a GIF of the screen on
 Windows and whether the tool uploads anything anywhere (it does not).
+
+The whole website is in four languages, page by page: [Spanish](https://winshotx.com/),
+[English](https://winshotx.com/en/), [Simplified Chinese](https://winshotx.com/zh/) and
+[Russian](https://winshotx.com/ru/), the same four the app speaks.

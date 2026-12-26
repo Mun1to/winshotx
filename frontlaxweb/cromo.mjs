@@ -13,17 +13,18 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { TODAS } from "./paginas.mjs";
+import { ponerSelector } from "./idiomas.mjs";
 
-/** Cada página, dónde vive y cómo se llega desde ella a la raíz y a su versión inglesa. */
+/** Cada página, dónde vive y cómo se llega desde ella a la raíz. */
 export const PAGINAS_CROMO = {
-  docs: { archivo: join("docs", "index.html"), raiz: "../", ingles: "../en/docs/", aqui: "docs/" },
-  privacidad: { archivo: join("privacidad", "index.html"), raiz: "../", ingles: "../en/privacy/", aqui: null },
-  soporte: { archivo: join("soporte", "index.html"), raiz: "../", ingles: "../en/support/", aqui: "soporte/" },
-  novedades: { archivo: join("novedades", "index.html"), raiz: "../", ingles: "../en/changelog/", aqui: "novedades/" },
+  docs: { archivo: join("docs", "index.html"), raiz: "../", aqui: "docs/" },
+  privacidad: { archivo: join("privacidad", "index.html"), raiz: "../", aqui: null },
+  soporte: { archivo: join("soporte", "index.html"), raiz: "../", aqui: "soporte/" },
+  novedades: { archivo: join("novedades", "index.html"), raiz: "../", aqui: "novedades/" },
   // La 404 se sirve en cualquier dirección, así que todo va desde la raíz del dominio.
-  "404": { archivo: "404.html", raiz: "/", ingles: "/en/", aqui: null },
+  "404": { archivo: "404.html", raiz: "/", aqui: null },
   // Las páginas por problema y las «alternativa a» (paginas.mjs): las escribe generar-paginas.mjs.
-  ...Object.fromEntries(TODAS.map((p) => [p.es, { archivo: join(p.es, "index.html"), raiz: "../", ingles: `../en/${p.en}/`, aqui: null }])),
+  ...Object.fromEntries(TODAS.map((p) => [p.es, { archivo: join(p.es, "index.html"), raiz: "../", aqui: null }])),
 };
 
 const SPRITE = /<svg style="display:none"[^>]*>[\s\S]*?<\/svg>/;
@@ -46,8 +47,8 @@ export async function leerPortada(aqui) {
 }
 
 /**
- * Los enlaces de la portada, vistos desde otra página: lo relativo pasa por su raíz, el
- * botón de idioma va a su versión inglesa y la página en la que estás lleva su raya.
+ * Los enlaces de la portada, vistos desde otra página: lo relativo pasa por su raíz y la página en la
+ * que estás lleva su raya. El selector de idioma lo escribe entero idiomas.mjs.
  */
 function recolocar(trozo, pagina, marcarAqui) {
   return trozo.replace(/<a\b([^>]*?)\shref="([^"]*)"([^>]*)>/g, (todo, antes, href, despues) => {
@@ -55,8 +56,7 @@ function recolocar(trozo, pagina, marcarAqui) {
     // La válvula del movimiento se queda en la propia página: «?motion=off» y «./».
     if (/class="valvula/.test(atributos) || /^(https?:|mailto:|\?)/.test(href)) return todo;
     let nuevo;
-    if (/id="idioma"/.test(atributos)) nuevo = pagina.ingles;
-    else if (href === "./") nuevo = pagina.raiz;
+    if (href === "./") nuevo = pagina.raiz;
     else nuevo = pagina.raiz + href;
     let etiqueta = `<a${antes} href="${nuevo}"${despues}>`;
     if (marcarAqui && pagina.aqui && href === pagina.aqui && !/class=/.test(atributos)) {
@@ -80,7 +80,7 @@ ${usados.map((id) => simbolos.get(id).trim()).join("\n")}
 export function cromoPara(portada, nombre) {
   const pagina = PAGINAS_CROMO[nombre];
   // La raya de «estás aquí» va en la barra; en el pie el enlace se queda normal.
-  return { barra: recolocar(portada.barra, pagina, true), pie: recolocar(portada.pie, pagina, false) };
+  return { barra: ponerSelector(recolocar(portada.barra, pagina, true), nombre, "es"), pie: recolocar(portada.pie, pagina, false) };
 }
 
 /** Pone la barra, el pie y el sprite de la portada en una página que ya los tiene. */

@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>winshotx · скриншоты и запись экрана для Windows и Linux</title>
+<meta name="description" content="Бесплатная альтернатива «Ножницам» с открытым кодом: выделение за 114 мс при трёх экранах, 33 МБ памяти, GIF и MP4, редактор. 3,09 МБ, без регистрации и облака.">
+<link rel="canonical" href="https://winshotx.com/ru/">
+<link rel="alternate" hreflang="es" href="https://winshotx.com/">
+<link rel="alternate" hreflang="en" href="https://winshotx.com/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/">
+<link rel="alternate" hreflang="x-default" href="https://winshotx.com/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="winshotx">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:url" content="https://winshotx.com/ru/">
+<meta property="og:title" content="winshotx · скриншоты и запись экрана для Windows и Linux">
+<meta property="og:description" content="«Ножницам» нужно 920 мс и 253 МБ. winshotx показывает выделение за 114 мс при трёх экранах, занимает 33 МБ, пишет GIF и идёт с редактором. 3,09 МБ, открытый код.">
+<meta property="og:image" content="https://winshotx.com/social-en.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="winshotx: 114 мс против 920 мс у «Ножниц»">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="winshotx · скриншоты и запись экрана для Windows и Linux">
+<meta name="twitter:description" content="«Ножницам» нужно 920 мс и 253 МБ. winshotx показывает выделение за 114 мс при трёх экранах и занимает 33 МБ. 3,09 МБ, открытый код.">
+<meta name="twitter:image" content="https://winshotx.com/social-en.png?v=4">
+<link rel="icon" href="../favicon.ico?v=2" sizes="any">
+<link rel="icon" href="../logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<script>
+// La politica de movimiento de la casa: las animaciones se ven siempre, y lo que cambia es
+// cuanto recorren. Un dial, `--motion-gain`: 1 de serie, 0,25 si el sistema pide reducir el
+// movimiento, y 0 con `?motion=off`, que es la valvula de quien no quiere ninguno (el enlace
+// del pie). Va antes del CSS para que la primera pintada ya salga con el bueno.
+(function () {
+  var h = document.documentElement;
+  var q = new URLSearchParams(location.search).get("motion");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gain = q === "off" ? 0 : q === "full" ? 1 : reduce ? 0.25 : 1;
+  h.style.setProperty("--motion-gain", String(gain));
+  h.classList.toggle("motion", gain > 0);
+  h.classList.toggle("quieto", gain === 0);
+  // Lo que hace el CSS por su cuenta al bajar (la demo que se encoge) no puede multiplicar
+  // por el dial dentro de una animación sin dejar de ir fluido: con esto elige la suave.
+  h.classList.toggle("suave", gain > 0 && gain < 1);
+})();
+</script>
+<link rel="stylesheet" href="../estilos.css?v=78e88366">
+<link rel="preload" as="image" href="../img/escritorio-ru.webp?v=dce37af2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "winshotx",
+  "alternateName": "Snipping Tool alternative for Windows",
+  "description": "Free and open source screenshot and screen recording tool for Windows and Linux. Region, window and scrolling capture with a pixel magnifier, GIF and MP4 recording with system audio, microphone and webcam, and an editor with zooms, backgrounds and automatic redaction. Shows the selection already painted 114 ms after the shortcut with three screens and uses 33 MB of memory.",
+  "url": "https://winshotx.com/ru/",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Screen capture",
+  "operatingSystem": "Windows 10, Windows 11, Linux",
+  "softwareVersion": "0.6.6",
+  "fileSize": "3.09 MB",
+  "downloadUrl": "https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe",
+  "installUrl": "https://github.com/Mun1to/winshotx/releases/latest",
+  "softwareHelp": "https://winshotx.com/docs/",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "screenshot": "https://winshotx.com/img/editor-ru.webp",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "author": { "@type": "Person", "name": "Munir Torres", "url": "https://munito.dev" },
+  "featureList": [
+    "Region, window, whole screen and scrolling screenshots with a pixel magnifier and hex colour",
+    "Screen recording to GIF and MP4 at 15, 30 or 60 fps",
+    "System audio and microphone on separate tracks, and a webcam overlay",
+    "Keeps the last 15, 30 or 60 seconds without having pressed record",
+    "Editor with manual zooms or zoom on every click, your own backgrounds, rounded corners and shadow",
+    "Trims, cuts and speeds up on the timeline",
+    "Automatic redaction of emails, phone numbers, cards and IDs, also in video",
+    "Command line and MCP server for AI agents",
+    "Fully offline, no account and no telemetry"
+  ]
+}
+</script>
+<script type="application/ld+json" data-faq>
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "ru",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "winshotx бесплатный?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да, полностью. Это программа с открытым кодом под лицензией MIT: весь код лежит на GitHub, ограничений по времени нет, и ни одна функция не спрятана за оплатой."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Нужны ли учётная запись и интернет?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет. winshotx не просит учётную запись, ничего не отправляет ни в какое облако и работает без интернета. В сеть он выходит только затем, чтобы проверить, нет ли новой версии."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "На каких системах он работает?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "В Windows 10 (версия 1903 и новее), в Windows 11, а начиная с версии 0.6.0 и в Linux, с X11 или с GNOME на Wayland: есть .deb для Debian и Ubuntu, .rpm для Fedora и AppImage для остальных, но он не сохраняет видео MP4. Для macOS версии пока нет."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "На каких языках работает приложение?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "На испанском, английском, китайском и русском. Оно само подхватывает язык Windows, а в настройках можно в любой момент выбрать другой. Переведены все надписи, все пояснения и приветствие."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Как его установить и обновлять?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Установщик весит 3,09 МБ и ставит программу только для вашего пользователя, а не на всю систему, поэтому Windows не просит прав администратора. Обновляется winshotx прямо из приложения, одной кнопкой, а каждая загрузка подписана и проверяется перед установкой."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Можно ли установить его через winget?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да. Он есть в официальном каталоге winget-pkgs: winget install Mun1to.winshotx установит его, а winget upgrade Mun1to.winshotx обновит. Новая версия появляется в каталоге через несколько часов, но ждать не обязательно: приложение обновляется и само, из настроек."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Есть ли он в Microsoft Store?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да, с 7 сентября 2026 года: apps.microsoft.com. Это то же самое приложение, только пакет там подписывает Microsoft, а обновляет его сам Store, поэтому встроенное обновление не вмешивается. Установщик с этой страницы и winget дают ровно то же самое."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Что он умеет снимать и записывать?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Область, окно или весь экран, а ещё длинную страницу с автопрокруткой; видео и GIF с частотой 15, 30 или 60 кадров в секунду, со звуком компьютера и микрофоном на отдельных дорожках, а если хотите, и с камерой; последние 15, 30 или 60 секунд, даже если вы не нажимали запись. И есть редактор: приближение там, где укажете, или на каждый щелчок, свои фоны, скруглённые углы и тень, обрезка на шкале времени, десять инструментов для пометок, мозаика и личные данные, которые скрываются одним щелчком."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Могут ли им пользоваться ИИ-агенты?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да. Claude Code, Codex, Cursor и любой агент, который работает с терминалом, начинают и останавливают запись, экспортируют и делают снимки командой winshotx agent, а те, что понимают MCP, подключают его как сервер через winshotx mcp. Пока идёт запись, вы видите рамку, как всегда."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Чего ему не хватает по сравнению с «Ножницами» Windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Двух вещей. Он не идёт вместе с Windows: его нужно установить. И он говорит на четырёх языках, испанском, английском, китайском и русском, а «Ножницы» говорят на всех. Сравнение по пунктам чуть ниже, и там же видно, где winshotx проигрывает."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- La marca es nuestra; los demás iconos son los mismos de lucide-react que usa la app,
+     copiados tal cual del paquete para que la demo no mienta. -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Logo de GitHub, el oficial de su pagina de marca. Va relleno, no de trazo
+       como los de lucide, por eso lleva su propio viewBox de 16. -->
+  <symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+  <symbol id="marca" viewBox="0 0 64 64">
+    <g fill="none" stroke="#0a9bff" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+    </g>
+    <g style="stroke:var(--marca-x,#fff)" stroke-width="8.5" stroke-linecap="round"><path d="M24 24 40 40"/><path d="M40 24 24 40"/></g>
+  </symbol>
+  <!-- La misma marca en un solo color, para la marca de agua de los ajustes. -->
+  <symbol id="marca-gris" viewBox="0 0 64 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="8">
+      <path d="M8 22v-8a6 6 0 0 1 6-6h8"/><path d="M42 8h8a6 6 0 0 1 6 6v8"/>
+      <path d="M56 42v8a6 6 0 0 1-6 6h-8"/><path d="M22 56h-8a6 6 0 0 1-6-6v-8"/>
+      <path d="M24 24 40 40"/><path d="M40 24 24 40"/>
+    </g>
+  </symbol>
+  <g id="lucide">
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-play"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/></symbol>
+    <symbol id="i-link-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+    <symbol id="i-mouse-pointer-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+    <symbol id="i-volume-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-volume-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
+    <symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
+    <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-gif" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="1.6" y="4.4" width="20.8" height="15.2" rx="3.4"/>
+      <g stroke-width="1.7">
+        <path d="M9.5 10.2a2.5 2.5 0 0 0-4.4 1.8 2.5 2.5 0 0 0 4.5 1.6v-1.4H8.2"/>
+        <path d="M12.7 9.7v4.6"/>
+        <path d="M19 9.7h-3.1v4.6M15.9 12h2.5"/>
+      </g>
+    </symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+    </symbol>
+    <symbol id="i-app-window" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+    </symbol>
+    <symbol id="i-text-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/>
+      <path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/>
+      <path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/>
+    </symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>
+    </symbol>
+    <symbol id="i-square-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.9a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/>
+    </symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+    </symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
+    </symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+    <symbol id="i-arrow-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17 17 7"/><path d="M9 7h8v8"/></symbol>
+    <symbol id="i-curva" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19C5 10 10 6 18 6"/><path d="M14 3l4 3-3 4"/></symbol>
+    <symbol id="i-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 2 2 22"/></symbol>
+    <symbol id="i-square-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5" width="16" height="14" rx="2"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></symbol>
+    <symbol id="i-highlighter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol>
+    <symbol id="i-paso" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M10.5 9.5 12.5 8v8" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+    <symbol id="i-mosaico" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="2.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="7.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".35"/><rect x="12.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="17.4" y="2.4" width="3.2" height="3.2" rx=".6" opacity=".9"/>
+      <rect x="2.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".35"/><rect x="7.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="12.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".9"/><rect x="17.4" y="7.4" width="3.2" height="3.2" rx=".6" opacity=".6"/>
+      <rect x="2.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="7.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".9"/><rect x="12.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="17.4" y="12.4" width="3.2" height="3.2" rx=".6" opacity=".35"/>
+      <rect x="2.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".9"/><rect x="7.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".6"/><rect x="12.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".35"/><rect x="17.4" y="17.4" width="3.2" height="3.2" rx=".6" opacity=".6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-image-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-panel-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 15h18"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-webcam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="10" r="8"/><circle cx="12" cy="10" r="3"/><path d="M7 22h10"/><path d="M12 22v-4"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/>
+      <path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 19 2 12l9-7v14Z"/><path d="M22 19l-9-7 9-7v14Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  </g>
+</svg>
+
+<nav class="barra">
+  <div class="env barra-dentro">
+    <a class="logo-nombre" href="./" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
+    <span class="enlaces">
+      <a href="#funciones">Функции</a>
+      <a href="#demo">Демо</a>
+      <a href="#comparativa">Сравнение</a>
+      <a href="docs/">Справка</a>
+      <a href="changelog/">Что нового</a>
+      <a href="support/">Поддержка</a>
+    </span>
+    <span class="acciones">
+      <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="Язык: Русский"><span lang="ru">Русский</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../" hreflang="es" lang="es">Español</a>
+          <a href="../en/" hreflang="en" lang="en">English</a>
+          <a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="../ru/" hreflang="ru" lang="ru" aria-current="true">Русский<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+        </div>
+      </details>
+      <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Скачать</span></a>
+      <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
+           y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
+           crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
+      <details class="menu">
+        <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>Меню</span></summary>
+        <div class="menu-panel">
+          <a href="#funciones">Функции</a>
+          <a href="#demo">Демо</a>
+          <a href="#comparativa">Сравнение</a>
+          <a href="docs/">Справка</a>
+          <a href="changelog/">Что нового</a>
+          <a href="support/">Поддержка</a>
+          <a class="menu-gh" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg><span>Код на GitHub</span></a>
+        </div>
+      </details>
+    </span>
+  </div>
+</nav>
+
+<header class="portada" data-cruceta>
+  <div class="env">
+    <h1>Скриншот <em>раньше, чем вы моргнёте</em></h1>
+    <p class="bajada">Скриншоты, видео и GIF в Windows и Linux. <b>Бесплатно, без регистрации и без облака.</b></p>
+    <div class="botones">
+      <a class="btn uno" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Скачать для Windows</span></a>
+      <!-- La Microsoft Store desde el 7 de septiembre de 2026, con su insignia oficial («Descargar desde
+           Microsoft Store»): los SVG de get.microsoft.com/images, sin tocar, en img/microsoft-store/. Microsoft
+           pide no estirarla, no cambiarle el color y dejarle aire, y la quiere en la primera pantalla.
+           Su propio componente pone la clara con el tema oscuro y la oscura con el claro, y aquí igual. -->
+      <a class="tienda" href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener"><img class="insignia-clara" src="../img/microsoft-store/ru-light.svg" width="161" height="44" alt="Скачать из Microsoft Store"><img class="insignia-oscura" src="../img/microsoft-store/ru-dark.svg" width="161" height="44" alt="Скачать из Microsoft Store"></a>
+    </div>
+    <!-- Lo demás, recogido (Munito, 26-dic: la portada iba «saturada»): el peso, los sistemas, winget, la
+         portable y Linux estaban sueltos entre los botones y la demo. El botón los nombra, para que quien
+         busca uno de ellos lo encuentre, y todo el texto está en la página aunque no se abra.
+         Linux desde la 0.6.0. Sus paquetes llevan la versión en el nombre (winshotx_0.6.0_amd64.deb), así
+         que no hay un enlace fijo a cada uno: van a la última versión, igual que la portable. -->
+    <details class="formas">
+      <summary><span>Linux, портативная версия, winget</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <ul class="formas-panel">
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Linux</b><span>.deb, .rpm или AppImage, с X11 или GNOME на Wayland. AppImage не сохраняет MP4.</span></a></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Портативная версия</b><span>Для Windows, без установки.</span></a></li>
+        <li><div><b>winget</b><code>winget install Mun1to.winshotx</code></div></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><b>Установщик</b><span>3,09 МБ, для Windows 10 и 11.</span></a></li>
+      </ul>
+    </details>
+
+    <!-- Las notas giradas de los lados (las pidió Munito el 14-nov): lo que tiene winshotx que
+         no tienen las otras, en tono de fan y escrito a mano. Aquí quedan dos, cada una con su flecha; las
+         otras dos («gratis de verdad» y «sin cuenta») están en el cierre, junto al último botón de descargar.
+         Todo lo que dicen es verdad: el instalador mide 3,09 MB y tres disquetes (1.474.560 bytes cada
+         uno) guardan 4.423.680. Decía «dos» hasta la 0.4.7 (2.948.934 bytes, cabía por 186) y la 0.4.8 se
+         pasó por 22.748. Antes de subir el peso del instalador, mira que siga cabiendo; si no, se cambia. -->
+    <div class="fans">
+      <!-- Las flechas de las notas se dibujan aquí con JavaScript (el script común, «las
+           flechas de las notas»), de la nota a lo que señala (data-flecha), medidas en la
+           página: así la punta llega siempre a su sitio, a cualquier ancho y en todos los idiomas. -->
+      <svg class="garabatos" aria-hidden="true"></svg>
+      <div class="fan f-a" data-flecha=".portada h1 em" data-punta="final" data-sale="arriba" data-curva="0.2"><p><b>114 мс.</b> Вы и моргнуть не успели.</p></div>
+      <div class="fan f-c" data-flecha=".portada .btn.uno" data-punta="caja" data-sale="derecha" data-curva="0.14"><p><b>3,09 МБ.</b> Влезет на три дискеты.</p></div>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= el escaparate: la demo, en vez de una foto ======================= -->
+<section id="demo" class="escaparate" aria-label="Демо">
+  <!-- En el móvil, la demo es la app de escritorio entera, encogida para caber (como las de
+       Orquio y Adeorq), y tocarla la abre a pantalla completa: entonces esta caja se queda fija
+       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=071153f9, «la demo
+       en el móvil»). En el ordenador la cabecera, el botón y la frase no salen. -->
+  <div class="env" aria-label="Демо winshotx">
+    <div class="capa-cabeza">
+      <p class="capa-titulo">Демо</p>
+      <span class="capa-botones">
+        <button type="button" class="capa-boton" data-capa="reiniciar"><svg aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Перезапустить</span></button>
+        <button type="button" class="capa-boton cierra" data-capa="cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg><span>Закрыть</span></button>
+      </span>
+    </div>
+    <div class="demo-cabeza">
+      <div class="pestanas" role="tablist">
+        <button class="pestana" role="tab" aria-selected="true" data-panel="p-sel">
+          <svg aria-hidden="true"><use href="#i-camera"/></svg> <span>Выделение</span>
+        </button>
+        <button class="pestana" role="tab" aria-selected="false" data-panel="p-edi">
+          <svg aria-hidden="true"><use href="#i-pencil"/></svg> <span>Редактор</span>
+        </button>
+        <button class="pestana" role="tab" aria-selected="false" data-panel="p-set">
+          <svg aria-hidden="true"><use href="#i-sliders"/></svg> <span>Настройки</span>
+        </button>
+      </div>
+      <p class="pista-demo" id="pista-demo" aria-live="polite">Это не видео: <b>выделите что-нибудь на экране ниже</b>, как сделали бы на своём.</p>
+    </div>
+
+    <!-- La pantalla de la demo. En el ordenador, estas dos cajas no hacen nada; en el móvil, la
+         de fuera es el hueco con su marco y la de dentro, la app a su tamaño de escritorio,
+         encogida con `transform` (demo.js?v=071153f9 pone la escala). -->
+    <div class="hueco-demo">
+    <div class="pantalla-demo" id="pantalla-demo">
+    <div class="escala-demo">
+
+    <!-- ======================= 1. seleccionar ======================= -->
+    <!-- Lo de dentro es la ventana de selección de la 0.4.6: la barra de modos de arriba y,
+         al soltar, la barra de la captura con sus mismos botones y sus mismos atajos. El
+         escritorio congelado es una foto de verdad, la de nuestra guía. -->
+    <div class="marco" id="p-sel" role="tabpanel">
+      <div class="lienzo-caja" id="caja">
+        <canvas id="escritorio"></canvas>
+        <div class="velo" id="velo"></div>
+        <div class="seleccion" id="sel"></div>
+        <div class="tiradores" id="tiradores"></div>
+        <div class="tamano" id="medida">0 × 0</div>
+        <div class="lupa" id="lupa"><canvas id="zoom" width="116" height="116"></canvas><div class="hex" id="hex">#000000</div></div>
+        <div class="modos" id="modos">
+          <button class="viva" data-modo="foto" title="Фото · F"><svg><use href="#i-camera"/></svg></button>
+          <button data-modo="video" title="Видео · V"><svg><use href="#i-video"/></svg></button>
+          <button data-modo="gif" title="GIF · G"><svg><use href="#i-gif"/></svg></button>
+          <span class="raya"></span>
+          <button data-modo="pantalla" title="Весь экран · P"><svg><use href="#i-monitor"/></svg></button>
+          <button data-accion="scroll" title="Снимок с прокруткой"><svg><use href="#i-scroll"/></svg></button>
+          <button data-accion="soltar" title="Выбирать действие после выделения"><svg><use href="#i-panel-bottom"/></svg></button>
+          <span class="raya"></span>
+          <button data-accion="ajustes" title="Настройки winshotx"><svg><use href="#i-settings"/></svg></button>
+          <button class="mata" data-accion="cancelar" title="Выйти без снимка · Esc"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="elige-pantalla" id="elige-pantalla">
+          <span class="numero-pantalla">1</span>
+          <span class="cartel-pantalla"><kbd>1</kbd> <em id="cartel-pantalla">или щелчок, чтобы снять целиком</em></span>
+        </div>
+        <div class="herramientas" id="herramientas">
+          <button class="acento" title="Копировать · Enter" data-accion="copiar"><svg><use href="#i-copy"/></svg><span>Копировать</span></button>
+          <button title="Сохранить · Ctrl+S" data-accion="guardar"><svg><use href="#i-download"/></svg></button>
+          <button title="Сохранить в… · Ctrl+Shift+S" data-accion="guardar-en"><svg><use href="#i-folder-open"/></svg></button>
+          <button title="Изменить · E" data-accion="editar"><svg><use href="#i-pencil"/></svg></button>
+          <button title="Закрепить · A" data-accion="anclar"><svg><use href="#i-pin"/></svg></button>
+          <button title="Скопировать текст · T" data-accion="texto"><svg><use href="#i-type"/></svg></button>
+          <button class="grabar" data-accion="grabar" hidden><i class="punto"></i><span id="texto-grabar">Записать видео</span></button>
+          <span class="raya"></span>
+          <button class="mata" title="Отмена · Esc" data-accion="cancelar"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="marco-grabar" id="marco-grabar" hidden></div>
+        <div class="barra-grabando" id="barra-grabando" hidden>
+          <i class="punto"></i><span id="reloj-grabando">0:00</span>
+          <button id="parar-grabando">Стоп</button>
+        </div>
+        <div class="fantasma" id="fantasma" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg></div>
+      </div>
+    </div>
+
+    <!-- ========================= 2. editor ========================= -->
+    <!-- Calcado del editor de la 0.4.6: arriba las diez marcas, el mosaico y los colores;
+         en medio la imagen con su fondo; abajo la línea de tiempo con su carril de zooms; y a
+         la derecha el formato, el Estudio y guardar. -->
+    <div class="marco" id="p-edi" role="tabpanel" hidden>
+      <header class="edi-titulo">
+        <span class="edi-nombre">Редактор <span class="edi-sub" id="edi-sub"></span></span>
+        <span class="edi-controles">
+          <button aria-label="Свернуть"><svg><use href="#i-minus"/></svg></button>
+          <button class="cerrar" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button>
+        </span>
+      </header>
+      <div class="edi-cuerpo">
+        <main class="edi-main">
+          <div class="edi-marcas" id="edi-marcas">
+            <button data-marca="flecha" title="Стрелка · 1"><svg><use href="#i-arrow-mark"/></svg></button>
+            <button data-marca="curva" title="Изогнутая стрелка"><svg><use href="#i-curva"/></svg></button>
+            <button data-marca="linea" title="Линия"><svg><use href="#i-slash"/></svg></button>
+            <button data-marca="caja" title="Прямоугольник · 2"><svg><use href="#i-square-mark"/></svg></button>
+            <button data-marca="elipse" title="Эллипс"><svg><use href="#i-circle"/></svg></button>
+            <button data-marca="lapiz" title="Карандаш"><svg><use href="#i-pencil"/></svg></button>
+            <button data-marca="texto" title="Текст · 3"><svg><use href="#i-type"/></svg></button>
+            <button data-marca="resaltar" title="Маркер · 4"><svg><use href="#i-highlighter"/></svg></button>
+            <button data-marca="paso" title="Номер шага · 5"><svg><use href="#i-paso"/></svg></button>
+            <button data-marca="foco" title="Подсветка"><svg><use href="#i-focus"/></svg></button>
+            <span class="raya"></span>
+            <button data-marca="mosaico" title="Мозаика · 6"><svg><use href="#i-mosaico"/></svg></button>
+            <span class="raya"></span>
+            <span class="colores" id="colores">
+              <button class="color viva" style="--c:#f43f5e" aria-label="Красный"></button>
+              <button class="color" style="--c:#0a9bff" aria-label="Синий"></button>
+              <button class="color" style="--c:#22c55e" aria-label="Зелёный"></button>
+              <button class="color" style="--c:#eab308" aria-label="Жёлтый"></button>
+              <button class="color" style="--c:#171717" aria-label="Чёрный"></button>
+            </span>
+            <span class="raya"></span>
+            <button class="con-nombre" data-accion="encuadrar" title="Оставить только часть изображения (C)"><svg><use href="#i-crop"/></svg><span>Кадрировать</span></button>
+            <span class="edi-derecha">
+              <button class="con-nombre" data-accion="copiar-texto" title="Скопировать текст с изображения"><svg><use href="#i-text-select"/></svg><span>Копировать текст</span></button>
+              <button class="con-nombre" data-accion="tapar" title="Скрыть личные данные"><svg><use href="#i-shield-check"/></svg><span>Скрыть данные</span></button>
+              <button data-accion="deshacer" title="Отменить последнее (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+              <button data-accion="quitar-todas" title="Убрать все"><svg><use href="#i-x"/></svg></button>
+            </span>
+          </div>
+          <div class="edi-vista" id="edi-vista">
+            <div class="edi-fondo con-fondo" id="edi-fondo"><canvas id="lienzo-editor"></canvas></div>
+          </div>
+          <section class="edi-tiempo" id="edi-tiempo">
+            <div class="edi-mandos">
+              <button class="edi-play" id="reproducir" aria-label="Воспроизвести"><svg><use href="#i-play"/></svg></button>
+              <button class="edi-vol" id="silenciar" aria-label="Выключить звук предпросмотра · M"><svg><use href="#i-volume-2"/></svg></button>
+              <span class="edi-reloj" id="edi-reloj">0:00.0</span>
+            </div>
+            <div class="edi-linea">
+              <div class="tira-pista" id="tira-pista"></div>
+              <div class="tira-zooms" id="tira-zooms"><span class="tira-zooms-pista">Щёлкните здесь, чтобы добавить приближение</span></div>
+              <div class="tira-pie">
+                <span id="tira-dice"></span>
+                <span class="tira-botones">
+                  <button class="tira-boton" id="tira-cortar" disabled><svg><use href="#i-scissors"/></svg><span>Разрезать здесь</span></button>
+                  <button class="tira-boton" id="tira-acelerar"><svg><use href="#i-gauge"/></svg><span>Ускорить набор текста</span></button>
+                </span>
+                <button class="tira-entero" id="tira-entero" hidden>Взять видео целиком</button>
+                <span id="tira-total"></span>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <aside class="edi-panel">
+          <div class="edi-pestanas" id="formatos">
+            <button data-formato="mp4" class="viva">MP4</button>
+            <button data-formato="gif">GIF</button>
+            <button data-formato="png">PNG</button>
+            <button data-formato="jpg">JPG</button>
+          </div>
+          <div class="edi-scroll">
+            <p class="edi-para" id="edi-para"></p>
+            <div class="fila-toggle edi-solo-video"><span class="txt">Звук</span><button class="palanca" data-on="1"></button></div>
+
+            <div class="edi-plegable abierto" id="edi-estudio">
+              <button class="edi-plegar" aria-expanded="true"><span>Студия</span><svg><use href="#i-chevron-down"/></svg></button>
+              <div class="edi-cajon"><div class="edi-dentro">
+                <span class="edi-grupo">Стиль</span>
+                <button class="edi-ancho" data-accion="estilo">Сохранить стиль как…</button>
+                <span class="edi-grupo">Фон</span>
+                <div class="edi-fondos" id="edi-fondos">
+                  <button data-fondo="" aria-label="Без фона"><svg viewBox="0 0 20 20"><line x1="4" y1="16" x2="16" y2="4"/></svg></button>
+                  <button data-fondo="rgb(255 255 255)" aria-label="Белый"></button>
+                  <button data-fondo="rgb(232 232 234)" aria-label="Серый"></button>
+                  <button data-fondo="rgb(18 18 20)" aria-label="Чёрный"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(30 41 59), rgb(15 23 42))" aria-label="Ночь"></button>
+                  <button class="viva" data-fondo="linear-gradient(135deg, rgb(88 116 245), rgb(168 85 217))" aria-label="Закат"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(34 197 152), rgb(56 132 232))" aria-label="Мята"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(14 165 233), rgb(30 64 175))" aria-label="Океан"></button>
+                  <button data-fondo="linear-gradient(135deg, rgb(251 113 133), rgb(245 158 11))" aria-label="Коралл"></button>
+                </div>
+                <div class="edi-dos">
+                  <button data-accion="fondo-imagen"><svg><use href="#i-image-plus"/></svg><span>Картинка</span></button>
+                  <button data-accion="fondo-escritorio"><svg><use href="#i-monitor"/></svg><span>Обои</span></button>
+                  <button data-accion="fondo-video"><svg><use href="#i-film"/></svg><span>Видео или GIF</span></button>
+                  <button data-accion="fondo-colores"><svg><use href="#i-palette"/></svg><span>Другие цвета</span></button>
+                </div>
+                <div class="campo" id="fila-aire">
+                  <div class="campo-cab"><span>Отступы</span><span id="v-aire">48 px</span></div>
+                  <input type="range" id="aire" min="0" max="120" value="48" aria-label="Отступы">
+                </div>
+                <div class="campo" id="fila-esquinas">
+                  <div class="campo-cab"><span>Скругление углов</span><span id="v-esquinas">14 px</span></div>
+                  <input type="range" id="esquinas" min="0" max="40" value="14" aria-label="Скругление углов">
+                </div>
+                <div class="fila-toggle" id="fila-sombra"><span class="txt">Тень</span><button class="palanca" id="sombra" data-on="1"></button></div>
+                <div class="edi-solo-video">
+                  <span class="edi-grupo">Указатель</span>
+                  <div class="campo">
+                    <div class="campo-cab"><span>Размер</span><span id="v-puntero">32 px</span></div>
+                    <input type="range" id="puntero" min="16" max="64" value="32" aria-label="Размер указателя">
+                  </div>
+                  <div class="fila-toggle"><span class="txt"><span>Плавное движение</span><small>убирает дрожание руки</small></span><button class="palanca" data-on="1"></button></div>
+                  <div class="fila-toggle"><span class="txt">Отмечать щелчки</span><button class="palanca" id="marcar-clics" data-on="1"></button></div>
+                  <span class="edi-grupo">Масштаб</span>
+                  <div class="campo">
+                    <div class="campo-cab"><span>Приближать к щелчкам</span><span id="v-zoom-clics" class="apagado">без приближения</span></div>
+                    <input type="range" id="zoom-clics" min="0" max="100" value="0" aria-label="Приближать к щелчкам">
+                  </div>
+                </div>
+              </div></div>
+            </div>
+
+            <div class="edi-plegable" id="edi-mas">
+              <button class="edi-plegar" aria-expanded="false"><span>Ещё настройки</span><svg><use href="#i-chevron-down"/></svg></button>
+              <div class="edi-cajon"><div class="edi-dentro">
+                <div class="campo">
+                  <div class="campo-cab"><span>Качество</span><span id="v-calidad">80%</span></div>
+                  <input type="range" id="calidad" min="10" max="100" value="80" aria-label="Качество">
+                </div>
+                <div class="campo edi-solo-video">
+                  <div class="campo-cab"><span>Кадров в секунду</span><span id="v-fps">30 fps</span></div>
+                  <input type="range" id="fps" min="5" max="60" value="30" aria-label="Кадров в секунду">
+                </div>
+                <span class="edi-grupo">Размер</span>
+                <div class="dimensiones">
+                  <label class="numero"><span>Ширина</span><span><input id="ancho" value="800" inputmode="numeric"><i>px</i></span></label>
+                  <button class="candado" id="candado" title="Пропорции закреплены"><svg><use href="#i-link-2"/></svg></button>
+                  <label class="numero"><span>Высота</span><span><input id="alto" value="500" inputmode="numeric"><i>px</i></span></label>
+                </div>
+                <div class="porcientos" id="porcientos">
+                  <button data-pct="100">100%</button><button data-pct="75">75%</button><button data-pct="50">50%</button>
+                </div>
+                <div class="fila-toggle" id="fila-bucle" hidden><span class="txt">Бесконечный повтор</span><button class="palanca" data-on="1"></button></div>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="edi-abajo">
+            <button class="edi-guardar" id="btn-guardar"><svg><use href="#i-save"/></svg> <span>Сохранить</span> <span id="btn-guardar-formato">MP4</span></button>
+            <div class="edi-segundos">
+              <button id="btn-copiar" title="Экспортировать и скопировать в буфер обмена"><svg><use href="#i-clipboard"/></svg> <span>Копировать</span></button>
+              <button id="btn-guardar-en" title="Выбрать, куда сохранить (Ctrl+Shift+S)"><svg><use href="#i-download"/></svg> <span>Сохранить в…</span></button>
+            </div>
+            <div class="edi-estimado">
+              <span class="edi-carpeta"><svg><use href="#i-folder-open"/></svg> <span>C:\Users\yo\Pictures\winshotx</span></span>
+              <span id="v-peso">≈ 1,4 MB</span>
+            </div>
+            <!-- El aria-live va en un envoltorio que existe siempre: puesto en el propio
+                 boton oculto, el lector no lo tiene registrado cuando aparece el texto. -->
+            <div aria-live="polite">
+            <button class="edi-resultado" id="edi-resultado" hidden>
+              <svg width="14" height="14"><use href="#i-folder-open"/></svg><span></span>
+            </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ========================= 3. ajustes ========================= -->
+    <!-- Las cinco pestañas de la 0.4.6, con sus mismas filas y sus mismos atajos de serie. -->
+    <div class="marco" id="p-set" role="tabpanel" hidden>
+      <header class="cab-set">
+        <span class="ver-set">Версия 0.6.6</span>
+        <nav class="pes-set" role="tablist">
+          <button class="viva" data-set="s-cap">Снимок</button>
+          <button data-set="s-gra">Запись</button>
+          <button data-set="s-his">История</button>
+          <button data-set="s-tec">Клавиши Windows</button>
+          <button data-set="s-app">Приложение</button>
+        </nav>
+        <button class="salir">Выход</button>
+      </header>
+
+      <!-- ===== Capturar ===== -->
+      <div class="ajustes" id="s-cap">
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>При нажатии клавиш</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-camera"/></svg><span><span>Снять область</span></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>2</kbd></span>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-square-pen"/></svg><span><span>Снять и открыть редактор</span></span></span>
+              <span class="campo-atajo"><kbd>Win</kbd><kbd>Shift</kbd><kbd>L</kbd></span>
+            </div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-timer"/></svg><span><span>Задержка перед снимком</span><small>экран замирает, как только вы нажали клавиши</small></span></span>
+              <div class="segmentado">
+                <button class="viva">Без задержки</button><button>3 секунды</button><button>5 секунд</button>
+              </div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-eye-off"/></svg><span><span>Скрывать значки рабочего стола</span><small>только на момент съёмки</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+          <section class="tarjeta">
+            <h3>После снимка</h3>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-panel-bottom"/></svg><span><span>Миниатюра в углу</span></span></span>
+              <div class="segmentado cinco">
+                <button>Нет</button><button>5 s</button><button class="viva">10 s</button><button>30 s</button><button>Пока не закрою</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Снимок</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-mouse-pointer-2"/></svg><span><span>Показывать курсор</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-zoom-in"/></svg><span><span>Пиксельная лупа</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-crop"/></svg><span><span>Когда отпускаете мышь</span><small>появляется панель: скопировать, сохранить или изменить</small></span></span>
+              <div class="segmentado dos" id="seg-soltar">
+                <button class="viva">Показать панель</button><button>Сразу копировать</button>
+              </div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-clipboard"/></svg><span><span>Копировать при сохранении</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-volume-2"/></svg><span><span>Звук затвора</span></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-hash"/></svg><span><span>Фон для снимков</span><small>снимки остаются как есть</small></span></span>
+              <div class="segmentado cuatro">
+                <button class="viva">Без фона</button><button>Мало</button><button>Обычно</button><button>Много</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Grabar ===== -->
+      <div class="ajustes" id="s-gra" hidden>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Как идёт запись</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-video"/></svg><span><span>Записать область</span><small>останавливает то же сочетание</small></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>5</kbd></span>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-zoom-in"/></svg><span><span>Клавиша приближения</span><small>приближает картинку туда, где мышь</small></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>9</kbd></span>
+            </div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-gauge"/></svg><span><span>Кадров в секунду</span></span></span>
+              <div class="segmentado">
+                <button>15 fps</button><button class="viva">30 fps</button><button>60 fps</button>
+              </div>
+            </div>
+          </section>
+          <section class="tarjeta">
+            <h3>Звук</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-volume-2"/></svg><span><span>Системный звук</span><small>всё, что звучит в колонках, сразу в видео</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-mic"/></svg><span><span>Микрофон</span><small>ваш голос, чтобы комментировать запись</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-bell"/></svg><span><span>Звук в начале</span><small>до начала записи, в видео не попадает</small></span></span>
+              <button class="palanca" data-on="1"></button></div>
+          </section>
+          <section class="tarjeta">
+            <h3>По окончании</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-square-pen"/></svg><span><span>Открывать редактор по окончании</span></span></span>
+              <button class="palanca" data-on="1"></button></div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Последние секунды</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-history"/></svg><span><span>Постоянная запись</span><small class="bien">экран 2 · 1280 × 720 · 3,2 МБ/с</small></span></span>
+              <button class="palanca" data-on="1"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-timer"/></svg><span><span>Сколько хранить</span></span></span>
+              <div class="segmentado ajustado"><button>15 s</button><button class="viva">30 s</button><button>60 s</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-monitor"/></svg><span><span>Какой экран</span></span></span>
+              <div class="segmentado ajustado"><button class="viva">Мышь</button><button>1 ★</button><button>2</button><button>3</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-zoom-in"/></svg><span><span>Качество</span><small>1280 × 720 · до 438,7 МБ на диске</small></span></span>
+              <div class="segmentado ajustado"><button class="viva">720p</button><button>1080p</button><button>Исходное</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-gauge"/></svg><span><span>Плавность</span><small>кадров в секунду</small></span></span>
+              <div class="segmentado ajustado"><button class="viva">15</button><button>30</button><button>60</button></div>
+            </div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-video"/></svg><span><span>Сохранить последнее</span><small>открывает последние секунды в редакторе, не прерывая запись</small></span></span>
+              <span class="campo-atajo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>6</kbd></span>
+            </div>
+          </section>
+          <section class="tarjeta">
+            <h3>Камера</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-webcam"/></svg><span><span>Записывать и камеру</span><small>ваше лицо в отдельном файле</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Historial ===== -->
+      <!-- Lo que guardes en esta demo aparece aquí, como en la app: copiar, guardar o
+           exportar desde el editor deja su miniatura. -->
+      <div class="ajustes historial" id="s-his" hidden>
+        <div class="his-cab">
+          <div class="his-filtros" id="his-filtros">
+            <button class="viva" data-filtro="todo">Всё</button><button data-filtro="foto">Снимки</button><button data-filtro="video">Видео</button>
+          </div>
+          <button class="his-carpeta"><svg><use href="#i-folder-open"/></svg><span>Открыть папку</span></button>
+        </div>
+        <div class="his-vacio" id="his-vacio">
+          <b>Пока ничего не сохранено</b>
+          <span>Здесь появляются сохранённые снимки и экспортированные видео, сначала новые.</span>
+        </div>
+        <div class="his-rejilla" id="his-rejilla"></div>
+      </div>
+
+      <!-- ===== Teclas de Windows ===== -->
+      <div class="ajustes" id="s-tec" hidden>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Клавиши Windows для снимков</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-keyboard"/></svg><span><span>Print Screen</span><small>сейчас открывает «Ножницы»</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-app-window"/></svg><span><span>Win + Shift + S</span><small>взамен теряется Win+S, поиск</small></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Приложение «Ножницы»</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-scissors"/></svg><span><span>Ножницы</span><small>окончательно помогает только удаление</small></span></span>
+              <span class="botoncitos"><button>Показать</button><button>Удалить</button></span></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== La app ===== -->
+      <div class="ajustes" id="s-app" hidden>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Файлы</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-folder-open"/></svg><span><span>Папка для сохранения</span><small>C:\Users\yo\Pictures\winshotx</small></span></span>
+              <span class="botoncitos"><button>Открыть</button><button>Изменить</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-hard-drive"/></svg><span><span>Кэш записей</span><small>пусто</small></span></span>
+              <span class="botoncitos"><button disabled>Очистить</button></span></div>
+          </section>
+          <section class="tarjeta">
+            <h3>winshotx</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-book-open"/></svg><span><span>Приветствие</span></span></span>
+              <span class="botoncitos"><button>Показать снова</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-compass"/></svg><span><span>Обзор настроек</span><small>семь остановок, по одной на раздел</small></span></span>
+              <span class="botoncitos"><button>Начать</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-power"/></svg><span><span>Запускать вместе с Windows</span></span></span>
+              <button class="palanca" data-on="0"></button></div>
+          </section>
+        </div>
+        <div class="columna">
+          <section class="tarjeta">
+            <h3>Внешний вид</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-palette"/></svg><span><span>Тема</span></span></span>
+              <div class="segmentado ajustado"><button>Авто</button><button>Светлая</button><button class="viva">Тёмная</button></div>
+            </div>
+            <div class="fila apilada">
+              <span class="txt"><svg class="ico-fila"><use href="#i-languages"/></svg><span><span>Язык</span></span></span>
+              <div class="segmentado cinco"><button>Авто</button><button class="viva">Испанский</button><button>Английский</button><button>中文</button><button>Русский</button></div>
+            </div>
+          </section>
+          <section class="tarjeta">
+            <h3>О программе</h3>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.6</b></span><small>winshotx.com</small></span></span>
+              <span class="botoncitos"><button>Сайт</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila"><use href="#i-coffee"/></svg><span><span>Угостить меня кофе</span><small>buymeacoffee.com/munito</small></span></span>
+              <span class="botoncitos"><button>Угостить</button></span></div>
+            <div class="fila">
+              <span class="txt"><svg class="ico-fila" viewBox="0 0 16 16"><use href="#i-github"/></svg><span><span>Код и ошибки</span><small>открытый, лицензия MIT</small></span></span>
+              <span class="botoncitos"><button>Исходный код</button><button>Сообщить об ошибке</button></span></div>
+          </section>
+        </div>
+      </div>
+
+      <svg class="marca-agua" aria-hidden="true"><use href="#marca-gris"/></svg>
+
+      <!-- La barra de abajo: lo que se toca a menudo, en cualquier pestaña. -->
+      <footer class="barra-set">
+        <span class="mini-seg tema">
+          <button aria-label="Тема: авто"><svg><use href="#i-monitor"/></svg></button>
+          <button aria-label="Светлая тема"><svg><use href="#i-sun"/></svg></button>
+          <button class="viva" aria-label="Тёмная тема"><svg><use href="#i-moon"/></svg></button>
+        </span>
+        <span class="mini-seg">
+          <button>Авто</button><button class="viva">ES</button><button>EN</button><button>中</button>
+        </span>
+        <span class="mini-etiqueta">После выделения</span>
+        <span class="mini-seg" id="mini-soltar">
+          <button class="viva">Панель</button><button>Копия</button>
+        </span>
+        <button class="mini-boton"><svg><use href="#i-compass"/></svg> Обзор</button>
+        <span class="barra-set-derecha">
+          <button class="mini-boton"><svg><use href="#i-coffee"/></svg> <span>Донат</span></button>
+          <span class="al-dia"><svg><use href="#i-check"/></svg> <span>Обновлено</span></span>
+        </span>
+      </footer>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- Debajo de la demo, solo en el móvil: verla en grande y que se ve mejor en el ordenador. -->
+    <div class="demo-movil">
+      <button type="button" class="btn uno" data-capa="abrir"><svg aria-hidden="true"><use href="#i-maximize"/></svg><span>На весь экран</span></button>
+      <p>На компьютере демо смотрится лучше.</p>
+    </div>
+
+    <p class="aviso" id="aviso" aria-live="polite"><svg width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
+    <p class="capa-gira">Поверните телефон боком, и демо станет крупнее.</p>
+  </div>
+</section>
+
+<!-- ======================= lo que es de verdad ======================= -->
+<section class="pruebas" aria-label="В цифрах">
+  <div class="env">
+    <div class="prueba"><b>3 000+</b><span>скачиваний на одном только GitHub</span></div>
+    <div class="prueba"><b>winget</b><span>и <a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></span></div>
+    <div class="prueba"><b>3,09 МБ</b><span>установщик целиком, без довесков</span></div>
+    <div class="prueba"><b>MIT</b><span>открытый код, весь на виду</span></div>
+  </div>
+</section>
+
+<!-- ======================= capturar, grabar y editar ======================= -->
+<!-- Un paso cada 260 px de rueda (GUSTOS, 8: «por cada 2 o 3 scroll ya pasar a la siguiente
+     fase»). En el móvil, los tres seguidos, cada uno con su foto. -->
+<section id="funciones" class="momentos">
+  <div class="momentos-pista" id="momentos-pista">
+    <div class="env momentos-pegado">
+      <div class="momentos-izq">
+        <div class="pasos-momento" id="pasos-momento" role="tablist" aria-label="Функции">
+          <button data-i="0" aria-current="step">Снимок</button>
+          <button data-i="1">Запись</button>
+          <button data-i="2">Редактор</button>
+        </div>
+        <div class="momentos-textos">
+          <article class="momento activo" data-i="0">
+            <svg class="ico-suelto" aria-hidden="true"><use href="#i-camera"/></svg>
+            <h2>Снимок с точностью до пикселя</h2>
+            <p>Вы нажимаете клавиши, экран замирает, и область выделяется на неподвижной картинке: пока вы выбираете, ничего не убегает.</p>
+            <ul class="lista">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Лупа 6× показывает точный цвет</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Один щелчок, и окно снято целиком</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Длинная страница целиком: прокрутится сама</span></li>
+            </ul>
+            <img class="foto foto-movil" src="../img/capturar-ru.webp?v=cf33e170" width="1140" height="720" loading="lazy" alt="Выделение winshotx на замершем экране и панель, чтобы скопировать, сохранить или изменить снимок">
+          </article>
+          <article class="momento" data-i="1">
+            <svg class="ico-suelto" aria-hidden="true"><use href="#i-video"/></svg>
+            <h2>Запись всего, что происходит</h2>
+            <p>MP4 или GIF: область, окно или весь экран, а по желанию ещё ваш голос и камера.</p>
+            <ul class="lista">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Звук компьютера и микрофон, каждый на своей дорожке</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Ваша камера: в круге или с такими углами, как вам нравится</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Одна клавиша сохраняет последние 30 секунд</span></li>
+            </ul>
+            <img class="foto foto-movil" src="../img/grabar-ru.webp?v=02cff4e1" width="1140" height="720" loading="lazy" alt="Область, выбранная для записи видео, с красной кнопкой записи">
+          </article>
+          <article class="momento" data-i="2">
+            <svg class="ico-suelto" aria-hidden="true"><use href="#i-pencil"/></svg>
+            <h2>Готово к показу</h2>
+            <p>В редакторе запись обрезается на шкале времени, а фон, скруглённые углы и тень добавляются тут же, в том же окне.</p>
+            <ul class="lista">
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Приближение там, где укажете, или на каждый щелчок</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Вырежьте кусок из середины и ускорьте затянутые места</span></li>
+              <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg><span>Скрывает почту, карты и счета одним щелчком</span></li>
+            </ul>
+            <img class="foto foto-movil" src="../img/editor-ru.webp?v=f9204ed5" width="1280" height="800" loading="lazy" alt="Редактор winshotx: фон из «Студии», скруглённые углы и тень">
+          </article>
+        </div>
+      </div>
+      <div class="momentos-fotos" aria-hidden="true">
+        <img class="foto activa" src="../img/capturar-ru.webp?v=cf33e170" width="1140" height="720" loading="lazy" alt="">
+        <img class="foto" src="../img/grabar-ru.webp?v=02cff4e1" width="1140" height="720" loading="lazy" alt="">
+        <img class="foto" src="../img/editor-ru.webp?v=f9204ed5" width="1280" height="800" loading="lazy" alt="">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= para agentes de IA ======================= -->
+<section id="agentes" class="seccion agentes">
+  <div class="env">
+    <div>
+      <svg class="ico-suelto" aria-hidden="true"><use href="#i-terminal"/></svg>
+      <h2 style="margin-top:18px">Ваш ИИ-агент тоже умеет записывать экран</h2>
+      <p>Claude Code, Codex и Cursor начинают и останавливают запись, экспортируют видео и делают снимки через winshotx: одной командой или через его сервер MCP. Пока идёт запись, вы видите рамку, как всегда.</p>
+      <div class="fan suelta" style="--giro:-3deg"><p>Агент записывает демо. <b>А вы идёте за кофе.</b></p></div>
+      <div class="botones"><a class="btn dos" href="docs/#agentes">Как подключить</a></div>
+    </div>
+    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=be9ac78e): por eso es un grupo y no
+         una imagen, y cada línea `.orden` va suelta, sin su «PS>», que no se escribe. -->
+    <div class="terminal" role="group" aria-label="Терминал с командами winshotx для агентов">
+      <div class="terminal-barra"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="com"># один раз: добавить в Claude Code</span>
+<span class="orden"><span class="ps">PS&gt;</span> claude mcp add --scope user winshotx -- "$env:LOCALAPPDATA\winshotx\winshotx.exe" mcp</span>
+<span class="com aparte"># или из любого терминала</span>
+<span class="orden"><span class="ps">PS&gt;</span> winshotx agent record --screen 0 --max-seconds 20</span>
+<span class="orden"><span class="ps">PS&gt;</span> winshotx agent stop</span>
+<span class="ok">{"ok":true,"session":"3f9c0a1b2d", ...}</span>
+<span class="orden"><span class="ps">PS&gt;</span> winshotx agent export 3f9c0a1b2d --out demo.mp4 --zoom-on-clicks 0.5</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= novedades ======================= -->
+<section id="novedades" class="seccion novedades-inicio">
+  <div class="env">
+    <div class="cabeza-seccion">
+      <h2>Что нового</h2>
+      <p class="entradilla">winshotx обновляется сам, прямо из приложения. Вот три последние версии.</p>
+    </div>
+    <!-- novedades:desde (lo escribe generar-novedades.mjs a partir de versiones.json) -->
+    <div class="novedades-portada">
+      <article class="novedad">
+        <p class="cuando">Версии с 0.6.5 по 0.6.6 · 26 декабря 2026</p>
+        <h3><a href="changelog/#v0-6-6">Экран больше не чернеет, а «Последние секунды» занимают намного меньше места</a></h3>
+        <p><b>Экран больше не чернеет при съёмке.</b> Если при включённой лупе закрыть снимок ровно в момент движения мыши, экран мог оставаться чёрным при каждой следующей съёмке до перезапуска winshotx, и даже Esc не помогал. А если экран съёмки перестанет отвечать по любой другой причине, теперь он восстановится сам.</p>
+      </article>
+      <article class="novedad">
+        <p class="cuando">Версии с 0.6.4 по 0.6.5 · 21 декабря 2026</p>
+        <h3><a href="changelog/#v0-6-5">Меньше памяти в покое и клавиши на любой раскладке</a></h3>
+        <p><b>В покое winshotx занимает намного меньше памяти.</b> Через несколько секунд после съёмки окна, которые он держит наготове ради мгновенного запуска, переходят в экономный режим и просыпаются, когда вы нажимаете клавиши. На трёх экранах это примерно 35 МБ вместо 232 МБ, а срабатывает всё так же быстро.</p>
+      </article>
+      <article class="novedad">
+        <p class="cuando">Версии с 0.6.3 по 0.6.4 · 18 декабря 2026</p>
+        <h3><a href="changelog/#v0-6-4">На русском, с Ctrl+C и новыми цветами в редакторе</a></h3>
+        <p><b>winshotx говорит по-русски</b> (#25), от настроек до редактора. Русский включается сам, если у вас Windows на русском. Языков теперь четыре, поэтому на нижней панели настроек они собраны в раскрывающийся список.</p>
+      </article>
+    </div>
+    <!-- novedades:hasta -->
+    <div class="novedades-mas"><a class="btn dos" href="changelog/">Все версии</a></div>
+  </div>
+</section>
+
+<!-- ======================= preguntas ======================= -->
+<section id="preguntas" class="seccion preguntas">
+  <div class="env">
+    <div class="lateral">
+      <h2>Вопросы, которые задают на самом деле</h2>
+      <p class="entradilla">Не нашли свой? Откройте issue на GitHub: там ответят, а вопрос добавят сюда.</p>
+      <div class="botones"><a class="btn dos" href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Спросить на GitHub</a></div>
+    </div>
+    <div class="faq">
+      <details>
+        <summary><h3>winshotx бесплатный?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Да, полностью. Это программа с открытым кодом под лицензией MIT: весь код лежит на GitHub, ограничений по времени нет, и ни одна функция не спрятана за оплатой.</p></div>
+      </details>
+      <details>
+        <summary><h3>Нужны ли учётная запись и интернет?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Нет. winshotx не просит учётную запись, ничего не отправляет ни в какое облако и работает без интернета. В сеть он выходит только затем, чтобы проверить, нет ли новой версии.</p></div>
+      </details>
+      <details>
+        <summary><h3>На каких системах он работает?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>В Windows 10 (версия 1903 и новее), в Windows 11, а начиная с версии 0.6.0 и в Linux, с X11 или с GNOME на Wayland: есть .deb для Debian и Ubuntu, .rpm для Fedora и AppImage для остальных, но он не сохраняет видео MP4. Для macOS версии пока нет.</p></div>
+      </details>
+      <details>
+        <summary><h3>На каких языках работает приложение?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>На испанском, английском, китайском и русском. Оно само подхватывает язык Windows, а в настройках можно в любой момент выбрать другой. Переведены все надписи, все пояснения и приветствие.</p></div>
+      </details>
+      <details>
+        <summary><h3>Как его установить и обновлять?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Установщик весит 3,09 МБ и ставит программу только для вашего пользователя, а не на всю систему, поэтому Windows не просит прав администратора. Обновляется winshotx прямо из приложения, одной кнопкой, а каждая загрузка подписана и проверяется перед установкой.</p></div>
+      </details>
+      <details>
+        <summary><h3>Можно ли установить его через winget?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Да. Он есть в официальном каталоге winget-pkgs: <code>winget install Mun1to.winshotx</code> установит его, а <code>winget upgrade Mun1to.winshotx</code> обновит. Новая версия появляется в каталоге через несколько часов, но ждать не обязательно: приложение обновляется и само, из настроек.</p></div>
+      </details>
+      <details>
+        <summary><h3>Есть ли он в Microsoft Store?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Да, с 7 сентября 2026 года: <a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">apps.microsoft.com</a>. Это то же самое приложение, только пакет там подписывает Microsoft, а обновляет его сам Store, поэтому встроенное обновление не вмешивается. Установщик с этой страницы и winget дают ровно то же самое.</p></div>
+      </details>
+      <details>
+        <summary><h3>Что он умеет снимать и записывать?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p><a href="screenshot/">Область, окно или весь экран</a>, а ещё длинную страницу с автопрокруткой; <a href="screen-recorder/">видео</a> и <a href="screen-to-gif/">GIF</a> с частотой 15, 30 или 60 кадров в секунду, со звуком компьютера и микрофоном на отдельных дорожках, а если хотите, и с камерой; последние 15, 30 или 60 секунд, даже если вы не нажимали запись. И есть редактор: приближение там, где укажете, или на каждый щелчок, свои фоны, скруглённые углы и тень, обрезка на шкале времени, десять инструментов для пометок, мозаика и личные данные, которые скрываются одним щелчком.</p></div>
+      </details>
+      <details>
+        <summary><h3>Могут ли им пользоваться ИИ-агенты?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Да. Claude Code, Codex, Cursor и любой агент, который работает с терминалом, начинают и останавливают запись, экспортируют и делают снимки командой <code>winshotx agent</code>, а те, что понимают MCP, подключают его как сервер через <code>winshotx mcp</code>. Пока идёт запись, вы видите рамку, как всегда.</p></div>
+      </details>
+      <details>
+        <summary><h3>Чего ему не хватает по сравнению с «Ножницами» Windows?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
+        <div class="faq-cajon"><p>Двух вещей. Он не идёт вместе с Windows: его нужно установить. И он говорит на четырёх языках, испанском, английском, китайском и русском, а «Ножницы» говорят на всех. Сравнение по пунктам чуть ниже, и там же видно, где winshotx проигрывает.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= la comparativa, abajo del todo ======================= -->
+<!-- La escribe generar-comparativa.mjs desde comparativa.mjs: no se toca a mano. Las cifras de
+     la pestaña de Recortes son las medidas, en el mismo equipo con Windows 11, tres veces seguidas
+     y las dos arrancando desde cero; lo demás sale de la web oficial de cada una, con el enlace
+     debajo. -->
+<section id="comparativa" class="seccion comparativa">
+  <div class="env">
+    <div class="cabeza-seccion">
+      <h2>Лицом к лицу</h2>
+      <p class="entradilla">Что умеет winshotx и не умеют остальные десять, и где кто-то из них сильнее. Время и память измерены, остальное взято с сайта каждой программы.</p>
+      <div class="fan suelta" style="--giro:3deg"><p><b>В 8 раз быстрее</b>, чем «Ножницы» из Windows. Это так, к слову.</p></div>
+    </div>
+
+    <p class="rival-pregunta" id="rival-pregunta">Чем вы пользуетесь сейчас?</p>
+    <div class="pestanas rivales" role="radiogroup" aria-labelledby="rival-pregunta">
+      <label class="pestana"><input type="radio" name="rival" value="recortes" checked><span>Ножницы</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="gamebar"><span>Game Bar</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="sharex"><span>ShareX</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="greenshot"><span>Greenshot</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="flameshot"><span>Flameshot</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="screentogif"><span>ScreenToGif</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="obs"><span>OBS</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="lightshot"><span>Lightshot</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="picpick"><span>PicPick</span></label>
+      <label class="pestana"><input type="radio" name="rival" value="snagit"><span>Snagit</span></label>
+    </div>
+    <div class="frentes">
+      <div class="frente" id="frente-recortes">
+        <div class="medidas" id="medidas">
+          <div class="medida">
+            <div class="medida-num">114 мс</div>
+            <div class="medida-que">от нажатия клавиш до появления выделения, при трёх экранах</div>
+            <div class="barras">
+              <div class="barra-medida nuestra"><span class="nombre">winshotx</span><span class="pista"><span class="llena" style="--largo:12.4%;--dura:114ms"></span></span><span class="cuanto">114 мс</span></div>
+              <div class="barra-medida"><span class="nombre">Ножницы</span><span class="pista"><span class="llena" style="--largo:100%;--dura:920ms"></span></span><span class="cuanto">920 мс</span></div>
+            </div>
+          </div>
+          <div class="medida">
+            <div class="medida-num">33 МБ</div>
+            <div class="medida-que">памяти во время съёмки</div>
+            <div class="barras">
+              <div class="barra-medida nuestra"><span class="nombre">winshotx</span><span class="pista"><span class="llena" style="--largo:13%"></span></span><span class="cuanto">33 МБ</span></div>
+              <div class="barra-medida"><span class="nombre">Ножницы</span><span class="pista"><span class="llena" style="--largo:100%"></span></span><span class="cuanto">253 МБ</span></div>
+            </div>
+          </div>
+          <div class="medida">
+            <div class="medida-num">31 МБ</div>
+            <div class="medida-que">памяти, пока ждёт в трее</div>
+            <div class="barras">
+              <div class="barra-medida nuestra"><span class="nombre">winshotx</span><span class="pista"><span class="llena" style="--largo:31.6%"></span></span><span class="cuanto">31 МБ</span></div>
+              <div class="barra-medida"><span class="nombre">Ножницы</span><span class="pista"><span class="llena" style="--largo:100%"></span></span><span class="cuanto">98 МБ</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="fuentes">Измерено на одном компьютере с Windows 11, по три раза подряд, и обе программы запускались с нуля. Секундомер останавливается, когда выделение уже видно на экране.</p>
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num palabras">Уже есть в Windows</div><div class="medida-que">Ножницы</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>Ножницы: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>Ножницы: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>Ножницы: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>Ножницы: почта и телефоны</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>Ножницы: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>Закрепляет снимок поверх всех окон</b><span>Ножницы: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> работает в Linux; снимает длинную страницу с автопрокруткой; записывает GIF; показывает вашу камеру поверх видео; рисует стрелки, текст и номера шагов.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывают «Ножницы»</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-download"/></svg><div><b>Уже есть в Windows</b><span>Ножницы: да</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>Ножницы: 64 языка; winshotx: 4</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> распознавать текст на изображении; записывать видео MP4; записывать звук компьютера и микрофон; снимать область.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="snipping-tool-alternative/">Сравнить с «Ножницами»</a></div>
+      </div>
+      <div class="frente" id="frente-gamebar">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num palabras">Уже есть в Windows</div><div class="medida-que">Xbox Game Bar</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>Xbox Game Bar: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>Xbox Game Bar: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>Xbox Game Bar: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>Xbox Game Bar: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>Закрепляет снимок поверх всех окон</b><span>Xbox Game Bar: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Работает в Linux</b><span>Xbox Game Bar: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> снимает длинную страницу с автопрокруткой; распознаёт текст на изображении и в видео; записывает GIF; показывает вашу камеру поверх видео; рисует стрелки, текст и номера шагов; не требует учётной записи; снимает область экрана.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает Xbox Game Bar</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-download"/></svg><div><b>Уже есть в Windows</b><span>Xbox Game Bar: да</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>Xbox Game Bar: 63 языка; winshotx: 4</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> сохранять последние секунды, даже если вы не нажимали запись; записывать видео MP4; записывать звук компьютера и микрофон.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="xbox-game-bar-alternative/">Сравнить с Game Bar</a></div>
+      </div>
+      <div class="frente" id="frente-sharex">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">145 МБ</div><div class="medida-que">ShareX</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>ShareX: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>ShareX: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>ShareX: нет; есть командная строка</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>ShareX: нет, вручную</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>ShareX: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Работает в Linux</b><span>ShareX: нет</span></div></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает ShareX</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>ShareX: 29 языков; winshotx: 4</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Загружает снимок в сеть и даёт ссылку</b><span>ShareX: да</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> закреплять снимок поверх всех окон; снимать длинную страницу с автопрокруткой; распознавать текст на изображении; записывать GIF; показывать вашу камеру поверх видео; записывать видео MP4; записывать звук компьютера и микрофон; рисовать стрелки, текст и номера шагов; снимать область.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="sharex-alternative/">Сравнить с ShareX</a></div>
+      </div>
+      <div class="frente" id="frente-greenshot">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">4 МБ</div><div class="medida-que">Greenshot</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>Greenshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>Greenshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>Greenshot: только в тестовых сборках</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>Greenshot: нет, вручную</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>Greenshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>Закрепляет снимок поверх всех окон</b><span>Greenshot: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> работает в Linux; снимает длинную страницу с автопрокруткой; записывает GIF; показывает вашу камеру поверх видео; записывает видео MP4; записывает звук компьютера и микрофон.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает Greenshot</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>Greenshot: 39 языков; winshotx: 4</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Загружает снимок в сеть и даёт ссылку</b><span>Greenshot: через плагин</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> распознавать текст на изображении; рисовать стрелки, текст и номера шагов; снимать область.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="greenshot-alternative/">Сравнить с Greenshot</a></div>
+      </div>
+      <div class="frente" id="frente-flameshot">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">19 МБ</div><div class="medida-que">Flameshot</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>Flameshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>Flameshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>Flameshot: нет; есть командная строка</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>Flameshot: нет, вручную</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>Flameshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-scroll"/></svg><div><b>Снимает длинную страницу с автопрокруткой</b><span>Flameshot: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> распознаёт текст на изображении и в видео; записывает GIF; показывает вашу камеру поверх видео; записывает видео MP4; записывает звук компьютера и микрофон.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает Flameshot</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>Flameshot: 43 языка; winshotx: 4</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Работает на Mac</b><span>Flameshot: да</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> закреплять снимок поверх всех окон; рисовать стрелки, текст и номера шагов; снимать область; работать в Linux.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="flameshot-alternative/">Сравнить с Flameshot</a></div>
+      </div>
+      <div class="frente" id="frente-screentogif">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">75 МБ</div><div class="medida-que">ScreenToGif</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>ScreenToGif: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>ScreenToGif: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>ScreenToGif: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>ScreenToGif: нет, вручную</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>ScreenToGif: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>Закрепляет снимок поверх всех окон</b><span>ScreenToGif: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> работает в Linux; снимает длинную страницу с автопрокруткой; распознаёт текст на изображении и в видео; показывает вашу камеру поверх видео; рисует стрелки, текст и номера шагов; записывает видео MP4; записывает звук компьютера и микрофон; снимает область экрана.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает ScreenToGif</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>ScreenToGif: 29 языков; winshotx: 4</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Загружает снимок в сеть и даёт ссылку</b><span>ScreenToGif: да</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-film"/></svg><div><b>Редактирует GIF покадрово</b><span>ScreenToGif: да</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> записывать GIF.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="screentogif-alternative/">Сравнить с ScreenToGif</a></div>
+      </div>
+      <div class="frente" id="frente-obs">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">187 МБ</div><div class="medida-que">OBS Studio</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>OBS Studio: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>OBS Studio: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>OBS Studio: нет; управляется через WebSocket</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>OBS Studio: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>Закрепляет снимок поверх всех окон</b><span>OBS Studio: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-scroll"/></svg><div><b>Снимает длинную страницу с автопрокруткой</b><span>OBS Studio: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> распознаёт текст на изображении и в видео; записывает GIF; рисует стрелки, текст и номера шагов; снимает область экрана.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает OBS Studio</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>OBS Studio: 57 языков; winshotx: 4</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Работает на Mac</b><span>OBS Studio: да</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-video"/></svg><div><b>Ведёт прямые трансляции</b><span>OBS Studio: да</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> сохранять последние секунды, даже если вы не нажимали запись; показывать вашу камеру поверх видео; записывать видео MP4; записывать звук компьютера и микрофон; работать в Linux.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="obs-studio-alternative/">Сравнить с OBS</a></div>
+      </div>
+      <div class="frente" id="frente-lightshot">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">2,4 МБ</div><div class="medida-que">Lightshot</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>Lightshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>Lightshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>Lightshot: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>Lightshot: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>Lightshot: не записывает</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>Закрепляет снимок поверх всех окон</b><span>Lightshot: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> работает в Linux; снимает длинную страницу с автопрокруткой; распознаёт текст на изображении и в видео; записывает GIF; показывает вашу камеру поверх видео; записывает видео MP4; записывает звук компьютера и микрофон.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает Lightshot</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Работает на Mac</b><span>Lightshot: да</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Загружает снимок в сеть и даёт ссылку</b><span>Lightshot: в открытом доступе на prnt.sc</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> снимать область.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="lightshot-alternative/">Сравнить с Lightshot</a></div>
+      </div>
+      <div class="frente" id="frente-picpick">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">69 МБ</div><div class="medida-que">PicPick</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-wallet"/></svg><div><b>Бесплатно, в том числе для работы</b><span>PicPick: только для личного использования</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>PicPick: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>PicPick: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>PicPick: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-shield-check"/></svg><div><b>Сам скрывает личные данные на изображении</b><span>PicPick: нет, вручную</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>PicPick: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> закрепляет снимок поверх всех окон; работает в Linux; распознаёт текст на изображении и в видео.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает PicPick</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>PicPick: больше 20 языков; winshotx: 4</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Загружает снимок в сеть и даёт ссылку</b><span>PicPick: да</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> снимать длинную страницу с автопрокруткой; записывать GIF; показывать вашу камеру поверх видео; записывать видео MP4; записывать звук компьютера и микрофон; рисовать стрелки, текст и номера шагов; снимать область.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="picpick-alternative/">Сравнить с PicPick</a></div>
+      </div>
+      <div class="frente" id="frente-snagit">
+        <div class="frente-dos">
+          <div class="frente-cifras">
+            <div class="frente-cifra nuestra"><div class="medida-num">3,09 МБ</div><div class="medida-que">winshotx</div></div>
+            <div class="frente-cifra"><div class="medida-num">441 МБ</div><div class="medida-que">Snagit</div></div>
+            <p class="frente-cifras-que">Сколько весит установщик.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает winshotx</h3>
+            <ul class="frente-lista">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-wallet"/></svg><div><b>Бесплатно, в том числе для работы</b><span>Snagit: годовая подписка</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-zoom-in"/></svg><div><b>Видео с приближением к вашим щелчкам и с фоном</b><span>Snagit: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-mosaico"/></svg><div><b>Сам скрывает личные данные в видео</b><span>Snagit: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-terminal"/></svg><div><b>Им может управлять ИИ-агент</b><span>Snagit: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-rewind"/></svg><div><b>Сохраняет последние секунды, даже если вы не нажимали запись</b><span>Snagit: нет</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-pin"/></svg><div><b>Закрепляет снимок поверх всех окон</b><span>Snagit: нет</span></div></li>
+            </ul>
+          <p class="frente-mas"><b>А ещё:</b> работает в Linux и не требует учётной записи.</p>
+          </div>
+          <div>
+            <h3 class="frente-sub">В чём выигрывает Snagit</h3>
+            <ul class="frente-lista pierde">
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-languages"/></svg><div><b>Больше языков</b><span>Snagit: 6 языков; winshotx: 4</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-monitor"/></svg><div><b>Работает на Mac</b><span>Snagit: да</span></div></li>
+              <li><svg aria-hidden="true" class="frente-ic"><use href="#i-link-2"/></svg><div><b>Загружает снимок в сеть и даёт ссылку</b><span>Snagit: да</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <p class="frente-empatan"><b>Умеют обе:</b> сами скрывать личные данные на изображении; снимать длинную страницу с автопрокруткой; распознавать текст на изображении; записывать GIF; показывать вашу камеру поверх видео; записывать видео MP4; записывать звук компьютера и микрофон; рисовать стрелки, текст и номера шагов; снимать область.</p>
+        <div class="botones frente-pagina"><a class="btn dos" href="snagit-alternative/">Сравнить с Snagit</a></div>
+      </div>
+    </div>
+    <p class="fuentes">Проверено 15 ноября 2026 года по сайту, справке и списку изменений каждой программы: <a href="https://support.microsoft.com/en-us/windows/use-snipping-tool-to-capture-screenshots-00246869-1843-655f-f220-97299b865f6b" rel="noopener">Ножницы</a>, <a href="https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-record-your-screen-with-xbox-game-bar" rel="noopener">Xbox Game Bar</a>, <a href="https://getsharex.com/changelog" rel="noopener">ShareX 22.4</a>, <a href="https://getgreenshot.org/help/" rel="noopener">Greenshot 1.3</a>, <a href="https://flameshot.org/" rel="noopener">Flameshot 15</a>, <a href="https://github.com/NickeManarin/ScreenToGif/releases/tag/2.43.2" rel="noopener">ScreenToGif 2.43</a>, <a href="https://obsproject.com/kb/" rel="noopener">OBS Studio 33</a>, <a href="https://app.prntscr.com/en/learnmore.html" rel="noopener">Lightshot</a>, <a href="https://picpick.app/en/features/" rel="noopener">PicPick 7.6</a>, <a href="https://www.techsmith.com/snagit/features/" rel="noopener">Snagit 2027</a>. «Нет» означает, что этого нет ни в одном из официальных источников программы. ScreenToGif взят в той версии, которую сам автор уже называет старой. Если что-то изменилось, <a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">напишите мне</a>, и я исправлю.</p>
+  </div>
+</section>
+
+<!-- ======================= el cierre ======================= -->
+<section class="seccion cierre">
+  <div class="env centrado">
+    <h2>Два щелчка, и готово</h2>
+    <p class="entradilla">Установщик ставит программу только для вашего пользователя, а не на всю систему, поэтому Windows не просит прав администратора. Обновляется winshotx прямо из приложения, одной кнопкой.</p>
+    <div class="botones">
+      <a class="btn uno" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Скачать winshotx</span></a>
+      <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener">Посмотреть код</a>
+      <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Угостить меня кофе</span></a>
+    </div>
+    <p class="letra-chica">winshotx бесплатный, платной версии нет. Если он экономит вам время, поддержать его можно только чашкой кофе.</p>
+    <!-- Las dos notas que estaban arriba hasta el 26-dic, donde se decide la descarga. -->
+    <div class="fans fans-cierre">
+      <div class="fan" style="--giro:-4deg"><p>Бесплатно по-настоящему: <b>без пробных 7 дней</b> и без подписки.</p></div>
+      <div class="fan" style="--giro:3deg"><p><b>Без регистрации.</b> Он даже почту не спросит.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="pie">
+  <div class="env pie-arriba">
+    <div class="pie-lema">
+      <div>
+        <h2>Без регистрации, без облака и без сюрпризов</h2>
+        <p>Скриншоты и запись экрана для Windows и Linux. Бесплатно и с открытым кодом.</p>
+      </div>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Угостить меня кофе</span></a>
+      </div>
+    </div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Инструкции</h2>
+        <ul>
+          <li><a href="screen-recorder/">Записать экран</a></li>
+          <li><a href="screenshot/">Сделать скриншот</a></li>
+          <li><a href="screen-to-gif/">Записать GIF</a></li>
+        </ul>
+      </div>
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Продукт</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">Скачать для Windows</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Скачать для Linux</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Портативная версия</a></li>
+          <li><a href="changelog/">Что нового</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Помощь</h2>
+        <ul>
+          <li><a href="docs/">Справка</a></li>
+          <li><a href="#preguntas">Вопросы</a></li>
+          <li><a href="support/">Поддержка</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Сообщить об ошибке</a></li>
+          <li><a href="docs/#agentes">Для ИИ-агентов</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
+        <h2 class="pie-titulo">Вместо чего</h2>
+        <ul>
+          <li><a href="snipping-tool-alternative/">Ножницы</a></li>
+          <li><a href="xbox-game-bar-alternative/">Game Bar</a></li>
+          <li><a href="sharex-alternative/">ShareX</a></li>
+          <li><a href="greenshot-alternative/">Greenshot</a></li>
+          <li><a href="flameshot-alternative/">Flameshot</a></li>
+          <li><a href="screentogif-alternative/">ScreenToGif</a></li>
+          <li><a href="obs-studio-alternative/">OBS</a></li>
+          <li><a href="lightshot-alternative/">Lightshot</a></li>
+          <li><a href="picpick-alternative/">PicPick</a></li>
+          <li><a href="snagit-alternative/">Snagit</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:hasta -->
+    </div>
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="./" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
+      <span>© 2026 winshotx · Автор: <a href="https://munito.dev">Munir Torres</a></span>
+      <span class="pie-legal">
+        <a href="privacy/">Конфиденциальность</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">Лицензия MIT</a>
+        <a class="valvula sin-mov" href="?motion=off">Меньше анимации</a><a class="valvula con-mov" href="./">Вся анимация</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../cruceta.js?v=a40756ff"></script>
+<script src="../leer.js?v=be9ac78e"></script>
+<script>window.FRASES_DEMO = {"raton":{"pistaSel":"Это не видео: <b>выделите что-нибудь на экране ниже</b>, как сделали бы на своём.","pistaFantasma":"Вот так выделяют область. <b>Теперь вы</b>: выделите что угодно или нажмите карандаш, чтобы открыть этот снимок в редакторе.","pistaHay":"Скопируйте, сохраните, закрепите или нажмите <b>карандаш</b>, чтобы открыть снимок в редакторе. <kbd>V</kbd> и <kbd>G</kbd> переключают на видео и GIF.","pistaGrabar":"Теперь нажмите <b>Записать</b>, поводите мышью внутри и щёлкните что-нибудь: это попадёт в видео.","pistaGrabando":"Идёт запись: <b>водите мышью и щёлкайте</b> внутри рамки.","pistaEdiVideo":"Нажмите <b>Воспроизвести</b>, добавьте приближение на дорожке ниже, смените фон или порисуйте поверх видео.","pistaEdiFoto":"Порисуйте на снимке инструментами сверху, смените фон и <b>сохраните</b>.","pistaSet":"Настоящие настройки, с пятью вкладками. Всё, что вы сохраните в демо, появится в разделе <b>История</b>.","teQuedasCon":"Останется {trozo} из {total}","arrastra":"Тяните синие края, чтобы обрезать","principio":"Начало: перетащите, чтобы обрезать (клавиша I)","final":"Конец: перетащите, чтобы обрезать (клавиша O)","quitarZoom":"Убрать это приближение","reproducir":"Воспроизвести","pausar":"Пауза","paraMp4":"Видео со звуком. Открывается везде.","paraGif":"Повторяется само, без звука. Чтобы вставить в чат.","paraPng":"Изображение как есть, без потерь.","paraJpg":"То же изображение, намного легче.","paraPngVideo":"Только кадр, который вы видите, без потерь.","paraJpgVideo":"Только кадр, который вы видите, намного легче.","guardado":"Сохранено","copiado":"скопировано","abrirCarpeta":"открыть папку","copiada":"Скопировано в буфер обмена · {m} px. Вставляйте куда угодно.","noCopia":"В приложении снимок сразу попадает в буфер обмена, а копировать изображения со страницы сайта ваш браузер не даёт.","guardada":"Сохранено · {m} px. Файл в ваших загрузках.","guardadaApp":"Сохранено в Pictures\\winshotx · {m} px","texto":"В приложении клавиша T распознаёт текст на изображении средствами Windows и сразу его копирует.","anclada":"Закреплено поверх всех окон. Перетащите в другое место или закройте крестиком.","scroll":"При снимке с прокруткой приложение само листает окно и собирает всю страницу в одно длинное изображение.","soltarBarra":"Когда вы отпускаете мышь, появляется панель, как сейчас.","soltarCopia":"Когда вы отпускаете мышь, снимок копируется сам. Такой же переключатель есть в настройках.","pantallaFoto":"Снят весь экран · {m} px","cartelFoto":"или щелчок, чтобы снять целиком","cartelVideo":"или щелчок, чтобы записать целиком","cartelGif":"или щелчок, чтобы записать целиком в GIF","grabarVideo":"Записать видео","grabarGif":"Записать GIF","tapar":"На этом изображении нет ни почты, ни телефонов, ни карт, ни документов: скрывать нечего.","copiarTexto":"В приложении эта кнопка распознаёт текст средствами Windows и копирует его.","acelerar":"В этой записи никто ничего не печатает. А вообще кнопка ускоряет моменты, когда вы набираете текст.","fondoArchivo":"В приложении здесь выбирают своё изображение, видео или цвет.","estilo":"В приложении эта кнопка сохраняет фон, углы и указатель под именем, чтобы применить их к следующей записи.","encuadrar":"Проведите по изображению, чтобы оставить только его часть.","escribe":"Пишите здесь","exportar":"Экспорт","bloqueada":"Пропорции закреплены","libre":"Пропорции свободны","nombreFoto":"Снимок","nombreVideo":"Запись","cerrar":"Закрыть","sinZoom":"без приближения","verGrande":"Открыть демо на весь экран"},"dedo":{"pistaSel":"Это не видео: <b>проведите пальцем по экрану</b>, как провели бы мышью на своём.","pistaHay":"Скопируйте, сохраните, закрепите или нажмите <b>карандаш</b>, чтобы открыть снимок в редакторе. Переключиться на видео и GIF можно сверху.","pistaGrabar":"Теперь нажмите <b>Записать</b> и поводите пальцем внутри, касаясь чего-нибудь: это попадёт в видео.","pistaGrabando":"Идёт запись: <b>водите пальцем и касайтесь</b> внутри рамки."}};</script>
+<script src="../demo.js?v=071153f9"></script>
+</body>
+</html>

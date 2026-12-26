@@ -8,6 +8,8 @@
 <link rel="canonical" href="https://winshotx.com/en/docs/">
 <link rel="alternate" hreflang="es" href="https://winshotx.com/docs/">
 <link rel="alternate" hreflang="en" href="https://winshotx.com/en/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://winshotx.com/zh/docs/">
+<link rel="alternate" hreflang="ru" href="https://winshotx.com/ru/docs/">
 <link rel="alternate" hreflang="x-default" href="https://winshotx.com/docs/">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
@@ -16,6 +18,8 @@
 <meta property="og:site_name" content="winshotx">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:url" content="https://winshotx.com/en/docs/">
 <meta property="og:title" content="winshotx documentation">
 <meta property="og:description" content="Install, shortcuts, region capture, GIF and MP4 recording, the editor with its studio and export.">
@@ -43,7 +47,7 @@
   h.classList.toggle("quieto", gain === 0);
 })();
 </script>
-<link rel="stylesheet" href="../../estilos.css?v=bf66aa15">
+<link rel="stylesheet" href="../../estilos.css?v=78e88366">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -97,7 +101,7 @@
       "name": "Can I capture with the Print Screen key?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. In Settings → Windows keys a switch takes that key from the Snipping Tool and gives it to winshotx, and the app asks the first time you open it. It turns off the Windows setting that hands the key over, and turning the switch back off leaves it exactly as it was. Win+Shift+S is a different story: Windows attends that one before any program does and does not hand it to anybody, so it stays as it is."
+        "text": "Yes. In Settings → Windows keys a switch takes that key from the Snipping Tool and gives it to winshotx, and the app asks the first time you open it. It turns off the Windows setting that hands the key over, and turning the switch back off leaves it exactly as it was. Win+Shift+S is a different story: Windows attends that one before any program does, and it has its own switch, with its price: that is the next question."
       }
     },
     {
@@ -149,6 +153,10 @@
 <symbol id="i-github" viewBox="0 0 16 16">
     <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
   </symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -157,8 +165,9 @@
       <path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
-<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+    </symbol>
 </svg>
 
 <nav class="barra">
@@ -174,11 +183,22 @@
     </span>
     <span class="acciones">
       <a class="gh" href="https://github.com/Mun1to/winshotx" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg></a>
-      <a class="idioma" id="idioma" href="../../docs/" hreflang="es" lang="es">Español</a>
+      <!-- El idioma: cada uno escrito en el suyo, y cada enlace lleva a ESTA misma página en ese
+           idioma. Las direcciones, el que está puesto y su nombre los escribe idiomas.mjs en cada
+           página: aquí van los de la portada española. Sin JavaScript es un <details> normal. -->
+      <details class="idiomas">
+        <summary aria-label="Language: English"><span lang="en">English</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="idiomas-panel">
+          <a href="../../docs/" hreflang="es" lang="es">Español</a>
+          <a href="../../en/docs/" hreflang="en" lang="en" aria-current="true">English<svg aria-hidden="true"><use href="#i-check"/></svg></a>
+          <a href="../../zh/docs/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="../../ru/docs/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </details>
       <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></a>
       <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
            y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
-           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=69245323 la píldora de la barra
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=be9ac78e la píldora de la barra
            crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
       <details class="menu">
         <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>Menu</span></summary>
@@ -233,9 +253,9 @@
     <p>On Linux it runs with X11 and with GNOME on Wayland. From the <a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">latest version on GitHub</a>, take the .deb for Debian and Ubuntu, the .rpm for Fedora or the AppImage for the rest. <b>The AppImage does not save MP4 video</b>, only GIF, PNG and JPG: for MP4, the .deb or the .rpm. What changes on Linux is on <a href="https://github.com/Mun1to/winshotx/blob/main/packaging/linux/README.md" rel="noopener">its own page</a>.</p>
     <p>It lives in the system tray with no window of its own. Windows hides new tray icons, so if you cannot see it, look behind the <code>^</code> arrow on the taskbar.</p>
     <p>It updates itself. When a new version is out, the bottom bar of <b>Settings</b> shows a button for it, and one click downloads it, installs it and restarts the app. Every download is signed and the signature is checked before anything is installed, so a tampered file is rejected.</p>
-    <p>The first time it opens on its own with four steps: the shortcuts, how you prefer to capture, whether the <kbd>Print Screen</kbd> key should open winshotx instead of the Snipping Tool, and whether it should start with Windows. You can see it again in <b>Settings → The app → Welcome</b>.</p>
+    <p>The first time it opens on its own with four steps: the shortcuts, how you prefer to capture, whether the <kbd>Print Screen</kbd> key should open winshotx instead of the Snipping Tool, and whether it should start with Windows. You can see it again in <b>Settings → Help and winshotx → Welcome</b>.</p>
   </div>
-    <figure><img src="../../img/bienvenida-en.webp?v=02bf6235" width="900" height="723" alt="The winshotx welcome screen, which opens by itself the first time"></figure>
+    <figure><img src="../../img/bienvenida-en.webp?v=379c1dfa" width="900" height="723" alt="The winshotx welcome screen, which opens by itself the first time"></figure>
   </section>
 
   <section id="capturar" class="con-foto">
@@ -249,14 +269,14 @@
       <li><b>Several monitors.</b> Every screen freezes at once, each at its own scaling, and a 100 × 100 selection produces a 100 × 100 file in real pixels.</li>
       <li><b>Straight into the editor.</b> <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> takes the same shot and opens the editor the moment you let go, skipping the toolbar. For the shot you have to work on.</li>
     </ul>
-    <p>What happens when you let go depends on the profile picked in <b>Settings → Capture</b>, and both use the same shortcut and the same selection.</p>
+    <p>What happens when you let go depends on the profile picked in <b>Settings → After capturing</b>, and both use the same shortcut and the same selection.</p>
     <ul class="lista">
       <li><b>Sale la barra.</b> A small toolbar appears next to the selection: copy, save, save to…, edit, pin, copy the text, read a QR code or cancel with <kbd>Esc</kbd>.</li>
       <li><b>Se copia sola.</b> Nothing appears: you let go of the mouse and the image is already in the clipboard, ready to paste. A single click on a window copies it whole.</li>
     </ul>
     <p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Photo, video or GIF are picked before cropping, on the top bar or with F, V and G. The recording shortcut opens already on video: when you let go of the mouse, it starts recording.</span></p>
   </div>
-    <figure><img src="../../img/capturar-en.webp?v=9ea5207d" width="1140" height="720" loading="lazy" alt="The winshotx selection over a frozen screen, with its bar to copy, save or edit"></figure>
+    <figure><img src="../../img/capturar-en.webp?v=97567d69" width="1140" height="720" loading="lazy" alt="The winshotx selection over a frozen screen, with its bar to copy, save or edit"></figure>
   </section>
 
   <section id="grabar" class="con-foto">
@@ -267,7 +287,7 @@
     <p>It records sound too: the system audio (whatever the speakers are playing) and your microphone, each recorded on its own track and with its own volume in the editor. Each has its own switch in Settings and either can go alone. Exporting at a speed other than 1× comes out silent, and the panel says so beforehand: stretching a track without touching its pitch is another problem entirely.</p>
     <p class="aparte"><svg aria-hidden="true"><use href="#i-info"/></svg><span><b>The last few seconds.</b> With the ring on, winshotx records all the time and drops the old, so <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> keeps the last 15, 30 or 60 seconds without having pressed record beforehand. You pick the screen, the quality and the smoothness, and it tells you up front how much disk it can take. Saving does not stop the recording.</span></p>
   </div>
-    <figure><img src="../../img/grabar-en.webp?v=734a5392" width="1140" height="720" loading="lazy" alt="An area picked to record as video, with its red record button"></figure>
+    <figure><img src="../../img/grabar-en.webp?v=1bd34831" width="1140" height="720" loading="lazy" alt="An area picked to record as video, with its red record button"></figure>
   </section>
 
   <section id="editor" class="con-foto">
@@ -286,11 +306,11 @@
       <li><b>Speed.</b> 0.5×, 2× or 4× over what you recorded. A tutorial has stretches where nothing happens.</li>
       <li><b>Eleven tools to annotate.</b> Arrow, curved arrow, line, rectangle, ellipse, pen, text (typed right on the image), highlight, numbered step, spotlight and a mosaic that destroys private data. They go on the video too, not only on a still.</li>
       <li><b>Zooms by hand.</b> Click the lane under the timeline to put a zoom there: drag it, stretch it by its edges and decide how close it gets and whether it follows the mouse.</li>
-      <li><b>Hide data.</b> One button finds emails, phone numbers, cards and IDs and pixelates them, in a video too.</li>
+      <li><b>Hide data.</b> One button finds emails, bank cards, account numbers (IBAN) and Spanish phone numbers and IDs, and pixelates them, in a video too.</li>
       <li><b>Sound and webcam.</b> The PC sound and your microphone are separate tracks, each with its own volume, and they warn you if they were recorded silent; your webcam sits on top, round or with the corners you like. <kbd>M</kbd> mutes the preview.</li>
     </ul>
   </div>
-    <figure><img src="../../img/editor-en.webp?v=0a9a1fde" width="1280" height="800" loading="lazy" alt="The winshotx editor with a Studio background, rounded corners and a shadow"></figure>
+    <figure><img src="../../img/editor-en.webp?v=63e99534" width="1280" height="800" loading="lazy" alt="The winshotx editor with a Studio background, rounded corners and a shadow"></figure>
   </section>
 
   <section id="exportar">
@@ -393,7 +413,7 @@
       <li><b>Capture.</b> The two shortcuts, how long it waits before capturing (none, 3 or 5 seconds), hiding the desktop icons while the shot lasts, the cursor and the magnifier.</li>
       <li><b>After capturing.</b> What happens when you let go of the mouse, whether saving also copies, the corner thumbnail, the shutter sound and a background on shots.</li>
       <li><b>Record.</b> The shortcut, the zoom key, the frame rate, opening the editor when it ends, system audio, the microphone, a sound on start and the webcam.</li>
-      <li><b>The last few seconds.</b> The ring that records all the time in memory: whether it is on, which screen, the key that keeps it, how much it keeps, quality and smoothness.</li>
+      <li><b>The last few seconds.</b> The ring that records all the time and drops the old: whether it is on, which screen, the key that keeps it, how much it keeps, quality and smoothness.</li>
       <li><b>History.</b> What you saved, photos and videos, newest first: copy it again, show it in its folder or send it to the bin.</li>
       <li><b>Windows keys.</b> Taking <kbd>Print Screen</kbd> and <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> away from the Snipping Tool, and removing the Snipping Tool if you want it gone for good.</li>
       <li><b>The app.</b> Destination folder, recording cache, starting with Windows, theme (automatic, light or dark) and language (automatic, Spanish, English, Chinese or Russian).</li>
@@ -402,13 +422,13 @@
     <p>On the right, «How it will look» draws what you are setting before you try it. And a bar at the bottom, there in every section, holds what gets touched often: theme, language, what happens on release, the tour, updates and Support.</p>
     <p>You can click through all of it in <a href="../#demo">the demo on the home page</a>, without installing anything.</p>
   </div>
-    <figure><img src="../../img/ajustes-en.webp?v=9396ae44" width="900" height="723" loading="lazy" alt="The winshotx settings, on the Capture section"></figure>
+    <figure><img src="../../img/ajustes-en.webp?v=f72922a1" width="900" height="723" loading="lazy" alt="The winshotx settings, on the Capture section"></figure>
   </section>
 
   <section id="agentes">
     <h2>For AI agents</h2>
     <p>An AI agent (Claude Code, Codex, Cursor or any other that speaks MCP) can use winshotx on its own: <b>record the screen, stop, export a finished MP4 or GIF and take screenshots</b>, and it is told where each file ended up. Nobody has to touch the mouse.</p>
-    <!-- La orden va en su propio bloque, que se copia con un clic (leer.js?v=69245323): dentro de la
+    <!-- La orden va en su propio bloque, que se copia con un clic (leer.js?v=be9ac78e): dentro de la
          frase se partía en cuatro renglones en el móvil. -->
     <p>To add it to Claude Code, run this in PowerShell:</p>
     <p class="orden-bloque"><code>claude mcp add --scope user winshotx -- "$env:LOCALAPPDATA\winshotx\winshotx.exe" mcp</code></p>
@@ -439,7 +459,7 @@
       </details>
       <details>
         <summary><h3>Can I capture with the Print Screen key?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
-        <div class="faq-cajon"><p>Yes. In <b>Settings → Windows keys</b> a switch takes that key from the Snipping Tool and gives it to winshotx, and the app asks the first time you open it. It turns off the Windows setting that hands the key over, and turning the switch back off leaves it exactly as it was. Win+Shift+S is a different story: Windows attends that one before any program does and does not hand it to anybody, so it stays as it is.</p></div>
+        <div class="faq-cajon"><p>Yes. In <b>Settings → Windows keys</b> a switch takes that key from the Snipping Tool and gives it to winshotx, and the app asks the first time you open it. It turns off the Windows setting that hands the key over, and turning the switch back off leaves it exactly as it was. Win+Shift+S is a different story: Windows attends that one before any program does, and it has its own switch, with its price: that is the next question.</p></div>
       </details>
       <details>
         <summary><h3>How do I stop Win+Shift+S from opening the Snipping Tool?</h3><svg class="faq-chevron"><use href="#i-chevron-down"/></svg></summary>
@@ -466,51 +486,22 @@
 </main>
 
 <footer class="pie">
-  <div class="env">
-    <div class="pie-rejilla">
-      <div class="quien">
-        <a class="logo-nombre" href="../" aria-label="winshotx"><svg class="marca-svg" aria-hidden="true"><use href="#marca"/></svg>winshotx</a>
-        <p>Screenshots and screen recording for Windows and Linux. Free, open source and with no account.</p>
-      </div>
+  <div class="env pie-arriba">
+    <div class="pie-lema">
       <div>
-        <h2 class="pie-titulo">Product</h2>
-        <ul>
-          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">Download for Windows</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Download for Linux</a></li>
-          <li><a href="../changelog/">What's new</a></li>
-          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Portable version</a></li>
-        </ul>
+        <h2>No accounts, no cloud and no surprises</h2>
+        <p>Screenshots and screen recording for Windows and Linux. Free and open source.</p>
       </div>
-      <div>
-        <h2 class="pie-titulo">Help</h2>
-        <ul>
-          <li><a href="../support/">Support</a></li>
-          <li><a href="../docs/">Docs</a></li>
-          <li><a href="../#preguntas">Questions</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Report a bug</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="pie-titulo">Code</h2>
-        <ul>
-          <li><a href="https://github.com/Mun1to/winshotx" rel="noopener">GitHub</a></li>
-          <li><a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT licence</a></li>
-          <li><a href="../docs/#agentes">For AI agents</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="pie-titulo">More</h2>
-        <ul>
-          <li><a href="../privacy/">Privacy</a></li>
-          <li><a href="https://buymeacoffee.com/munito" rel="noopener">Buy me a coffee</a></li>
-          <li><a class="valvula sin-mov" href="?motion=off">Fewer animations</a><a class="valvula con-mov" href="./">All animations</a></li>
-        </ul>
+      <div class="pie-botones">
+        <a class="btn dos" href="https://github.com/Mun1to/winshotx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Buy me a coffee</span></a>
       </div>
     </div>
-    <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
-    <div class="pie-rejilla pie-paginas">
-      <div>
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=be9ac78e pone el botón en su
+         título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
+    <div class="pie-grupos">
+      <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo">
         <h2 class="pie-titulo">How to</h2>
         <ul>
           <li><a href="../screen-recorder/">Record your screen</a></li>
@@ -518,7 +509,29 @@
           <li><a href="../screen-to-gif/">Record a GIF</a></li>
         </ul>
       </div>
-      <div class="pie-alternativas">
+      <!-- paginas:hasta -->
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Product</h2>
+        <ul>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe">Download for Windows</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Download for Linux</a></li>
+          <li><a href="https://apps.microsoft.com/detail/9P1NKWNRXD6Z" rel="noopener">Microsoft Store</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener">Portable version</a></li>
+          <li><a href="../changelog/">What's new</a></li>
+        </ul>
+      </div>
+      <div class="pie-grupo">
+        <h2 class="pie-titulo">Help</h2>
+        <ul>
+          <li><a href="../docs/">Docs</a></li>
+          <li><a href="../#preguntas">Questions</a></li>
+          <li><a href="../support/">Support</a></li>
+          <li><a href="https://github.com/Mun1to/winshotx/issues" rel="noopener">Report a bug</a></li>
+          <li><a href="../docs/#agentes">For AI agents</a></li>
+        </ul>
+      </div>
+      <!-- alternativas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
+      <div class="pie-grupo pie-alternativas">
         <h2 class="pie-titulo">Alternative to</h2>
         <ul>
           <li><a href="../snipping-tool-alternative/">Snipping Tool</a></li>
@@ -533,15 +546,49 @@
           <li><a href="../snagit-alternative/">Snagit</a></li>
         </ul>
       </div>
+      <!-- alternativas:hasta -->
     </div>
-    <!-- paginas:hasta -->
-    <div class="pie-abajo">
+  </div>
+
+  <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
+       selección. Con leer.js?v=be9ac78e, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
+  <div class="pie-escena">
+    <a class="pie-palabra env" href="../" aria-label="winshotx">
+      <svg viewBox="0 -70 999 220" aria-hidden="true">
+        <g class="letras">
+        <path class="letra" transform="translate(13)" d="M0 0 29 100 59 12 89 100 118 0"/>
+        <path class="letra" transform="translate(181)" d="M0 0V100M0-44V-43.9"/>
+        <path class="letra" transform="translate(231)" d="M0 100V0M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(355)" d="M63 17C56 5 46 0 33 0C14 0 2 10 2 25C2 41 15 46 33 49C52 52 66 58 66 75C66 91 52 100 33 100C17 100 6 94 0 82"/>
+        <path class="letra" transform="translate(471)" d="M0 100V-56M0 44C0 16 16 0 38 0S74 16 74 44V100"/>
+        <path class="letra" transform="translate(593)" d="M45 0A45 50 0 0 1 45 100A45 50 0 0 1 45 0Z"/>
+        <path class="letra" transform="translate(727)" d="M18-34V68C18 89 28 100 46 100H52M0 0H50"/>
+        <path class="letra" transform="translate(865)" d="M0 0 84 100M84 0 0 100"/>
+        </g>
+        <g class="esquinas" style="--x0:826px;--x1:987px;--y0:-38px;--y1:138px">
+          <path d="M0 38V20A20 20 0 0 1 20 0H38"/><path d="M-38 0H-20A20 20 0 0 1 0 20V38"/>
+          <path d="M0-38V-20A20 20 0 0 1-20 0H-38"/><path d="M38 0H20A20 20 0 0 1 0-20V-38"/>
+        </g>
+      </svg>
+    </a>
+    <div class="mesa" aria-hidden="true">
+      <i class="lampara"></i><i class="captura"></i><i class="disquetes"></i><i class="portatil"></i><a class="taza" href="https://buymeacoffee.com/munito" rel="noopener" tabindex="-1"></a><i class="vertical"></i><i class="editor"></i><i class="planta"></i>
+    </div>
+  </div>
+
+  <div class="pie-suelo">
+    <div class="env pie-abajo">
       <span>© 2026 winshotx · Made by <a href="https://munito.dev">Munir Torres</a></span>
-      <span>No accounts, no cloud and no surprises</span>
+      <span class="pie-legal">
+        <a href="../privacy/">Privacy</a>
+        <a href="https://github.com/Mun1to/winshotx/blob/main/LICENSE" rel="noopener">MIT licence</a>
+        <a class="valvula sin-mov" href="?motion=off">Fewer animations</a><a class="valvula con-mov" href="./">All animations</a>
+      </span>
     </div>
   </div>
 </footer>
 
-<script src="../../leer.js?v=69245323"></script>
+<script src="../../leer.js?v=be9ac78e"></script>
 </body>
 </html>
