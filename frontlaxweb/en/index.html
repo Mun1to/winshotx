@@ -52,7 +52,7 @@
   h.classList.toggle("suave", gain > 0 && gain < 1);
 })();
 </script>
-<link rel="stylesheet" href="../estilos.css?v=49b2fd7f">
+<link rel="stylesheet" href="../estilos.css?v=e1f16af7">
 <link rel="preload" as="image" href="../img/escritorio-en.webp?v=5ad12501">
 <script type="application/ld+json">
 {
@@ -402,7 +402,7 @@
       <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></a>
       <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
            y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
-           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=9f7a3fd6 la píldora de la barra
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=cbbd26ab la píldora de la barra
            crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
       <details class="menu">
         <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>Menu</span></summary>
@@ -441,9 +441,8 @@
       <summary><span>Linux, portable and winget</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <ul class="formas-panel">
         <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Linux</b><span>.deb, .rpm or AppImage, with X11 or GNOME on Wayland. The AppImage does not save MP4.</span></a></li>
-        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Portable</b><span>For Windows, with nothing to install.</span></a></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Portable</b><span>For Windows 10 and 11, with nothing to install.</span></a></li>
         <li><div><b>winget</b><code>winget install Mun1to.winshotx</code></div></li>
-        <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><b>Installer</b><span>3.09 MB, for Windows 10 and 11.</span></a></li>
       </ul>
     </details>
 
@@ -468,7 +467,7 @@
 <section id="demo" class="escaparate" aria-label="Demo">
   <!-- En el móvil, la demo es la app de escritorio entera, encogida para caber (como las de
        Orquio y Adeorq), y tocarla la abre a pantalla completa: entonces esta caja se queda fija
-       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=071153f9, «la demo
+       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=b4b89aae, «la demo
        en el móvil»). En el ordenador la cabecera, el botón y la frase no salen. -->
   <div class="env" aria-label="The winshotx demo">
     <div class="capa-cabeza">
@@ -495,7 +494,7 @@
 
     <!-- La pantalla de la demo. En el ordenador, estas dos cajas no hacen nada; en el móvil, la
          de fuera es el hueco con su marco y la de dentro, la app a su tamaño de escritorio,
-         encogida con `transform` (demo.js?v=071153f9 pone la escala). -->
+         encogida con `transform` (demo.js?v=b4b89aae pone la escala). -->
     <div class="hueco-demo">
     <div class="pantalla-demo" id="pantalla-demo">
     <div class="escala-demo">
@@ -952,7 +951,7 @@
             </div>
             <div class="fila apilada">
               <span class="txt"><svg class="ico-fila"><use href="#i-languages"/></svg><span><span>Language</span></span></span>
-              <div class="segmentado cinco"><button>Automatic</button><button class="viva">Spanish</button><button>English</button><button>中文</button><button>Русский</button></div>
+              <div class="segmentado cinco"><button>Automatic</button><button class="viva" data-idioma="es">Spanish</button><button data-idioma="en">English</button><button data-idioma="zh">中文</button><button data-idioma="ru">Русский</button></div>
             </div>
           </section>
           <section class="tarjeta">
@@ -980,7 +979,7 @@
           <button class="viva" aria-label="Dark theme"><svg><use href="#i-moon"/></svg></button>
         </span>
         <span class="mini-seg">
-          <button>Automatic</button><button class="viva">ES</button><button>EN</button><button>中</button>
+          <button class="viva" data-idioma="es" lang="es" aria-label="Español">ES</button><button data-idioma="en" lang="en" aria-label="English">EN</button><button data-idioma="zh" lang="zh" aria-label="中文">中</button><button data-idioma="ru" lang="ru" aria-label="Русский">RU</button>
         </span>
         <span class="mini-etiqueta">On release</span>
         <span class="mini-seg" id="mini-soltar">
@@ -1085,7 +1084,7 @@
       <div class="fan suelta" style="--giro:-3deg"><p>Your agent records the demo. <b>You go grab a coffee.</b></p></div>
       <div class="botones"><a class="btn dos" href="docs/#agentes">How to connect it</a></div>
     </div>
-    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=9f7a3fd6): por eso es un grupo y no
+    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=cbbd26ab): por eso es un grupo y no
          una imagen, y cada línea `.orden` va suelta, sin su «PS>», que no se escribe. -->
     <div class="terminal" role="group" aria-label="A terminal with the winshotx commands for agents">
       <div class="terminal-barra"><i></i><i></i><i></i><span>PowerShell</span></div>
@@ -1575,7 +1574,7 @@
         <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>Buy me a coffee</span></a>
       </div>
     </div>
-    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=9f7a3fd6 pone el botón en su
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=cbbd26ab pone el botón en su
          título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
     <div class="pie-grupos">
       <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
@@ -1629,7 +1628,7 @@
   </div>
 
   <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
-       selección. Con leer.js?v=9f7a3fd6, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       selección. Con leer.js?v=cbbd26ab, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
        van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
   <div class="pie-escena">
     <a class="pie-palabra env" href="./" aria-label="winshotx">
@@ -1668,7 +1667,7 @@
 </footer>
 
 <script src="../cruceta.js?v=a40756ff"></script>
-<script src="../leer.js?v=9f7a3fd6"></script>
-<script src="../demo.js?v=071153f9"></script>
+<script src="../leer.js?v=cbbd26ab"></script>
+<script src="../demo.js?v=b4b89aae"></script>
 </body>
 </html>

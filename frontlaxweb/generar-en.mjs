@@ -49,7 +49,7 @@ for (const archivo of await sincronizarCromo(aqui)) console.log(`${archivo}: bar
 const [ABRE, CIERRA] = ["\u0001", "\u0002"];
 
 /** Lo que se lee igual en todos los idiomas: nombres, siglas, teclas y órdenes. */
-const NOMBRES = /^(winshotx(\.com)?|buymeacoffee\.com\/munito|C:\\Users\\.*|MIT|PowerShell|ES|EN|[A-Z][\w ]+: Mac|GitHub|Microsoft Store|Munir Torres|munito\.dev|Linux|Windows( 1[01])?|Mac(OS)?|macOS|MP4|GIF|PNG|JPG|WebP|HEX|RGB|OCR|MCP|FPS|fps|px|ms|MB|KB|ShareX|Greenshot|Flameshot|ScreenToGif|OBS( Studio)?|Lightshot|PicPick|Snagit|Game Bar|Xbox Game Bar|winget|Demo de winshotx|Español|English|中文|Русский|REC|Ctrl|Shift|Alt|Esc|Win|Enter|Tab|Impr Pant)$/;
+const NOMBRES = /^(winshotx(\.com)?|buymeacoffee\.com\/munito|C:\\Users\\.*|MIT|PowerShell|ES|EN|RU|[A-Z][\w ]+: Mac|GitHub|Microsoft Store|Munir Torres|munito\.dev|Linux|Windows( 1[01])?|Mac(OS)?|macOS|MP4|GIF|PNG|JPG|WebP|HEX|RGB|OCR|MCP|FPS|fps|px|ms|MB|KB|ShareX|Greenshot|Flameshot|ScreenToGif|OBS( Studio)?|Lightshot|PicPick|Snagit|Game Bar|Xbox Game Bar|winget|Demo de winshotx|Español|English|中文|Русский|REC|Ctrl|Shift|Alt|Esc|Win|Enter|Tab|Impr Pant)$/;
 const seLeeIgual = (t) => NOMBRES.test(t) || !/\p{L}{2,}/u.test(t.replace(/\b(MB|KB|GB|px|ms|fps|MP4|GIF|PNG|JPG|HEX)\b/g, ""));
 
 /**

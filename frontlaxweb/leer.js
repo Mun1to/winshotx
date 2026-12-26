@@ -350,7 +350,8 @@ document.querySelectorAll("details.idiomas").forEach((caja) => {
     puesta = cual;
     const z = zonas[cual];
     if (cual === zonas.length - 1) esquinas.setAttribute("style", enLaX);
-    else poner(z.x0 - 38, z.y0 - 50, z.x1 + 38, 150);
+    // Los lados van por el medio del hueco con la letra de al lado, para no pisarla.
+    else poner(cual ? (zonas[cual - 1].x1 + z.x0) / 2 : z.x0 - 38, z.y0 - 50, Math.min(z.x1 + 38, (z.x1 + zonas[cual + 1].x0) / 2), 150);
     palabra.classList.add("mirando");
     letras.forEach((l, i) => l.classList.toggle("mirada", i === cual));
   });
@@ -369,6 +370,8 @@ document.querySelectorAll("details.idiomas").forEach((caja) => {
   const medir = () => {
     const estilo = getComputedStyle(pildora);
     const piezas = [...pildora.children].filter((h) => h.offsetWidth > 0);
+    // Con la barra escondida todo mide cero, y la píldora se quedaba en 30 px al volver a verse.
+    if (!piezas.length) return;
     const huecos = parseFloat(estilo.columnGap) * (piezas.length - 1);
     const relleno = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
     // + 8 px de holgura para que el botón de descargar no se parta en dos renglones.

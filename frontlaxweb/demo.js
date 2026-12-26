@@ -119,6 +119,8 @@ const ESCRITORIO = {
 /* escritorio:hasta */
 
 const $ = (id) => document.getElementById(id);
+// En los ajustes de la demo, el idioma puesto es el de la página.
+document.querySelectorAll("#p-set [data-idioma]").forEach((b) => b.classList.toggle("viva", b.dataset.idioma === idioma));
 const pista = $("pista-demo");
 const avisoEl = $("aviso");
 let avisoReloj = 0;

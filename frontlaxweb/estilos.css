@@ -389,7 +389,9 @@ nav.barra.compacta .barra-dentro {
 
 /* ---------- títulos y secciones ---------- */
 h1 { font-size: clamp(40px, 5.2vw, 86px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 750; }
+/* El azul, siempre en su renglón: a mitad de línea, el corte de color caía donde le tocaba. */
 h1 em { font-style: normal; color: var(--azul); }
+.portada h1 em { display: block; }
 /* El titular ruso es más largo: un punto más pequeño, para que la nota de los 114 ms quepa a su lado. */
 @media (min-width: 1100px) { :lang(ru) .portada h1 { font-size: clamp(40px, 4.4vw, 74px); } }
 h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 720; }
@@ -403,17 +405,17 @@ h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.
 .cabeza-seccion.centrado { margin-inline: auto; }
 
 /* ---------- portada ---------- */
-.portada { position: relative; z-index: 2; padding: clamp(40px, 7vh, 92px) 0 clamp(26px, 4vh, 48px); text-align: center; }
+.portada { position: relative; z-index: 2; padding: clamp(28px, 5.5vh, 92px) 0 clamp(14px, 2.6vh, 44px); text-align: center; }
 .portada::before {
   content: ""; position: absolute; inset: -220px 0 auto; height: 980px; z-index: -1; pointer-events: none;
   background: radial-gradient(58% 48% at 50% 32%, var(--halo), transparent 72%);
 }
 .portada > .env { position: relative; z-index: 1; }
-.bajada { font-size: clamp(19px, 1.4vw, 24px); line-height: 1.5; color: var(--suave); max-width: 50ch; margin: 24px auto 0; }
+.bajada { font-size: clamp(19px, 1.4vw, 24px); line-height: 1.5; color: var(--suave); max-width: 50ch; margin: clamp(16px, 2.4vh, 24px) auto 0; }
 .bajada { text-wrap: balance; }
 /* La segunda frase, en su renglón. */
 .bajada b { display: block; color: var(--texto); }
-.portada .botones { justify-content: center; align-items: center; gap: 14px; margin-top: 32px; }
+.portada .botones { justify-content: center; align-items: center; gap: 14px; margin-top: clamp(22px, 3.2vh, 32px); }
 
 /* ---------- la insignia oficial de la Microsoft Store ----------
    Los SVG de Microsoft tal cual (img/microsoft-store/), sin estirar ni cambiarles el color: solo
@@ -432,15 +434,18 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
 }
 
 /* ---------- las otras formas de tenerla: Linux, portable, winget y el instalador ----------
-   Un botón que las nombra y, al pulsarlo, la lista entera por encima de la demo: la página no se mueve. */
-.formas { position: relative; justify-self: center; width: fit-content; margin: 18px auto 0; }
+   Un botón que las nombra y, al pulsarlo, la lista entera por encima de la demo: la página no se mueve.
+   Va callado, sin caja, para que el de descargar sea el único que se ve de lejos; y con el color del
+   fondo por detrás, que tapa la línea de la cruceta: si no, la línea tachaba las palabras. */
+.formas { position: relative; justify-self: center; width: fit-content; margin: clamp(8px, 1.4vh, 16px) auto 0; }
 .formas > summary {
   display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 18px; border-radius: 11px;
   list-style: none; cursor: pointer; user-select: none; white-space: nowrap;
-  background: var(--realce-medio); font: 600 16px/1 var(--letra); color: var(--texto); transition: background .18s;
+  background: color-mix(in srgb, var(--azul) 5%, var(--fondo)); font: 600 17px/1 var(--letra); color: var(--suave);
+  transition: background .18s, color .18s;
 }
 .formas > summary::-webkit-details-marker { display: none; }
-.formas > summary:hover, .formas[open]:not(.cerrando) > summary { background: var(--realce-fuerte); }
+.formas > summary:hover, .formas[open]:not(.cerrando) > summary { background: color-mix(in srgb, var(--texto) 12%, var(--fondo)); color: var(--texto); }
 .formas > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
 .formas > summary svg { width: 18px; height: 18px; color: var(--suave); transition: rotate .18s; }
 .formas[open]:not(.cerrando) > summary svg { rotate: 180deg; }
@@ -459,10 +464,30 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
 .formas-panel code { justify-self: start; font-size: 14.5px; }
 .formas-panel .copiable { margin-left: -6px; }
 @media (max-width: 420px) { .formas-panel li > * { grid-template-columns: 1fr; } }
-/* En ancho, de dos en dos: así se ve entero también en un portátil bajito, sin tener que bajar. */
+/* En ancho, Linux a un lado y lo de Windows al otro: así se ve entero también en un portátil bajito. */
 @media (min-width: 768px) {
   .formas-panel { width: 640px; margin-left: -320px; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .formas-panel li:first-child { grid-row: 1 / 3; }
   .formas-panel li > * { grid-template-columns: 1fr; align-content: start; height: 100%; padding: 10px 14px; }
+}
+
+/* En el móvil, un solo bloque: el de descargar a lo ancho y, debajo, la insignia y «Linux…» a medias. Eran
+   tres botones apilados, cada uno de un ancho. La lista sale a lo ancho del bloque. */
+@media (max-width: 560px) {
+  .portada > .env { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; max-width: 440px; }
+  .portada > .env > * { grid-column: 1 / -1; }
+  .portada > .env > .botones { display: contents; }
+  .portada .btn.uno { grid-column: 1 / -1; justify-content: center; margin-top: 26px; }
+  .portada .tienda { grid-column: 1; margin-top: 12px; }
+  .portada .tienda img { height: 50px; }
+  .portada > .env > .formas { position: static; grid-column: 2; justify-self: stretch; width: auto; margin: 12px 0 0; }
+  .formas > summary { width: 100%; height: 50px; justify-content: space-between; padding: 0 10px 0 14px; border-radius: 6px; background: var(--realce-medio); font-size: 15px; line-height: 1.2; color: var(--texto); white-space: normal; text-align: left; }
+  .formas > summary svg { flex: none; }
+  .formas-panel { top: auto; left: 0; width: 100%; margin: 8px 0 0; }
+}
+@media (max-width: 380px) {
+  .portada .tienda img { height: 44px; }
+  .formas > summary { height: 44px; gap: 4px; padding: 0 8px 0 10px; font-size: 14px; }
 }
 
 /* ---------- las notas giradas de los lados ----------
@@ -497,9 +522,6 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
   }
   .portada > .env > * { grid-column: 2; }
   .portada > .env > h1 { grid-column: 1 / -1; grid-row: 1; }
-  /* En dos líneas en los dos idiomas: en inglés cabía en una, tan ancha que la flecha de
-     «114 ms» cruzaba la palabra «blink». */
-  .portada h1 em { display: block; }
   .portada > .env > .bajada { grid-row: 2; }
   .portada > .env > .botones { grid-row: 3; }
   .portada > .env > .formas { grid-row: 4; }
@@ -546,6 +568,11 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
   opacity: var(--brillo-demo); border-radius: 60px;
 }
 .demo-cabeza { display: grid; justify-items: center; gap: 8px; margin-bottom: 18px; text-align: center; }
+/* En ancho, las pestañas y la frase en la misma fila, de lado a lado de la ventana: la demo sube un renglón. */
+@media (min-width: 1100px) {
+  .demo-cabeza { grid-template-columns: auto 1fr; align-items: center; gap: 32px; margin-bottom: 14px; }
+  .demo-cabeza .pista-demo { justify-self: end; text-align: right; text-wrap: balance; min-height: 0; }
+}
 .pista-demo { color: var(--suave); font-size: 17px; min-height: 1.6em; }
 .pista-demo b { color: var(--texto); }
 .pista-demo kbd {
@@ -734,7 +761,7 @@ html.capa-abierta { overflow: hidden; overscroll-behavior: none; }
   transition: color .14s, border-color .14s;
 }
 .pestana svg { width: 17px; height: 17px; }
-@media (max-width: 385px) { .pestanas { gap: 14px; } :lang(ru) .pestanas { gap: 10px; } .btn { padding-inline: 18px; } }
+@media (max-width: 385px) { .pestanas { gap: 14px; } :lang(ru) .pestanas { gap: 10px; } :lang(ru) .pestana { font-size: 14px; gap: 6px; } .btn { padding-inline: 18px; } }
 .pestana:hover { color: var(--texto); }
 .pestana[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--azul); }
 .pestana:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; border-radius: 4px; }

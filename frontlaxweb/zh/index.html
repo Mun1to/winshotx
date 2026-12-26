@@ -52,7 +52,7 @@
   h.classList.toggle("suave", gain > 0 && gain < 1);
 })();
 </script>
-<link rel="stylesheet" href="../estilos.css?v=49b2fd7f">
+<link rel="stylesheet" href="../estilos.css?v=e1f16af7">
 <link rel="preload" as="image" href="../img/escritorio-zh.webp?v=fe15ff1c">
 <script type="application/ld+json">
 {
@@ -402,7 +402,7 @@
       <a class="btn uno baja" href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载</span></a>
       <!-- El menú del móvil y la tableta: por debajo de 1020 px los enlaces de arriba no caben
            y sin esto no había forma de llegar a la guía ni a las novedades más que por el pie.
-           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=9f7a3fd6 la píldora de la barra
+           Un <details> se abre y se cierra sin JavaScript; con leer.js?v=cbbd26ab la píldora de la barra
            crece hacia abajo con las páginas dentro, y se recoge al elegir, con Escape o tocando fuera. -->
       <details class="menu">
         <summary><svg class="abre" aria-hidden="true"><use href="#i-menu"/></svg><svg class="cierra" aria-hidden="true"><use href="#i-x"/></svg><span>菜单</span></summary>
@@ -441,9 +441,8 @@
       <summary><span>Linux、便携版和 winget</span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <ul class="formas-panel">
         <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>Linux</b><span>.deb、.rpm 或 AppImage，支持 X11，或 Wayland 上的 GNOME。AppImage 不能保存 MP4。</span></a></li>
-        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>便携版</b><span>Windows 版，无需安装。</span></a></li>
+        <li><a href="https://github.com/Mun1to/winshotx/releases/latest" rel="noopener"><b>便携版</b><span>适用于 Windows 10 和 11，无需安装。</span></a></li>
         <li><div><b>winget</b><code>winget install Mun1to.winshotx</code></div></li>
-        <li><a href="https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe"><b>安装包</b><span>3.09 MB，适用于 Windows 10 和 11。</span></a></li>
       </ul>
     </details>
 
@@ -468,7 +467,7 @@
 <section id="demo" class="escaparate" aria-label="在线演示">
   <!-- En el móvil, la demo es la app de escritorio entera, encogida para caber (como las de
        Orquio y Adeorq), y tocarla la abre a pantalla completa: entonces esta caja se queda fija
-       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=071153f9, «la demo
+       encima de la página, con su cabecera, y ahí sí se maneja con el dedo (demo.js?v=b4b89aae, «la demo
        en el móvil»). En el ordenador la cabecera, el botón y la frase no salen. -->
   <div class="env" aria-label="winshotx 在线演示">
     <div class="capa-cabeza">
@@ -495,7 +494,7 @@
 
     <!-- La pantalla de la demo. En el ordenador, estas dos cajas no hacen nada; en el móvil, la
          de fuera es el hueco con su marco y la de dentro, la app a su tamaño de escritorio,
-         encogida con `transform` (demo.js?v=071153f9 pone la escala). -->
+         encogida con `transform` (demo.js?v=b4b89aae pone la escala). -->
     <div class="hueco-demo">
     <div class="pantalla-demo" id="pantalla-demo">
     <div class="escala-demo">
@@ -952,7 +951,7 @@
             </div>
             <div class="fila apilada">
               <span class="txt"><svg class="ico-fila"><use href="#i-languages"/></svg><span><span>语言</span></span></span>
-              <div class="segmentado cinco"><button>自动</button><button class="viva">西班牙语</button><button>英语</button><button>中文</button><button>Русский</button></div>
+              <div class="segmentado cinco"><button>自动</button><button class="viva" data-idioma="es">西班牙语</button><button data-idioma="en">英语</button><button data-idioma="zh">中文</button><button data-idioma="ru">Русский</button></div>
             </div>
           </section>
           <section class="tarjeta">
@@ -980,7 +979,7 @@
           <button class="viva" aria-label="深色主题"><svg><use href="#i-moon"/></svg></button>
         </span>
         <span class="mini-seg">
-          <button>自动</button><button class="viva">ES</button><button>EN</button><button>中</button>
+          <button class="viva" data-idioma="es" lang="es" aria-label="Español">ES</button><button data-idioma="en" lang="en" aria-label="English">EN</button><button data-idioma="zh" lang="zh" aria-label="中文">中</button><button data-idioma="ru" lang="ru" aria-label="Русский">RU</button>
         </span>
         <span class="mini-etiqueta">松开时</span>
         <span class="mini-seg" id="mini-soltar">
@@ -1085,7 +1084,7 @@
       <div class="fan suelta" style="--giro:-3deg"><p>智能体负责录演示。<b>你去喝杯咖啡。</b></p></div>
       <div class="botones"><a class="btn dos" href="docs/#agentes">如何接入</a></div>
     </div>
-    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=9f7a3fd6): por eso es un grupo y no
+    <!-- Cada orden de la terminal se copia con un clic (leer.js?v=cbbd26ab): por eso es un grupo y no
          una imagen, y cada línea `.orden` va suelta, sin su «PS>», que no se escribe. -->
     <div class="terminal" role="group" aria-label="终端里的 winshotx 命令，供 AI 智能体使用">
       <div class="terminal-barra"><i></i><i></i><i></i><span>PowerShell</span></div>
@@ -1575,7 +1574,7 @@
         <a class="btn dos" href="https://buymeacoffee.com/munito" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg><span>请我喝杯咖啡</span></a>
       </div>
     </div>
-    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=9f7a3fd6 pone el botón en su
+    <!-- Los grupos, del más corto al más largo. En el móvil se pliegan (leer.js?v=cbbd26ab pone el botón en su
          título); sin JavaScript se quedan abiertos, con todos sus enlaces. -->
     <div class="pie-grupos">
       <!-- paginas:desde (lo escribe generar-paginas.mjs a partir de paginas.mjs) -->
@@ -1629,7 +1628,7 @@
   </div>
 
   <!-- La palabra gigante es la marca escrita: la x lleva las cuatro esquinas del logo, que son las de una
-       selección. Con leer.js?v=9f7a3fd6, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
+       selección. Con leer.js?v=cbbd26ab, las esquinas llegan recortando la palabra entera, se cierran sobre la x y se
        van a la letra que señales. Debajo, el escritorio (hacer-pie.mjs): cada pantalla hace algo de la app. -->
   <div class="pie-escena">
     <a class="pie-palabra env" href="./" aria-label="winshotx">
@@ -1668,8 +1667,8 @@
 </footer>
 
 <script src="../cruceta.js?v=a40756ff"></script>
-<script src="../leer.js?v=9f7a3fd6"></script>
+<script src="../leer.js?v=cbbd26ab"></script>
 <script>window.FRASES_DEMO = {"raton":{"pistaSel":"这可不是视频：<b>在下面的屏幕上拖一下试试</b>，就像在你自己的屏幕上那样。","pistaFantasma":"框选就是这样。<b>轮到你了</b>：在任意位置拖一下，或者点铅笔编辑。","pistaHay":"可以复制、保存、贴图，或点<b>铅笔</b>在编辑器里打开。按 <kbd>V</kbd> 和 <kbd>G</kbd> 切换到视频和 GIF。","pistaGrabar":"现在点<b>录制</b>，在区域里移动鼠标，随便点几下：这些都会录进视频。","pistaGrabando":"正在录制：在边框里<b>移动鼠标，点几下</b>。","pistaEdiVideo":"点一下<b>播放</b>，在下面的轨道上加个缩放，换个背景，或者直接在画面上画。","pistaEdiFoto":"用上方的标注工具画几笔，换个背景，然后<b>保存</b>。","pistaSet":"真实的设置界面，五个分区都在。你在演示里保存的内容会出现在<b>历史记录</b>里。","teQuedasCon":"保留 {trozo}，共 {total}","arrastra":"拖动蓝色边缘即可剪辑","principio":"起点：拖动即可剪辑（I 键）","final":"终点：拖动即可剪辑（O 键）","quitarZoom":"删除这个缩放","reproducir":"播放","pausar":"暂停","paraMp4":"带声音的视频，在哪里都能打开。","paraGif":"自动循环播放，没有声音。适合粘贴到聊天里。","paraPng":"原样保存图片，画质无损。","paraJpg":"同一张图片，文件小得多。","paraPngVideo":"只保存你正在看的这一帧，画质无损。","paraJpgVideo":"只保存你正在看的这一帧，文件小得多。","guardado":"已保存","copiado":"已复制","abrirCarpeta":"打开文件夹","copiada":"已复制到剪贴板 · {m} px。想贴哪里就贴哪里。","noCopia":"在应用里会直接进剪贴板；在网页上，浏览器不允许复制图片。","guardada":"已保存 · {m} px。就在你的下载文件夹里。","guardadaApp":"已保存到 Pictures\\winshotx · {m} px","texto":"在应用里，按 T 会用 Windows 自带的文字识别读取图片中的文字，并帮你复制好。","anclada":"已贴在所有窗口之上。可以拖动，点 X 关闭。","scroll":"用滚动截图时，应用会自动往下滚动窗口，把整个页面拼成一张长图。","soltarBarra":"松开鼠标后弹出工具栏，和现在一样。","soltarCopia":"松开鼠标后，截图自动复制。设置里也有同样的开关。","pantallaFoto":"已截取整个屏幕 · {m} px","cartelFoto":"或点击截取整个屏幕","cartelVideo":"或点击录制整个屏幕","cartelGif":"或点击将整个屏幕录制为 GIF","grabarVideo":"录制视频","grabarGif":"录制 GIF","tapar":"这张图里没有邮箱、电话、银行卡或西班牙身份证号：没什么要遮的。","copiarTexto":"在应用里，这会用 Windows 自带的文字识别读取文字并复制。","acelerar":"这段录制里没人打字：这个功能用来加速你打字的片段。","fondoArchivo":"在应用里，可以在这里选择你自己的图片、视频或颜色。","estilo":"在应用里，这会把背景、圆角和指针存成一个有名字的样式，下次录制直接用。","encuadrar":"在图片上拖动，只保留其中一块。","escribe":"在此输入","exportar":"导出","bloqueada":"锁定比例","libre":"自由比例","nombreFoto":"截图","nombreVideo":"录屏","cerrar":"关闭","sinZoom":"不缩放","verGrande":"全屏查看演示"},"dedo":{"pistaSel":"这可不是视频：<b>用手指在屏幕上拖一下试试</b>，就像在自己电脑上用鼠标那样。","pistaHay":"可以复制、保存、贴图，或点<b>铅笔</b>在编辑器里打开。在上方可以切换到视频和 GIF。","pistaGrabar":"现在点<b>录制</b>，用手指在区域里拖动，随便点几下：这些都会录进视频。","pistaGrabando":"正在录制：在边框里<b>拖动手指，点几下</b>。"}};</script>
-<script src="../demo.js?v=071153f9"></script>
+<script src="../demo.js?v=b4b89aae"></script>
 </body>
 </html>
