@@ -8,11 +8,13 @@ use windows_capture::frame::Frame;
 use windows_capture::graphics_capture_api::InternalCaptureControl;
 use windows_capture::monitor::Monitor as WcMonitor;
 use windows_capture::settings::{
-    ColorFormat, CursorCaptureSettings, DirtyRegionSettings, DrawBorderSettings,
+    CursorCaptureSettings, DirtyRegionSettings, DrawBorderSettings,
     MinimumUpdateIntervalSettings, SecondaryWindowSettings, Settings,
 };
 
-use crate::capture::Rect;
+use crate::capture::{hdr, Rect};
+use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
+use windows::Win32::Graphics::Direct3D11::ID3D11Texture2D;
 use crate::error::{AppError, Result};
 use crate::record::comparar_gpu::{Cambio, Comparador};
 use crate::record::delta::Parche;
@@ -165,7 +167,7 @@ impl Lector {
             Height: alto,
             MipLevels: 1,
             ArraySize: 1,
-            Format: frame.desc().Format,
+            Format: DXGI_FORMAT_B8G8R8A8_UNORM,
             SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
             Usage: D3D11_USAGE_STAGING,
             BindFlags: 0,
@@ -183,6 +185,8 @@ impl Lector {
 }
 
 pub struct RegionCapture {
+    blanco: Option<f32>,
+    conversor: Option<hdr::Conversor>,
     flags: CaptureFlags,
     last_emit: Option<Instant>,
     lector: Option<Lector>,
@@ -202,12 +206,14 @@ pub struct RegionCapture {
 }
 
 impl GraphicsCaptureApiHandler for RegionCapture {
-    type Flags = CaptureFlags;
+    type Flags = (CaptureFlags, Option<f32>);
     type Error = Box<dyn std::error::Error + Send + Sync>;
 
     fn new(ctx: Context<Self::Flags>) -> std::result::Result<Self, Self::Error> {
         Ok(Self {
-            flags: ctx.flags,
+            flags: ctx.flags.0,
+            blanco: ctx.flags.1,
+            conversor: None,
             last_emit: None,
             lector: None,
             comparador: None,
@@ -257,6 +263,17 @@ impl GraphicsCaptureApiHandler for RegionCapture {
         let hay = (hasta_x - x1, hasta_y - y1);
         let entera = hay == (pedido.0 as u32, pedido.1 as u32);
 
+        // La conversion ya recorta. Desde aqui las dos vias reciben el mismo BGRA.
+        let (textura, (x1, y1)) = if let Some(blanco) = self.blanco {
+            if self.conversor.as_ref().is_none_or(|c| c.medida != hay) {
+                self.conversor = Some(hdr::Conversor::nuevo(frame.device(), hay, (x1, y1), blanco)?);
+            }
+            let c = self.conversor.as_ref().expect("se acaba de crear");
+            (c.convertir(frame.device(), frame.device_context(), frame.as_raw_texture())?, (0, 0))
+        } else {
+            (frame.as_raw_texture().clone(), (x1, y1))
+        };
+
         // Issue #28: a la tarjeta (el anillo en video) o a la CPU (todo lo demas, y el anillo
         // si el video no vale). El codificador no puede cambiar de medida a mitad: si la
         // pantalla cambia de resolucion, el anillo sigue en QOI.
@@ -282,7 +299,7 @@ impl GraphicsCaptureApiHandler for RegionCapture {
         // region esta entera (una ventana que encogio va entera, rellena de negro).
         if self.flags.solo_cambios && entera && !self.sin_comparador {
             if self.comparador.as_ref().is_none_or(|c| c.medida() != hay) {
-                match Comparador::nuevo(frame.device(), frame.desc().Format, hay.0, hay.1) {
+                match Comparador::nuevo(frame.device(), DXGI_FORMAT_B8G8R8A8_UNORM, hay.0, hay.1) {
                     Ok(c) => self.comparador = Some(c),
                     Err(error) => {
                         eprintln!("[captura] sin comparar en la GPU, se lee entero: {error}");
@@ -295,7 +312,7 @@ impl GraphicsCaptureApiHandler for RegionCapture {
             self.comparador = None;
         }
         let zonas = match self.comparador.as_mut() {
-            Some(comparador) => match comparador.comparar(frame.device_context(), frame.as_raw_texture(), (x1, y1)) {
+            Some(comparador) => match comparador.comparar(frame.device_context(), &textura, (x1, y1)) {
                 // El mismo fotograma: ni se lee ni se manda, y el ritmo no lo cuenta.
                 Ok(Cambio::Nada) => return Ok(()),
                 Ok(Cambio::Entero) => None,
@@ -313,7 +330,7 @@ impl GraphicsCaptureApiHandler for RegionCapture {
         let ts_ms = elapsed.saturating_sub(self.flags.paused_ms.load(Ordering::Relaxed));
 
         if a_la_tarjeta {
-            match self.a_la_tarjeta(frame, (x1, y1), hay) {
+            match self.a_la_tarjeta(frame, &textura, (x1, y1), hay) {
                 Ok(Some(video)) => {
                     self.last_emit = Some(now);
                     self.en_video = true;
@@ -348,12 +365,12 @@ impl GraphicsCaptureApiHandler for RegionCapture {
         let lector = self.lector.as_ref().expect("el lector se acaba de crear");
         let (origen, esquina) = match self.comparador.as_ref().and_then(Comparador::ultimo) {
             Some(textura) => (textura, (0, 0)),
-            None => (frame.as_raw_texture(), (x1, y1)),
+            None => (&textura, (x1, y1)),
         };
         let data = leer(frame.device_context(), origen, esquina, lector, &zonas, pedido, &self.flags.reciclados)?;
         #[cfg(test)]
         if zonas.is_some() && verificacion::ACTIVA.load(Ordering::Relaxed) {
-            verificacion::comparar(frame, lector, (x1, y1));
+            verificacion::comparar(frame, &textura, lector, (x1, y1));
         }
 
         let _ = self.flags.sender.send(CapturedFrame {
@@ -382,6 +399,7 @@ impl RegionCapture {
     fn a_la_tarjeta(
         &mut self,
         frame: &Frame,
+        textura: &ID3D11Texture2D,
         (x1, y1): (u32, u32),
         (ancho, alto): (u32, u32),
     ) -> crate::error::Result<Option<super::anillo_video::FotogramaDeVideo>> {
@@ -414,7 +432,7 @@ impl RegionCapture {
                 Some(region) => contexto.CopyResource(&destino, region),
                 None => {
                     let caja = D3D11_BOX { left: x1, top: y1, front: 0, right: x1 + ancho, bottom: y1 + alto, back: 1 };
-                    contexto.CopySubresourceRegion(&destino, 0, 0, 0, 0, frame.as_raw_texture(), 0, Some(&caja));
+                    contexto.CopySubresourceRegion(&destino, 0, 0, 0, 0, textura, 0, Some(&caja));
                 }
             }
             contexto.Flush();
@@ -453,9 +471,14 @@ pub(crate) mod verificacion {
         PIXELES_MALOS.store(0, Ordering::Relaxed);
     }
 
-    pub(super) fn comparar(frame: &mut Frame, lector: &super::Lector, (x1, y1): (u32, u32)) {
+    pub(super) fn comparar(frame: &mut Frame, textura: &super::ID3D11Texture2D, lector: &super::Lector, (x1, y1): (u32, u32)) {
         use windows::Win32::Graphics::Direct3D11::{D3D11_MAPPED_SUBRESOURCE, D3D11_MAP_READ};
-        let fresco = {
+        let fresco = if frame.desc().Format != super::DXGI_FORMAT_B8G8R8A8_UNORM {
+            // En HDR la referencia es la textura ya convertida, no los ocho bytes de scRGB.
+            let entero = super::Lector::nuevo(frame, lector.ancho, lector.alto).unwrap();
+            super::leer(frame.device_context(), textura, (0, 0), &entero, &None,
+                (lector.ancho as usize, lector.alto as usize), &super::Reciclados::default()).unwrap()
+        } else {
             let Ok(buffer) = frame.buffer_crop(x1, y1, x1 + lector.ancho, y1 + lector.alto) else {
                 return;
             };
@@ -570,6 +593,7 @@ pub fn start(
 ) -> Result<Control> {
     let (cx, cy) = region.center();
     let monitor = monitor_at(cx, cy)?;
+    let blanco = hdr::blanco_hdr(&monitor);
 
     let x1 = (region.x - monitor_origin.0).max(0) as u32;
     let y1 = (region.y - monitor_origin.1).max(0) as u32;
@@ -587,8 +611,8 @@ pub fn start(
         SecondaryWindowSettings::Default,
         MinimumUpdateIntervalSettings::Default,
         DirtyRegionSettings::Default,
-        ColorFormat::Bgra8,
-        flags,
+        hdr::formato(blanco),
+        (flags, blanco),
     );
 
     RegionCapture::start_free_threaded(settings).map_err(|e| AppError::Msg(e.to_string()))
@@ -613,7 +637,10 @@ pub fn start_window(
     use windows::Win32::Foundation::{HWND, RECT};
     use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 
+    use windows::Win32::Graphics::Gdi::{MonitorFromWindow, MONITOR_DEFAULTTONEAREST};
     let ventana = HWND(hwnd as *mut core::ffi::c_void);
+    let monitor = unsafe { MonitorFromWindow(ventana, MONITOR_DEFAULTTONEAREST) };
+    let blanco = hdr::blanco_hdr(&WcMonitor::from_raw_hmonitor(monitor.0));
     // El tamanno que se le pide a Windows es el del marco REAL (el que compone el
     // escritorio), no el de `GetWindowRect`, que incluye el borde invisible de las sombras
     // y dejaria franjas transparentes a los lados.
@@ -648,8 +675,8 @@ pub fn start_window(
         SecondaryWindowSettings::Default,
         MinimumUpdateIntervalSettings::Default,
         DirtyRegionSettings::Default,
-        ColorFormat::Bgra8,
-        flags,
+        hdr::formato(blanco),
+        (flags, blanco),
     );
 
     RegionCapture::start_free_threaded(settings).map_err(|e| AppError::Msg(e.to_string()))
