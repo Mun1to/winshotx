@@ -190,6 +190,7 @@
   <p class="version"><a href="https://github.com/Mun1to/winshotx/releases/tag/v0.6.6" rel="noopener">Versions 0.6.5 to 0.6.6</a> · 26 December 2026</p>
   <ul class="lista">
     <li><b>A screen no longer goes black when you capture.</b> With the magnifier on, closing a capture just as the mouse moved could leave that screen black on every capture after it, with no Escape, until winshotx was restarted. And if the capture screen stops responding for any other reason, it is now rebuilt on its own.</li>
+    <li><b>Scrolling capture no longer turns on by itself.</b> With Win+Shift+S, if S was the last key you let go of, the capture sometimes became a scrolling one. A key that is still held down no longer counts.</li>
     <li><b>&quot;The last few seconds&quot; takes far less space</b> (#28). On Windows it is recorded as video by the graphics card: at 1080p and 60 fps, 30 seconds go from up to 3.9 GB to about 105 MB at most. In exchange, what you rescue loses a little quality, like any MP4. If your card can't do it, it works as before.</li>
     <li><b>On Linux with several monitors, each capture shows on its own</b> (#30). With bspwm and other tiling window managers, the selection for the second monitor came up on top of the first one.</li>
   </ul>

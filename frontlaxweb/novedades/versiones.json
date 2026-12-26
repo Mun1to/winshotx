@@ -8,6 +8,7 @@
         "titulo": "Ninguna pantalla en negro y «Los últimos segundos» ocupa mucho menos",
         "puntos": [
           "**Una pantalla ya no se queda en negro al capturar.** Con la lupa encendida, cerrar una captura justo al mover el ratón podía dejar esa pantalla en negro en todas las capturas siguientes, sin Escape, hasta reiniciar winshotx. Y si la pantalla de captura deja de responder por cualquier otra cosa, ahora se rehace sola.",
+          "**La captura con scroll ya no se enciende sola.** Con Win+Mayús+S, si la S era la última tecla que soltabas, el recorte se convertía a veces en una captura con scroll. Ahora una tecla que sigue apretada no cuenta.",
           "**«Los últimos segundos» ocupa mucho menos** (#28). En Windows se graba en vídeo con la tarjeta gráfica: a 1080p y 60 fps, 30 segundos pasan de hasta 3,9 GB a unos 105 MB como mucho. A cambio, lo rescatado pierde un poco de calidad, como cualquier MP4. Si tu tarjeta no puede, sigue como antes.",
           "**En Linux con varios monitores, cada captura sale en el suyo** (#30). Con bspwm y otros gestores de mosaico, la selección del segundo monitor salía encima del primero."
         ]
@@ -16,6 +17,7 @@
         "titulo": "No more black screens, and the last few seconds take far less space",
         "puntos": [
           "**A screen no longer goes black when you capture.** With the magnifier on, closing a capture just as the mouse moved could leave that screen black on every capture after it, with no Escape, until winshotx was restarted. And if the capture screen stops responding for any other reason, it is now rebuilt on its own.",
+          "**Scrolling capture no longer turns on by itself.** With Win+Shift+S, if S was the last key you let go of, the capture sometimes became a scrolling one. A key that is still held down no longer counts.",
           "**\"The last few seconds\" takes far less space** (#28). On Windows it is recorded as video by the graphics card: at 1080p and 60 fps, 30 seconds go from up to 3.9 GB to about 105 MB at most. In exchange, what you rescue loses a little quality, like any MP4. If your card can't do it, it works as before.",
           "**On Linux with several monitors, each capture shows on its own** (#30). With bspwm and other tiling window managers, the selection for the second monitor came up on top of the first one."
         ]
