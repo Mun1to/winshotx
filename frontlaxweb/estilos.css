@@ -117,7 +117,7 @@
 }
 :lang(ru) { --letra-mano: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
 /* En chino los titulares y las frases cortas se parten por la puntuación, no a mitad de una palabra. */
-:lang(zh) :is(h1, h2, h3, .bajada, .fan p, .btn) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(zh) :is(h1, h2, h3, .bajada, .entradilla, .fan p, .pie-lema p, .btn) { word-break: keep-all; overflow-wrap: anywhere; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* [hidden] tiene que ganar a los display de las reglas de abajo */
@@ -392,8 +392,8 @@ h1 { font-size: clamp(40px, 5.2vw, 86px); line-height: 1.03; letter-spacing: -0.
 /* El azul, siempre en su renglón: a mitad de línea, el corte de color caía donde le tocaba. */
 h1 em { font-style: normal; color: var(--azul); }
 .portada h1 em { display: block; }
-/* El titular ruso es más largo: un punto más pequeño, para que la nota de los 114 ms quepa a su lado. */
-@media (min-width: 1100px) { :lang(ru) .portada h1 { font-size: clamp(40px, 4.4vw, 74px); } }
+/* En el móvil, a la medida del renglón: con 40 px fijos, a 360 «Recorta la pantalla» se partía. */
+@media (max-width: 520px) { .portada h1 { font-size: min(10.2vw, 48px); } :lang(ru) .portada h1 { font-size: min(9.2vw, 44px); } }
 h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 720; }
 .entradilla { color: var(--suave); max-width: 62ch; font-size: clamp(18px, 1.25vw, 21px); margin-top: 16px; }
 /* Las secciones de la portada. Lo que esta fuera de la pantalla no se pinta hasta que llega:
@@ -435,17 +435,17 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
 
 /* ---------- las otras formas de tenerla: Linux, portable, winget y el instalador ----------
    Un botón que las nombra y, al pulsarlo, la lista entera por encima de la demo: la página no se mueve.
-   Va callado, sin caja, para que el de descargar sea el único que se ve de lejos; y con el color del
-   fondo por detrás, que tapa la línea de la cruceta: si no, la línea tachaba las palabras. */
-.formas { position: relative; justify-self: center; width: fit-content; margin: clamp(8px, 1.4vh, 16px) auto 0; }
+   Va en gris, para que el de descargar sea el único que se ve de lejos; y opaco, que tapa la línea de la
+   cruceta: si no, la línea tachaba las palabras. */
+.formas { position: relative; justify-self: center; width: fit-content; margin: clamp(14px, 2vh, 20px) auto 0; }
 .formas > summary {
   display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 18px; border-radius: 11px;
   list-style: none; cursor: pointer; user-select: none; white-space: nowrap;
-  background: color-mix(in srgb, var(--azul) 5%, var(--fondo)); font: 600 17px/1 var(--letra); color: var(--suave);
-  transition: background .18s, color .18s;
+  background: color-mix(in srgb, var(--texto) 8%, var(--fondo)); font: 600 17px/1 var(--letra); color: var(--texto);
+  transition: background .18s;
 }
 .formas > summary::-webkit-details-marker { display: none; }
-.formas > summary:hover, .formas[open]:not(.cerrando) > summary { background: color-mix(in srgb, var(--texto) 12%, var(--fondo)); color: var(--texto); }
+.formas > summary:hover, .formas[open]:not(.cerrando) > summary { background: color-mix(in srgb, var(--texto) 15%, var(--fondo)); }
 .formas > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
 .formas > summary svg { width: 18px; height: 18px; color: var(--suave); transition: rotate .18s; }
 .formas[open]:not(.cerrando) > summary svg { rotate: 180deg; }
@@ -459,8 +459,10 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
 .formas-panel li > * { display: grid; grid-template-columns: 7em 1fr; align-items: center; gap: 4px 14px; min-height: 52px; padding: 9px 14px; border-radius: 10px; color: var(--texto); }
 .formas-panel a:hover { background: var(--realce-medio); text-decoration: none; }
 .formas-panel a:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
-.formas-panel b { font-size: 17px; }
-.formas-panel span { font-size: 17px; line-height: 1.4; color: var(--suave); }
+.formas-panel b { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; }
+.formas-panel a b { color: var(--azul-claro); }
+.formas-panel b svg { width: 17px; height: 17px; }
+.formas-panel b + span { font-size: 17px; line-height: 1.4; color: var(--suave); }
 .formas-panel code { justify-self: start; font-size: 14.5px; }
 .formas-panel .copiable { margin-left: -6px; }
 @media (max-width: 420px) { .formas-panel li > * { grid-template-columns: 1fr; } }
@@ -481,7 +483,7 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
   .portada .tienda { grid-column: 1; margin-top: 12px; }
   .portada .tienda img { height: 50px; }
   .portada > .env > .formas { position: static; grid-column: 2; justify-self: stretch; width: auto; margin: 12px 0 0; }
-  .formas > summary { width: 100%; height: 50px; justify-content: space-between; padding: 0 10px 0 14px; border-radius: 6px; background: var(--realce-medio); font-size: 15px; line-height: 1.2; color: var(--texto); white-space: normal; text-align: left; }
+  .formas > summary { width: 100%; height: 50px; justify-content: space-between; padding: 0 10px 0 14px; border-radius: 6px; background: var(--realce-medio); font-size: 15px; line-height: 1.2; color: var(--texto); white-space: normal; text-wrap: balance; text-align: left; }
   .formas > summary svg { flex: none; }
   .formas-panel { top: auto; left: 0; width: 100%; margin: 8px 0 0; }
 }
@@ -573,7 +575,8 @@ a.tienda:focus-visible, .tienda a:focus-visible { outline: 2px solid var(--azul)
   .demo-cabeza { grid-template-columns: auto 1fr; align-items: center; gap: 32px; margin-bottom: 14px; }
   .demo-cabeza .pista-demo { justify-self: end; text-align: right; text-wrap: balance; min-height: 0; }
 }
-.pista-demo { color: var(--suave); font-size: 17px; min-height: 1.6em; }
+.pista-demo { color: var(--suave); font-size: 17px; min-height: 1.6em; transition: opacity .5s; }
+.pista-demo.espera { opacity: 0; }
 .pista-demo b { color: var(--texto); }
 .pista-demo kbd {
   font: 600 13px/1 var(--letra); padding: 3px 7px; border-radius: 6px;
@@ -1769,6 +1772,10 @@ html.quieto .mesa .captura { background-position-x: calc(-368 * var(--p)); }
   .pie-abajo a, html.quieto .pie-abajo .valvula.con-mov { display: inline-flex; align-items: center; min-height: 44px; }
   .pie-abajo .valvula.con-mov, html.quieto .pie-abajo .valvula.sin-mov { display: none; }
   .pie-legal { gap: 0 22px; }
+  /* En ruso todo es más largo: los dos botones y lo legal, cada cosa en su fila y ninguna suelta debajo. */
+  :lang(ru) .pie-lema .btn { padding-inline: 13px; gap: 7px; font-size: 15px; }
+  :lang(ru) .pie-legal { gap: 0 11px; }
+  :lang(ru) .pie-legal > * { font-size: 14px; letter-spacing: -.01em; }
 }
 
 

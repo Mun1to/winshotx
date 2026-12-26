@@ -111,10 +111,10 @@ const conMedida = (clave, r) => frase(clave).replace("{m}", `${Math.round(r.w)} 
    foto: el recorte de la guía que sale de serie en el editor y el botón al que va el puntero. */
 /* escritorio:desde */
 const ESCRITORIO = {
-  es: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":343,"w":557,"h":266},"boton":{"x":462,"y":532,"w":251,"h":54}},
-  en: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":343,"w":557,"h":266},"boton":{"x":462,"y":532,"w":240,"h":54}},
-  zh: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":311,"w":557,"h":266},"boton":{"x":462,"y":500,"w":187,"h":54}},
-  ru: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":343,"w":557,"h":294},"boton":{"x":462,"y":560,"w":232,"h":54}},
+  es: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":435,"w":557,"h":266},"boton":{"x":462,"y":624,"w":251,"h":54}},
+  en: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":435,"w":557,"h":266},"boton":{"x":462,"y":624,"w":240,"h":54}},
+  zh: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":403,"w":557,"h":266},"boton":{"x":462,"y":592,"w":187,"h":54}},
+  ru: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":435,"w":557,"h":294},"boton":{"x":462,"y":652,"w":232,"h":54}},
 }[idioma];
 /* escritorio:hasta */
 
@@ -122,6 +122,16 @@ const $ = (id) => document.getElementById(id);
 // En los ajustes de la demo, el idioma puesto es el de la página.
 document.querySelectorAll("#p-set [data-idioma]").forEach((b) => b.classList.toggle("viva", b.dataset.idioma === idioma));
 const pista = $("pista-demo");
+// Al abrir la página, la frase espera a que la demo se vea casi entera: arriba, con el titular y los
+// botones, era una cosa más que leer.
+if (matchMedia("(min-width: 1100px)").matches && "IntersectionObserver" in window) {
+  const ventana = document.querySelector(".pantalla-demo");
+  const enseñar = () => { pista.classList.remove("espera"); mira.disconnect(); };
+  const mira = new IntersectionObserver(([e]) => { if (e.isIntersecting) enseñar(); }, { threshold: 0.6 });
+  pista.classList.add("espera");
+  mira.observe(ventana);
+  ventana.addEventListener("pointerdown", enseñar, { once: true });
+}
 const avisoEl = $("aviso");
 let avisoReloj = 0;
 function aviso(texto) {
