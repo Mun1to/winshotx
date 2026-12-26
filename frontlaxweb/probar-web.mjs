@@ -1,7 +1,10 @@
 // Mira la web como la vería alguien, sin abrir nada en el escritorio: Chromium sin ventana.
 //
-//   node frontlaxweb/probar-web.mjs                      fotos de la portada en claro y oscuro
-//   node frontlaxweb/probar-web.mjs novedades/ docs/     otras páginas (la portada siempre va)
+//   node frontlaxweb/probar-web.mjs                      todo, en los cuatro idiomas (seis partes a la vez)
+//   node frontlaxweb/probar-web.mjs novedades/ docs/     fotos y repaso de otras páginas (la portada siempre va)
+//   node frontlaxweb/probar-web.mjs --solo=cabe,flechas  solo esas partes: cabe, flechas, comparativa, fotos,
+//                                                        barra, menu, demo, movil, copiar, idiomas, desplegables
+//   node frontlaxweb/probar-web.mjs --idiomas=zh,ru      solo esos idiomas
 //   node frontlaxweb/probar-web.mjs --entera             la página completa, no solo lo de arriba
 //   node frontlaxweb/probar-web.mjs --cruceta            además, mide la cruceta de la portada
 //
@@ -30,14 +33,49 @@
 
 import { chromium, devices } from "playwright";
 import { mkdirSync } from "node:fs";
-import { join, resolve, dirname } from "node:path";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { spawn } from "node:child_process";
+import { extname, join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { IDIOMAS, SITIO, rutaDe } from "./idiomas.mjs";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const entera = args.includes("--entera");
 const medirCruceta = args.includes("--cruceta");
 const paginas = ["", ...args.filter((a) => !a.startsWith("--"))];
+const lista = (que) => args.find((a) => a.startsWith(`--${que}=`))?.slice(que.length + 3).split(",");
+const solo = lista("solo");
+const toca = (parte) => !solo || solo.includes(parte);
+// La portada en cada idioma (o en los que se pidan: --idiomas=zh,ru).
+const pedidos = IDIOMAS.filter((i) => (lista("idiomas") ?? IDIOMAS.map((x) => x.id)).includes(i.id));
+const portadas = pedidos.map((i) => rutaDe(SITIO[0], i.id));
+
+// Sin --solo, todo: cada parte en su proceso, seis a la vez, que en fila son varios minutos. La cruceta
+// y el scroll (--cruceta) se miden al final y solos, para que nadie les quite la máquina.
+if (!solo) {
+  const ids = pedidos.map((i) => i.id);
+  const partes = [
+    // Las que más tardan, las primeras.
+    ["idiomas"], ...ids.map((L) => ["flechas", L]), ...ids.map((L) => ["cabe", L]), ["menu"], ["desplegables"],
+    ...ids.map((L) => ["comparativa", L]), ["fotos"], ["barra"], ["demo"], ["movil"], ["copiar"],
+  ];
+  const correr = ([parte, L], extra = []) => new Promise((ok) => {
+    const hijo = spawn(process.execPath, [fileURLToPath(import.meta.url), `--solo=${parte}`, `--idiomas=${L ?? ids.join()}`,
+      ...args.filter((a) => a !== "--cruceta" && !a.startsWith("--idiomas=")), ...extra], { stdio: ["ignore", "pipe", "pipe"] });
+    let salida = "";
+    hijo.stdout.on("data", (d) => (salida += d));
+    hijo.stderr.on("data", (d) => (salida += d));
+    hijo.on("exit", (codigo) => { console.log(`\n== ${parte}${L ? ` (${L})` : ""}${codigo ? "  CON FALLOS" : ""}\n${salida.trim()}`); ok(codigo ? 1 : 0); });
+  });
+  const cola = [...partes];
+  let mal = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (cola.length) mal += await correr(cola.shift()); }));
+  if (medirCruceta) mal += await correr(["cruceta"], ["--cruceta"]);
+  console.log(mal ? `\n${mal} partes con algo que mirar` : "\nTodo en orden, en todas las partes");
+  process.exit(mal ? 1 : 0);
+}
 
 const destino = resolve(aqui, "..", ".fotos-web");
 mkdirSync(destino, { recursive: true });
@@ -95,7 +133,7 @@ function repasoMovil() {
 const navegador = await chromium.launch();
 let fallos = 0;
 
-for (const ruta of paginas) {
+for (const ruta of toca("fotos") ? paginas : []) {
   for (const tema of ["dark", "light"]) {
     for (const tam of TAMANOS) {
       const ctx = await navegador.newContext({ ...tam.contexto, colorScheme: tema });
@@ -141,7 +179,7 @@ for (const ruta of paginas) {
 
 // La barra de arriba se compacta al bajar (como la de cattory.co/es): más estrecha y más
 // baja pasados 40 px, sin mover la página, y con «?motion=off» se queda como está.
-for (const ruta of paginas) {
+for (const ruta of toca("barra") ? paginas : []) {
   const mirar = async (extra) => {
     const ctx = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
@@ -179,7 +217,7 @@ for (const ruta of paginas) {
 // Escape (devolviendo el foco a «Menú») y tocar fuera la recogen, sin mover la página. Arriba
 // del todo y con la barra ya compacta, a 390 y a 360. Se toca con el dedo en sus coordenadas:
 // `locator.tap()` «trae a la vista» la barra pegada arriba y eso sube la página (408 px).
-for (const ruta of paginas) {
+for (const ruta of toca("menu") ? [...new Set([...paginas, ...portadas])] : []) {
   for (const [ancho, bajada] of [[390, 0], [390, 900], [360, 900]]) {
     const ctx = await navegador.newContext({ viewport: { width: ancho, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
@@ -254,7 +292,7 @@ for (const ruta of paginas) {
 // el dedo: la fila se desliza de lado sin mover la página ni sacar nada por el borde, y tocar
 // la última (después de deslizar) enseña la suya. Y a 390 sin JavaScript, que cambia igual.
 const ALTO_DE_ANTES = 1998;
-for (const ruta of ["", "en/"]) {
+for (const ruta of toca("comparativa") ? portadas : []) {
   const visibles = (page) => page.evaluate(() =>
     [...document.querySelectorAll(".frente")].filter((p) => getComputedStyle(p).display !== "none").map((p) => p.id.replace("frente-", "")));
   const marcada = (page) => page.evaluate(() => document.querySelector(".rivales :checked")?.value);
@@ -384,8 +422,8 @@ for (const ruta of ["", "en/"]) {
 // ni botón; y la cruceta que pasa por detrás se corta antes de tocarla (se hacen dos fotos,
 // con la línea cruzando y sin ella, y ningún píxel cambiado puede caer a menos de 2 px del
 // trazo). Munito mandó dos veces la de los disquetes rota, 14-nov.
-for (const ruta of ["", "en/"]) {
-  for (const ancho of [1180, 1440, 1920, 2560]) {
+for (const ruta of toca("flechas") ? portadas : []) {
+  for (const ancho of [1180, 1280, 1536, 1920, 2560]) {
     for (const tema of ["dark", "light"]) {
       const ctx = await navegador.newContext({ viewport: { width: ancho, height: 1000 }, colorScheme: tema });
       const page = await ctx.newPage();
@@ -403,7 +441,7 @@ for (const ruta of ["", "en/"]) {
           r.selectNodeContents(n);
           cajas.push(...[...r.getClientRects()].filter((c) => c.width && c.height));
         }
-        cajas.push(...[...env.querySelectorAll(".btn")].map((b) => b.getBoundingClientRect()));
+        cajas.push(...[...env.querySelectorAll(".btn, .tienda img, .formas > summary")].map((b) => b.getBoundingClientRect()).filter((c) => c.width));
         const letra = (el, alFinal) => {
           const textos = [];
           const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -422,7 +460,8 @@ for (const ruta of ["", "en/"]) {
           // M ini C c1 c2 fin M p1 L punta L p2
           const [, , , , c2x, c2y, fx, fy, p1x, p1y, px, py, p2x, p2y] = num;
           const alFinal = nota.dataset.punta === "final";
-          const t = letra(document.querySelector(nota.dataset.flecha), alFinal);
+          const senalado = document.querySelector(nota.dataset.flecha);
+          const t = nota.dataset.punta === "caja" ? senalado.getBoundingClientRect() : letra(senalado, alFinal);
           const punta = { x: fx + base.left, y: fy + base.top };
           const hueco = alFinal ? punta.x - t.right : t.left - punta.x;
           const unida = num.length === 14 && Math.hypot(px - fx, py - fy) < 0.01;
@@ -511,7 +550,7 @@ for (const ruta of ["", "en/"]) {
 // la página a media demo (85-95 %), se arrastra una selección, se mueve la captura anclada y
 // se escribe en el editor, y se mira que cada cosa caiga donde está el ratón. Se repite con
 // la demo a su tamaño, para comparar. Con «?motion=off» no se encoge.
-{
+if (toca("demo")) {
   const probarDemo = async (cuanto, extra = "") => {
     const ctx = await navegador.newContext({ viewport: { width: 1440, height: 1300 } });
     const page = await ctx.newPage();
@@ -584,7 +623,7 @@ for (const ruta of ["", "en/"]) {
 // quieta y sin poder tocarse), dentro se recorta con el dedo, y Escape y Atrás la cierran sin
 // salir de la página ni moverla. El dedo se para antes de soltar: si suelta en marcha,
 // Chromium lo toma por un lanzamiento y se come el toque siguiente (pasa en una página vacía).
-for (const ruta of ["", "en/"]) {
+for (const ruta of toca("movil") ? portadas : []) {
   const ctx = await navegador.newContext(devices["iPhone 13"]);
   const page = await ctx.newPage();
   const errores = [];
@@ -659,7 +698,7 @@ for (const ruta of ["", "en/"]) {
 
 // Las órdenes de la terminal (winget, PowerShell) se copian con un clic: cada una se pulsa
 // con el ratón y con Intro, y se mira lo que llega al portapapeles y que salga su aviso.
-for (const ruta of paginas) {
+for (const ruta of toca("copiar") ? [...new Set([...paginas, "docs/", "soporte/"])] : []) {
   const ctx = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
   const page = await ctx.newPage();
@@ -696,6 +735,183 @@ for (const ruta of paginas) {
   }
   console.log(`${(ruta || "portada").padEnd(12)} órdenes que se copian con un clic: ${total - rotas.size} de ${total}${malas.length ? `  MAL: ${malas.join(" | ")}` : ""}`);
   if (malas.length) fallos++;
+  await ctx.close();
+}
+
+// Nada cortado, en ninguna página ni idioma: la página no se sale por un lado; en la barra no se pisa ni se
+// sale nada; ningún botón, enlace del pie ni rótulo del menú va en dos renglones; y ninguna palabra asoma
+// de su caja (las rusas son largas).
+if (toca("cabe")) for (const { id: L } of pedidos) {
+  const quejas = [];
+  let miradas = 0;
+  for (const ancho of [1920, 1536, 1280, 1024, 768, 390, 360]) {
+    const ctx = await navegador.newContext({ viewport: { width: ancho, height: 900 }, isMobile: ancho < 700, hasTouch: ancho < 700, deviceScaleFactor: 1 });
+    await ctx.route(/^https?:/, (r) => r.abort());
+    const page = await ctx.newPage();
+    for (const p of SITIO) {
+      await page.goto(url(rutaDe(p, L), "?motion=off"), { waitUntil: "load" });
+      miradas++;
+      const mal = await page.evaluate(() => {
+        const mal = [];
+        const nombre = (el) => (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 34);
+        const seVe = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("details:not([open]) > :not(summary)"); };
+        const vw = document.documentElement.clientWidth;
+        if (document.documentElement.scrollWidth > vw + 1) mal.push(`se sale ${document.documentElement.scrollWidth - vw} px`);
+        const renglones = (el) => { const r = document.createRange(); r.selectNodeContents(el); const f = [...r.getClientRects()].filter((c) => c.width > 1 && c.height > 5).sort((a, b) => a.top - b.top); let n = 0, fondo = -1e9; for (const c of f) if (c.top > fondo - 3) { n++; fondo = c.bottom; } else fondo = Math.max(fondo, c.bottom); return n; };
+        for (const el of document.querySelectorAll(".btn, .barra a, .barra summary, .pie-arriba a, .pie-titulo, .pie-abajo a, .pie-abajo button, .formas > summary, .pestana")) {
+          if (seVe(el) && renglones(el) > 1) mal.push(`en dos renglones «${nombre(el)}»`);
+        }
+        const pildora = document.querySelector(".barra-dentro").getBoundingClientRect();
+        const piezas = [...document.querySelectorAll(".barra .logo-nombre, .barra .enlaces a, .barra .acciones > *, .barra .menu > summary, .barra .idiomas > summary")].filter(seVe).map((el) => [el, el.getBoundingClientRect()]);
+        for (const [el, r] of piezas) if (r.left < pildora.left - 0.5 || r.right > pildora.right + 0.5) mal.push(`fuera de la barra «${nombre(el)}»`);
+        for (const [i, [a, ra]] of piezas.entries()) for (const [b, rb] of piezas.slice(i + 1)) {
+          if (!a.contains(b) && !b.contains(a) && ra.left < rb.right - 0.5 && rb.left < ra.right - 0.5 && ra.top < rb.bottom && rb.top < ra.bottom) mal.push(`se pisan en la barra «${nombre(a)}» y «${nombre(b)}»`);
+        }
+        // Una palabra más ancha que su caja.
+        for (const el of document.querySelectorAll("h1, h2, h3, h4, p, li, td, th, dt, dd, figcaption, label, summary, .pie-grupo a")) {
+          if (!seVe(el) || el.closest(".fan, #demo, .garabatos, pre, .tabla, .rivales")) continue;
+          if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth && getComputedStyle(el).display !== "inline") mal.push(`asoma de su caja «${nombre(el)}»`);
+        }
+        const roto = [...document.images].filter((i) => i.complete && !i.naturalWidth && i.src.startsWith("file:")).map((i) => i.getAttribute("src"));
+        if (roto.length) mal.push(`foto rota ${roto.join()}`);
+        return [...new Set(mal)];
+      });
+      if (mal.length) quejas.push(`${rutaDe(p, L) || "portada"} a ${ancho}: ${mal.slice(0, 5).join("; ")}`);
+    }
+    await ctx.close();
+  }
+  console.log(`${L}  ${miradas} vistas (${SITIO.length} páginas a 7 anchos): ${quejas.length ? `${quejas.length} CON ALGO CORTADO\n   ${quejas.join("\n   ")}` : "nada cortado, nada en dos renglones, nada pisado"}`);
+  if (quejas.length) fallos++;
+}
+
+// El selector de idioma, usado de verdad: con el ratón, con el teclado y con el dedo, desde cada idioma a los
+// otros tres, en cuatro páginas. Tiene que llegar a la MISMA página en el otro idioma, conservar lo que
+// hubiera tras el «#» y enseñar marcado el que está puesto. Servido, porque en file:// una carpeta no
+// abre su index.html.
+if (toca("idiomas")) {
+  const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
+  const servidor = createServer(async (req, res) => {
+    let ruta = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (ruta.endsWith("/")) ruta += "index.html";
+    try { const cuerpo = await readFile(join(aqui, ruta)); res.writeHead(200, { "Content-Type": TIPOS[extname(ruta)] ?? "application/octet-stream" }); res.end(cuerpo); } catch { res.writeHead(404).end("no está"); }
+  });
+  await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
+  const web = `http://127.0.0.1:${servidor.address().port}/`;
+  const cuales = ["", "docs/", "novedades/", "grabar-pantalla/"].map((r) => SITIO.find((p) => rutaDe(p, "es") === r));
+  if (cuales.some((p) => !p)) throw new Error("alguna de las páginas de la prueba ya no existe");
+  for (const como of ["ratón", "teclado", "dedo"]) {
+    const ctx = await navegador.newContext(como === "dedo"
+      ? { viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+      : { viewport: { width: 1440, height: 900 } });
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+    const page = await ctx.newPage();
+    const errores = [];
+    page.on("pageerror", (e) => errores.push(String(e)));
+    const malas = [];
+    let bien = 0;
+    for (const p of cuales) for (const de of IDIOMAS) for (const a of IDIOMAS) {
+      if (de.id === a.id) continue;
+      const donde = `${rutaDe(p, de.id) || "portada"} → ${a.id}`;
+      const ancla = rutaDe(p, "es") === "docs/" ? "#ajustes" : "";
+      await page.goto(web + rutaDe(p, de.id) + ancla, { waitUntil: "load" });
+      const boton = page.locator(".idiomas > summary");
+      const enlace = page.locator(`.idiomas-panel a[hreflang="${a.lang}"]`);
+      const tocar = async (pieza) => { const b = await pieza.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+      if (como === "ratón") await boton.click();
+      else if (como === "dedo") await tocar(boton);
+      else { await boton.focus(); await page.keyboard.press("Enter"); }
+      await page.waitForTimeout(como === "dedo" ? 650 : 250);
+      const v = await page.evaluate(() => {
+        const enlaces = [...document.querySelectorAll(".idiomas-panel a")];
+        const r = enlaces.map((e) => e.getBoundingClientRect());
+        return {
+          abierto: document.querySelector(".idiomas").open, nombres: enlaces.map((e) => e.textContent.trim()).join(),
+          marcado: enlaces.filter((e) => e.getAttribute("aria-current") === "true").map((e) => e.lang).join(), boton: document.querySelector(".idiomas > summary span").textContent,
+          dentro: r.every((b) => b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight), alto: Math.min(...r.map((b) => b.height)),
+        };
+      });
+      const nombres = IDIOMAS.map((i) => i.nombre).join();
+      if (!v.abierto || v.nombres !== nombres || v.marcado !== de.lang || v.boton !== de.nombre || !v.dentro || v.alto < (como === "dedo" ? 44 : 40)) {
+        malas.push(`${donde}: ${JSON.stringify(v)}`);
+        continue;
+      }
+      const llega = page.waitForURL((u) => u.pathname === `/${rutaDe(p, a.id)}`, { timeout: 5000 }).then(() => true, () => false);
+      if (como === "ratón") await enlace.click();
+      else if (como === "dedo") await tocar(enlace);
+      else {
+        for (let i = 0; i < 8 && !(await enlace.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Enter");
+      }
+      const ok = await llega;
+      await page.waitForLoadState("load");
+      const lang = await page.evaluate(() => document.documentElement.lang);
+      if (!ok || lang !== a.lang || new URL(page.url()).hash !== ancla) malas.push(`${donde}: acabó en ${page.url().replace(web, "/")} (${lang})`);
+      else bien++;
+    }
+    console.log(`el selector con ${como}: ${bien} de ${bien + malas.length} cambios llegan a la misma página en el otro idioma${malas.length ? `  MAL:\n   ${malas.slice(0, 8).join("\n   ")}` : ""}${errores.length ? `  ERRORES: ${[...new Set(errores)].join(" | ")}` : ""}`);
+    if (malas.length || errores.length) fallos++;
+    await ctx.close();
+  }
+  servidor.close();
+}
+
+// Los otros dos desplegables: «Linux, portable y winget» en la portada, y los grupos del pie en el móvil.
+// Se abren y se cierran con lo que tenga a mano cada uno, caben en la pantalla y no mueven la página.
+if (toca("desplegables")) for (const ruta of portadas) for (const ancho of [1440, 768, 390, 360]) {
+  const movil = ancho < 700;
+  const ctx = await navegador.newContext({ viewport: { width: ancho, height: 860 }, isMobile: movil, hasTouch: movil, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errores = [];
+  page.on("pageerror", (e) => errores.push(String(e)));
+  await page.goto(url(ruta), { waitUntil: "load" });
+  await page.waitForTimeout(300);
+  const mal = [];
+  const pulsar = async (pieza) => { if (!movil) return pieza.click(); const b = await pieza.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+  const medir = () => page.evaluate(() => {
+    const c = document.querySelector(".formas"), p = c.querySelector(".formas-panel").getBoundingClientRect();
+    return { abierto: c.open, y: scrollY, demo: Math.round(document.querySelector("#demo").getBoundingClientRect().top), dentro: p.left >= 0 && p.right <= innerWidth, bajo: Math.min(...[...c.querySelectorAll("li > *")].map((l) => l.getBoundingClientRect().height)), foco: document.activeElement === c.querySelector("summary") };
+  });
+  const antes = await medir();
+  const boton = page.locator(".formas > summary");
+  await pulsar(boton);
+  await page.waitForTimeout(400);
+  const abierto = await medir();
+  if (!abierto.abierto || !abierto.dentro || abierto.bajo < 44 || abierto.y !== antes.y || abierto.demo !== antes.demo) mal.push(`al abrir «Linux, portable y winget»: ${JSON.stringify(abierto)}`);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  const tras = await medir();
+  if (tras.abierto || !tras.foco) mal.push("Escape no lo cierra o pierde el foco");
+  await pulsar(boton);
+  await page.waitForTimeout(300);
+  if (movil) await page.touchscreen.tap(12, 300); else await page.mouse.click(12, 300);
+  await page.waitForTimeout(300);
+  if ((await medir()).abierto) mal.push("pulsar fuera no lo cierra");
+  // El pie.
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, document.body.scrollHeight); });
+  await page.waitForTimeout(400);
+  const enlaces = () => page.evaluate(() => [...document.querySelectorAll(".pie-grupos a")].filter((a) => { const r = a.getBoundingClientRect(); const c = a.closest(".pie-cajon")?.getBoundingClientRect(); return r.height > 0 && getComputedStyle(a).visibility === "visible" && (!c || r.bottom <= c.bottom + 1); }).length);
+  const todos = await page.locator(".pie-grupos a").count();
+  if (!movil) { if ((await enlaces()) !== todos) mal.push(`en el pie se ven ${await enlaces()} enlaces de ${todos}`); }
+  else {
+    if (await enlaces()) mal.push("los grupos del pie no salen plegados");
+    const botones = page.locator(".pie-titulo button");
+    for (let i = 0; i < await botones.count(); i++) {
+      const b = botones.nth(i);
+      await b.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 300));
+      await pulsar(b);
+      await page.waitForTimeout(450);
+      const suyos = await b.evaluate((e) => e.closest(".pie-grupo").querySelectorAll("a").length);
+      if ((await b.getAttribute("aria-expanded")) !== "true" || (await enlaces()) < suyos) mal.push(`el grupo ${i + 1} del pie no se abre`);
+      await pulsar(b);
+      await page.waitForTimeout(450);
+      if ((await b.getAttribute("aria-expanded")) !== "false") mal.push(`el grupo ${i + 1} del pie no se cierra`);
+    }
+  }
+  const pie = await page.evaluate(() => { scrollTo(0, document.body.scrollHeight); return document.documentElement.scrollHeight - Math.round(document.querySelector("footer.pie").getBoundingClientRect().bottom + scrollY); });
+  if (pie > 1) mal.push(`queda un hueco de ${pie} px debajo del pie`);
+  if (errores.length) mal.push(...errores);
+  console.log(`${(ruta || "es/").padEnd(4)} a ${ancho}: ${mal.length ? `MAL: ${mal.join("; ")}` : `«Linux, portable y winget» se abre, cabe y se cierra; el pie, con sus ${todos} enlaces${movil ? " plegados por grupos" : " a la vista"}`}`);
+  if (mal.length) fallos++;
   await ctx.close();
 }
 
@@ -870,5 +1086,6 @@ if (medirCruceta) {
 }
 
 await navegador.close();
-console.log(fallos ? `\n${fallos} con algo que mirar. Fotos en ${destino}` : `\nTodo en orden. Fotos en ${destino}`);
+const fotos = toca("fotos") ? ` Fotos en ${destino}` : "";
+console.log(fallos ? `\n${fallos} con algo que mirar.${fotos}` : `Todo en orden.${fotos}`);
 process.exit(fallos ? 1 : 0);
