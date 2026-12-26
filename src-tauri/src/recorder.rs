@@ -1257,6 +1257,7 @@ pub(crate) fn peticion_por_defecto(session: &SessionData) -> crate::exporter::Ex
         session_id: session.id.clone(),
         format: if session.format == "gif" { "gif" } else { "mp4" }.into(),
         engine: "native".into(),
+        limite_mb: None,
         from: 0,
         to: session.frames.len().saturating_sub(1),
         desde_ms: None,
