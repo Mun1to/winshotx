@@ -299,6 +299,8 @@ export interface ExportRequest extends Edicion {
   fps: number;
   /** 0..100; en GIF controla dithering y colores, en MP4 el bitrate. */
   quality: number;
+  /** Límite del MP4 completo, en MB decimales. Sin él se usa la calidad manual. */
+  limiteMb?: number;
   audio: boolean;
   loop: boolean;
   /** Píxeles de aire alrededor de la captura. 0 es sin marco. */
@@ -363,7 +365,7 @@ export interface ExportResult {
 }
 
 export interface ExportProgress {
-  stage: "reading" | "palette" | "encoding" | "writing" | "done";
+  stage: "reading" | "palette" | "encoding" | "compressing" | "writing" | "done";
   done: number;
   total: number;
   /** De qué sesión es: con dos editores abiertos, cada uno atiende solo al suyo. */

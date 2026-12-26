@@ -656,6 +656,11 @@ export const RU: Record<string, string> = {
   // S39 (el editor de la 0.5): los grupos del panel y la barra de arriba
   "Clics y teclas": "Щелчки и клавиши",
   Cámara: "Камера",
+  "Limitar a {n} MB": "Ограничить до {n} МБ",
+  "Ajusta la calidad y la resolución si hace falta.": "При необходимости меняет качество и разрешение.",
+  "Tamaño máximo del archivo": "Максимальный размер файла",
+  "Comprimiendo de nuevo para ajustar el tamaño…": "Повторное сжатие до нужного размера…",
+  "El vídeo no cabe en el límite. Recorta el vídeo o aumenta el límite de tamaño.": "Видео слишком большое. Обрежьте его или увеличьте ограничение размера файла.",
   "Calidad y tamaño": "Качество и размер",
   Estilos: "Стили",
   "Con sonido": "Со звуком",
