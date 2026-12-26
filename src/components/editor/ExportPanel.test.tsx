@@ -142,7 +142,16 @@ describe("elegir el formato", () => {
 });
 
 describe("MP4 con límite de tamaño", () => {
-  const limite = () => screen.getByRole("switch", { name: /^Limitar a/ });
+  const limite = () => {
+    ir("Calidad y tamaño");
+    return screen.getByRole("switch", { name: /^Limitar a/ });
+  };
+
+  it("vive en «Calidad y tamaño»: fuera de ahí, una fila más saca la rueda del panel", () => {
+    pintar();
+    expect(screen.queryByRole("switch", { name: /^Limitar a/ })).toBeNull();
+    expect(limite()).toBeInTheDocument();
+  });
 
   it("se activa con un clic y Ctrl+C conserva el tramo, el audio y el límite de 20 MB", async () => {
     pintar({}, null, { desdeMs: 300, hastaMs: 1600 });
@@ -216,6 +225,7 @@ describe("MP4 con límite de tamaño", () => {
     aplicarIdioma("en");
     falla("export_media", "El vídeo no cabe en el límite. Recorta el vídeo o aumenta el límite de tamaño.");
     pintar();
+    ir("Quality and size");
     fireEvent.click(screen.getByRole("switch", { name: "Limit to 20 MB" }));
     fireEvent.keyDown(window, { key: "c", ctrlKey: true });
     expect(await screen.findByText(/Trim it or raise the file size limit/)).toBeInTheDocument();

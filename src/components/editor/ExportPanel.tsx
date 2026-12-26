@@ -659,16 +659,6 @@ export function ExportPanel({
                 (FORMATS.find((f) => f.id === format)?.para ?? ""),
             )}
           </p>
-          {format === "mp4" && !sinMp4 && (
-            <fieldset disabled={ocupado} className="mt-2">
-              <Toggle
-                label={t("Limitar a {n} MB", { n: limiteMb })}
-                hint={conLimite ? t("Ajusta la calidad y la resolución si hace falta.") : undefined}
-                checked={limitar}
-                onChange={setLimitar}
-              />
-            </fieldset>
-          )}
           {format === "mp4" && aviso && (
             <p className="mt-2 text-[13px] leading-snug text-aviso">
               {aviso.appimage ? (
@@ -925,6 +915,18 @@ export function ExportPanel({
         )}
 
         <Plegable titulo={t("Calidad y tamaño")} {...plegado("archivo")}>
+          {/* Aquí y no arriba, a la vista siempre: con la cámara puesta, una fila más saca la
+              rueda de la columna. El grupo recuerda si se dejó abierto. */}
+          {format === "mp4" && !sinMp4 && (
+            <fieldset disabled={ocupado}>
+              <Toggle
+                label={t("Limitar a {n} MB", { n: limiteMb })}
+                hint={conLimite ? t("Ajusta la calidad y la resolución si hace falta.") : undefined}
+                checked={limitar}
+                onChange={setLimitar}
+              />
+            </fieldset>
+          )}
           {conLimite ? (
             <NumberField
               label={t("Tamaño máximo del archivo")}
