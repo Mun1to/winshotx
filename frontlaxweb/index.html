@@ -61,7 +61,7 @@
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Screen capture",
   "operatingSystem": "Windows 10, Windows 11, Linux",
-  "softwareVersion": "0.6.6",
+  "softwareVersion": "0.6.7",
   "fileSize": "3.09 MB",
   "downloadUrl": "https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe",
   "installUrl": "https://github.com/Mun1to/winshotx/releases/latest",
@@ -710,7 +710,7 @@
     <!-- Las cinco pestañas de la 0.4.6, con sus mismas filas y sus mismos atajos de serie. -->
     <div class="marco" id="p-set" role="tabpanel" hidden>
       <header class="cab-set">
-        <span class="ver-set" data-en="Version 0.6.6">Versión 0.6.6</span>
+        <span class="ver-set" data-en="Version 0.6.7">Versión 0.6.7</span>
         <nav class="pes-set" role="tablist">
           <button class="viva" data-set="s-cap" data-en="Capture">Capturar</button>
           <button data-set="s-gra" data-en="Record">Grabar</button>
@@ -940,7 +940,7 @@
           <section class="tarjeta">
             <h3 data-en="About">Acerca de</h3>
             <div class="fila">
-              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.6</b></span><small>winshotx.com</small></span></span>
+              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.7</b></span><small>winshotx.com</small></span></span>
               <span class="botoncitos"><button data-en="The website">La web</button></span></div>
             <div class="fila">
               <span class="txt"><svg class="ico-fila"><use href="#i-coffee"/></svg><span><span data-en="Buy me a coffee">Invítame a un café</span><small>buymeacoffee.com/munito</small></span></span>
@@ -1092,6 +1092,11 @@
     <!-- novedades:desde (lo escribe generar-novedades.mjs a partir de versiones.json) -->
     <div class="novedades-portada">
       <article class="novedad">
+        <p class="cuando" data-en="Versions 0.6.6 to 0.6.7 · 26 December 2026">Versiones 0.6.6 a 0.6.7 · 26 de diciembre de 2026</p>
+        <h3><a href="novedades/#v0-6-7" data-en="MP4 files no bigger than you say">MP4 con el tamaño máximo que tú digas</a></h3>
+        <p data-html data-en="&lt;b&gt;A maximum size for your MP4s&lt;/b&gt; (#31). In &amp;quot;Quality and size&amp;quot;, turn on &amp;quot;Limit to 20 MB&amp;quot;, which is what Discord allows for free, or type another number: winshotx adjusts the quality and the resolution, and checks the file before saving it. A one-minute video with sound went from 36.8 MB to 17.6."><b>Un tamaño máximo para tus MP4</b> (#31). En «Calidad y tamaño», enciende «Limitar a 20 MB», que es lo que deja Discord gratis, o escribe otro número: winshotx ajusta la calidad y la resolución y comprueba el archivo antes de guardarlo. Un minuto con sonido pasó de 36,8 MB a 17,6.</p>
+      </article>
+      <article class="novedad">
         <p class="cuando" data-en="Versions 0.6.5 to 0.6.6 · 26 December 2026">Versiones 0.6.5 a 0.6.6 · 26 de diciembre de 2026</p>
         <h3><a href="novedades/#v0-6-6" data-en="No more black screens, and the last few seconds take far less space">Ninguna pantalla en negro y «Los últimos segundos» ocupa mucho menos</a></h3>
         <p data-html data-en="&lt;b&gt;A screen no longer goes black when you capture.&lt;/b&gt; With the magnifier on, closing a capture just as the mouse moved could leave that screen black on every capture after it, with no Escape, until winshotx was restarted. And if the capture screen stops responding for any other reason, it is now rebuilt on its own."><b>Una pantalla ya no se queda en negro al capturar.</b> Con la lupa encendida, cerrar una captura justo al mover el ratón podía dejar esa pantalla en negro en todas las capturas siguientes, sin Escape, hasta reiniciar winshotx. Y si la pantalla de captura deja de responder por cualquier otra cosa, ahora se rehace sola.</p>
@@ -1100,11 +1105,6 @@
         <p class="cuando" data-en="Versions 0.6.4 to 0.6.5 · 21 December 2026">Versiones 0.6.4 a 0.6.5 · 21 de diciembre de 2026</p>
         <h3><a href="novedades/#v0-6-5" data-en="Less memory at rest and shortcuts with any keyboard">Menos memoria en reposo y atajos con cualquier teclado</a></h3>
         <p data-html data-en="&lt;b&gt;winshotx uses far less memory at rest.&lt;/b&gt; A few seconds after a capture closes, the pages it keeps ready so the shortcut opens instantly switch to low-memory mode, and they wake up when you press the shortcut. With three screens, from about 232 MB to about 35 MB, and the shortcut is just as fast."><b>En reposo, winshotx gasta mucha menos memoria.</b> Unos segundos después de cerrar una captura, las páginas que tiene preparadas para que el atajo abra al instante pasan a modo de poca memoria, y se despiertan al pulsar el atajo. Con tres pantallas, de unos 232 MB a unos 35 MB, y el atajo tarda lo mismo.</p>
-      </article>
-      <article class="novedad">
-        <p class="cuando" data-en="Versions 0.6.3 to 0.6.4 · 18 December 2026">Versiones 0.6.3 a 0.6.4 · 18 de diciembre de 2026</p>
-        <h3><a href="novedades/#v0-6-4" data-en="In Russian, with Ctrl+C and more colours in the editor">En ruso, con Ctrl+C y más colores en el editor</a></h3>
-        <p data-html data-en="&lt;b&gt;winshotx speaks Russian&lt;/b&gt; (#25), from the settings to the editor. It turns on by itself if your Windows is in Russian, and with four languages, the one in the bottom bar of the settings is now a drop-down list."><b>winshotx habla ruso</b> (#25), de los ajustes al editor. Se pone solo si tu Windows está en ruso, y con cuatro idiomas, el de la barra de abajo de los ajustes es ahora una lista que se despliega.</p>
       </article>
     </div>
     <!-- novedades:hasta -->

@@ -1,6 +1,27 @@
 {
   "versiones": [
     {
+      "version": "0.6.7",
+      "desde": "0.6.6",
+      "fecha": "2026-12-26",
+      "es": {
+        "titulo": "MP4 con el tamaño máximo que tú digas",
+        "puntos": [
+          "**Un tamaño máximo para tus MP4** (#31). En «Calidad y tamaño», enciende «Limitar a 20 MB», que es lo que deja Discord gratis, o escribe otro número: winshotx ajusta la calidad y la resolución y comprueba el archivo antes de guardarlo. Un minuto con sonido pasó de 36,8 MB a 17,6.",
+          "**winshotx ya no se queda con el teclado al arrancar.** Al encender el ordenador, su ventana de ajustes escondida podía coger las teclas del programa que estabas usando.",
+          "**El menú de la bandeja sale a su tamaño.** Con dos pantallas a distinto tamaño de letra, a veces salía con un hueco vacío debajo. Lo mismo con la miniatura de la esquina."
+        ]
+      },
+      "en": {
+        "titulo": "MP4 files no bigger than you say",
+        "puntos": [
+          "**A maximum size for your MP4s** (#31). In \"Quality and size\", turn on \"Limit to 20 MB\", which is what Discord allows for free, or type another number: winshotx adjusts the quality and the resolution, and checks the file before saving it. A one-minute video with sound went from 36.8 MB to 17.6.",
+          "**winshotx no longer takes the keyboard when it starts.** When you turned the computer on, its hidden settings window could take the keys from the app you were using.",
+          "**The tray menu comes out at the right size.** With two screens at different scales, it sometimes had an empty gap at the bottom. The same goes for the thumbnail in the corner."
+        ]
+      }
+    },
+    {
       "version": "0.6.6",
       "desde": "0.6.5",
       "fecha": "2026-12-26",
