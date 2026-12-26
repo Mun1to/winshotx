@@ -131,6 +131,20 @@ for (const { t: nombre, h } of enlaces) {
     }
   }
 
+  // La corta lleva tambien el peso del instalador, y se quedo en 2,5 MB hasta la 0.6.6 porque
+  // aqui no se tocaba.
+  const corta = lista.find((c) => /m[aá]s breve|shorter/i.test(c.etiqueta));
+  if (corta && FICHA[clave].corta) {
+    const hoy = (await areas[corta.i].inputValue().catch(() => "")) || "";
+    if (hoy.trim() !== FICHA[clave].corta.trim()) {
+      await areas[corta.i].fill(FICHA[clave].corta);
+      console.log("  corta: puesta");
+      tocado = true;
+    } else {
+      console.log("  corta: ya es la de ficha.json");
+    }
+  }
+
   if (!tocado) continue;
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
