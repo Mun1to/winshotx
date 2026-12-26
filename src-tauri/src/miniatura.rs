@@ -348,15 +348,30 @@ fn ventana(app: &AppHandle) -> Result<tauri::WebviewWindow> {
         // aparcados: asi su primera ensennada ya trae algo pintado. Escondida hasta el final,
         // la primera miniatura de la sesion hecha grabando salia como un recuadro blanco
         // (16-nov, dos veces; la misma grabando pero con la ventana ya ensennada antes salia
-        // bien). Fuera de las pantallas no sale en ningun video.
-        crate::platform::window_style::colocar_y_ensennar_hwnd(hwnd, APARCADA, APARCADA);
+        // bien). Fuera de las pantallas no sale en ningun video. Y junto a la pantalla donde
+        // va a salir, para que cargue ya con su escala (ver `aparcadero_junto_a`).
+        let (x, y) = pantalla_del_raton()
+            .and_then(|((izq, arr, der, aba), _)| {
+                let medio = ((izq + der) / 2, (arr + aba) / 2);
+                crate::windows_mgr::aparcadero_junto_a(medio, ANCHO_AL_APARCAR, ALTOS_AL_APARCAR)
+            })
+            .unwrap_or((APARCADA, APARCADA));
+        crate::platform::window_style::colocar_y_ensennar_hwnd(hwnd, x, y);
     }
     Ok(window)
 }
 
-/// Donde espera la ventana mientras carga su pagina: lejos de cualquier pantalla.
+/// Donde espera la ventana mientras carga su pagina si no se pueden leer las pantallas: lejos
+/// de cualquiera.
 #[cfg(windows)]
 const APARCADA: i32 = -20000;
+
+/// El sitio que se le guarda aparcada, en pixeles fisicos: de sobra para la ventana recien
+/// creada (800 x 600 logicos, hasta el 200 %).
+#[cfg(windows)]
+const ANCHO_AL_APARCAR: i32 = 1600;
+#[cfg(windows)]
+const ALTOS_AL_APARCAR: (i32, i32) = (80, 1200);
 
 /// Coloca la ventana para lo que haya en la pila, avisa a la página y la enseña. Con la
 /// pila vacía, la esconde.
@@ -406,6 +421,10 @@ fn ensennar(app: &AppHandle, segundos: u32) {
     let ensennada = hwnd != 0 && crate::platform::window_style::colocar_y_ensennar_hwnd(hwnd, x, y);
     #[cfg(not(windows))]
     let ensennada = false;
+    // Si venia de una pantalla a otra escala, Windows la acaba de reescalar al traerla y se
+    // queda un par de pixeles corta: se le repite su medida. Con la misma, no hace nada.
+    #[cfg(windows)]
+    let _ = window.set_size(PhysicalSize::new(ancho, alto));
     if !ensennada {
         let _ = window.set_position(PhysicalPosition::new(x, y));
         #[cfg(target_os = "linux")]

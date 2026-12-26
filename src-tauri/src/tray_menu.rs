@@ -260,8 +260,14 @@ fn esta_a_la_vista(app: &AppHandle) -> bool {
 
 /// Donde se aparca el menu mientras su pagina contesta: fuera de todas las pantallas, pero
 /// visible, para que el navegador de dentro pinte (escondido, Windows lo duerme, trampa
-/// 33). Es lo mismo que hacen los overlays.
+/// 33). Es lo mismo que hacen los overlays, y como ellos **junto a la pantalla donde va a
+/// salir**, para que espere ya con su escala (ver `windows_mgr::aparcadero_junto_a`). Este
+/// punto fijo es solo por si no se pueden leer las pantallas.
 const APARCADO: (i32, i32) = (-20_000, -20_000);
+
+/// Entre lo que mide aparcado, en pixeles fisicos: los 80 de la pagina vacia y de sobra para
+/// el menu entero al 200 %.
+const ALTOS_AL_APARCAR: (i32, i32) = (80, 1200);
 
 /// Lo que mide la pagina, como poco, cuando ya tiene el menu dentro. Antes de cargar mide
 /// cero (la caja vacia) y la ventana se queda en 80.
@@ -324,7 +330,10 @@ fn mostrar(app: &AppHandle, anclaje: (i32, i32)) -> Result<()> {
     let apertura = APERTURA.fetch_add(1, Ordering::Relaxed).wrapping_add(1).max(1);
     ESPERANDO_NUEVA.store(nueva, Ordering::Relaxed);
     ESPERANDO.store(apertura, Ordering::Relaxed);
-    let _ = window.set_position(PhysicalPosition::new(APARCADO.0, APARCADO.1));
+    let ancho = window.outer_size().map_or(MENU_ANCHO as i32, |s| s.width as i32);
+    let (x, y) = crate::windows_mgr::aparcadero_junto_a(anclaje, ancho, ALTOS_AL_APARCAR)
+        .unwrap_or(APARCADO);
+    let _ = window.set_position(PhysicalPosition::new(x, y));
     crate::platform::guardia::permitir(MENU.load(Ordering::Relaxed));
     window.show()?;
     // La ventana se reutiliza de una vez para otra, asi que esto se decide cada vez que se

@@ -1726,3 +1726,27 @@ pantalla completa en el monitor equivocado.
 - **Xvfb no vale para probarlo**: `xrandr --setmonitor` parte la pantalla para GTK, pero bspwm mira las
   salidas de RandR, y Xvfb solo tiene una. Hace falta Xorg con el controlador `dummy`, que tiene varias
   (`DUMMY0`, `DUMMY1`), con modos que él ya traiga: los hechos a mano los rechaza.
+
+## 62. Una ventana aparcada junto a la pantalla que no es se queda con la escala de la otra
+
+El hueco vacío del menú de la bandeja (Munir, 26-dic-2026, con la 0.6.6): letra pequeña y cien píxeles
+de nada debajo de «Salir». Pasaba al abrirlo tras arrancar (la segunda vez también), y solo a veces. Es la
+segunda parte de la trampa 42, que se arregló en la captura y no en el resto.
+
+- **-20000,-20000 no es tierra de nadie**: Windows le da a la ventana la escala del monitor más cercano, que
+  ahí es el de más a la izquierda. Con ese al 100 % y el principal al 125 %, el menú esperaba al 100 % y
+  cambiaba de escala al salir, con la página recién cargada. La ventana crecía, pero **WebView2 se quedaba en
+  la escala de antes**: `devicePixelRatio` 1 en una ventana de 125 %.
+- **La página no puede notarlo**: mide lo suyo (398), Rust lo multiplica por la escala de la ventana (498) y
+  todo cuadra para los dos. Se ve comparando `innerHeight` con el alto de la caja.
+- **El arreglo es no cruzar**: `aparcadero_junto_a` aparca el menú y la miniatura junto a la pantalla donde van
+  a salir. Centradas con ella (en una esquina quedan igual de cerca de la de al lado) y mirando el alto
+  mínimo y el máximo, que crecen aparcadas.
+- **Al traer una ventana escondida de una pantalla a otra** con distinta escala, Windows la reescala y se queda 2 px
+  corta: `set_size` otra vez después de enseñarla.
+- **Un control por cada cosa que se cambie.** Con el mismo programa y solo el sitio cambiado, el de antes falló 2
+  de 4 arranques y el nuevo ninguno. Un arranque suelto que sale bien no dice nada: es una carrera.
+
+**Y una ventana escondida puede tener el teclado.** wry le da el foco a la página al crearla (`focused`, que
+viene encendido) aunque la ventana nazca con `visible: false`, y Windows la pone delante. Los ajustes se
+quedaban con las teclas en cada arranque en la bandeja. Se ve con `GetForegroundWindow`, no mirando la pantalla.

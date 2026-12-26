@@ -1022,34 +1022,75 @@ pub fn close_overlays(app: &AppHandle) {
 /// monitor; si ninguno lo consigue (un monitor rodeado por otros), vale uno cuyo vecino
 /// tenga el mismo escalado, que es lo que de verdad importa.
 fn aparcadero_de(monitor: &MonitorInfo, todos: &[MonitorInfo]) -> PhysicalPosition<i32> {
+    let alto = monitor.height as i32;
+    aparcadero_para(monitor, todos, monitor.width as i32, (alto, alto))
+}
+
+/// Lo mismo para una ventana mas pequenna que el monitor (el menu de la bandeja, la
+/// miniatura): centrada con el, que en una esquina quedaria igual de cerca del de al lado. Y
+/// que valga para cualquier alto entre los dos: crecen aparcadas, segun lo que mide su pagina.
+fn aparcadero_para(
+    monitor: &MonitorInfo,
+    todos: &[MonitorInfo],
+    ancho: i32,
+    (bajo, alto): (i32, i32),
+) -> PhysicalPosition<i32> {
     const MARGEN: i32 = 100;
     let izquierda = todos.iter().map(|m| m.x).min().unwrap_or(monitor.x);
     let arriba = todos.iter().map(|m| m.y).min().unwrap_or(monitor.y);
     let derecha = todos.iter().map(|m| m.x + m.width as i32).max().unwrap_or(monitor.x);
     let abajo = todos.iter().map(|m| m.y + m.height as i32).max().unwrap_or(monitor.y);
-    let (ancho, alto) = (monitor.width as i32, monitor.height as i32);
+    let x = monitor.x + (monitor.width as i32 - ancho) / 2;
+    let y = monitor.y + (monitor.height as i32 - alto) / 2;
     let candidatos = [
-        (monitor.x, arriba - alto - MARGEN),
-        (izquierda - ancho - MARGEN, monitor.y),
-        (monitor.x, abajo + MARGEN),
-        (derecha + MARGEN, monitor.y),
+        (x, arriba - alto - MARGEN),
+        (izquierda - ancho - MARGEN, y),
+        (x, abajo + MARGEN),
+        (derecha + MARGEN, y),
     ];
-    let mas_cercano = |x: i32, y: i32| {
+    let mas_cercano = |x: i32, y: i32, alto: i32| {
         todos
             .iter()
             .min_by_key(|m| distancia_entre((x, y, x + ancho, y + alto), (m.x, m.y, m.x + m.width as i32, m.y + m.height as i32)))
     };
+    let vale = |x: i32, y: i32, sirve: &dyn Fn(&MonitorInfo) -> bool| {
+        [bajo, alto].iter().all(|&alto| mas_cercano(x, y, alto).is_some_and(sirve))
+    };
     let elegido = candidatos
         .iter()
-        .find(|(x, y)| mas_cercano(*x, *y).is_some_and(|m| m.id == monitor.id))
+        .find(|(x, y)| vale(*x, *y, &|m| m.id == monitor.id))
         .or_else(|| {
             candidatos.iter().find(|(x, y)| {
-                mas_cercano(*x, *y).is_some_and(|m| (m.scale - monitor.scale).abs() < 0.01)
+                vale(*x, *y, &|m| (m.scale - monitor.scale).abs() < 0.01)
             })
         })
         .copied()
         .unwrap_or(candidatos[0]);
     PhysicalPosition::new(elegido.0, elegido.1)
+}
+
+/// Donde aparcar una ventana pequenna que va a salir en la pantalla de ese punto, para que
+/// espere ya con su escala.
+///
+/// El menu de la bandeja y la miniatura esperaban en -20000,-20000, y ahi el monitor mas
+/// cercano es el de mas a la izquierda. Con ese al 100 % y el principal al 125 %, el menu
+/// cambiaba de escala justo al salir, con la pagina recien cargada, y el navegador de dentro
+/// se quedaba en la de antes: letra pequenna y un hueco vacio debajo de «Salir», unas veces
+/// si y otras no (Munir, 26-dic-2026, con la 0.6.6).
+pub(crate) fn aparcadero_junto_a(
+    punto: (i32, i32),
+    ancho: i32,
+    altos: (i32, i32),
+) -> Option<(i32, i32)> {
+    let todos = crate::capture::monitors().ok()?;
+    let (x, y) = punto;
+    let monitor = todos.iter().find(|m| m.contains(x, y)).or_else(|| {
+        todos.iter().min_by_key(|m| {
+            distancia_entre((x, y, x, y), (m.x, m.y, m.x + m.width as i32, m.y + m.height as i32))
+        })
+    })?;
+    let sitio = aparcadero_para(monitor, &todos, ancho, altos);
+    Some((sitio.x, sitio.y))
 }
 
 /// La distancia entre dos rectangulos (izquierda, arriba, derecha, abajo), al cuadrado:
@@ -1817,6 +1858,46 @@ mod tests {
         let sitio = aparcadero_de(vertical, &todos);
         assert_eq!(vecino(sitio.x, sitio.y, vertical, &todos), vertical.id);
         assert!(sitio.x < -1080, "tenia que salir por la izquierda: {}", sitio.x);
+    }
+
+    /// El hueco vacio del menu de la bandeja (26-dic-2026): en -20000 su vecino era la otra
+    /// pantalla, a otra escala. Con las dos de Munir de ese dia y con las tres de antes, a
+    /// cualquier alto que tenga el menu mientras carga.
+    #[test]
+    fn una_ventana_pequenna_se_aparca_con_la_escala_de_su_pantalla() {
+        let m = |id, x, w, h, scale| MonitorInfo {
+            id,
+            label: String::new(),
+            x,
+            y: 0,
+            width: w,
+            height: h,
+            scale,
+            is_primary: id == 0,
+        };
+        let dos = vec![m(0, 0, 1920, 1200, 1.25), m(1, -1920, 1920, 1080, 1.0)];
+        let cerca = |x: i32, y: i32, ancho: i32, alto: i32, todos: &[MonitorInfo]| {
+            todos
+                .iter()
+                .map(|o| {
+                    let suyo = (o.x, o.y, o.x + o.width as i32, o.y + o.height as i32);
+                    (distancia_entre((x, y, x + ancho, y + alto), suyo), o.scale)
+                })
+                .min_by_key(|(lejos, _)| *lejos)
+                .unwrap()
+        };
+        assert_eq!(cerca(-20_000, -20_000, 355, 398, &dos).1, 1.0, "lo de antes: la escala de la otra");
+
+        for todos in [dos, pantallas_de_munir()] {
+            for m in &todos {
+                let sitio = aparcadero_para(m, &todos, 355, (80, 750));
+                for alto in [80, 375, 498, 750] {
+                    let (lejos, escala) = cerca(sitio.x, sitio.y, 355, alto, &todos);
+                    assert_eq!(escala, m.scale, "monitor {}, con {alto} de alto, en {sitio:?}", m.id);
+                    assert!(lejos > 0, "monitor {}: aparcada a la vista en {sitio:?}", m.id);
+                }
+            }
+        }
     }
 
     #[test]
