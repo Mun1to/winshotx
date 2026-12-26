@@ -1660,6 +1660,9 @@ html.motion .medidas:not(.vistas) .llena { --lleno: 0; }
 /* Al llegar, las esquinas vienen de recortar la palabra entera: despacio, para que se vea. */
 .pie-palabra.llegando .esquinas path { transition: transform .95s cubic-bezier(.6, 0, .2, 1); }
 html.quieto .pie-palabra .esquinas path { transition: none; }
+/* Señalar una letra hace lo que la app al elegir una zona: lo de fuera se oscurece. */
+.pie-palabra .letra { transition: opacity .3s; }
+.pie-palabra.mirando .letra:not(.mirada) { opacity: .3; }
 
 /* La palabra sale de detrás de la mesa mientras la página acaba de bajar: la mueve el navegador con el propio
    scroll. Donde no sabe hacerlo, y en el móvil, está en su sitio desde el principio. */

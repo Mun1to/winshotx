@@ -351,8 +351,10 @@ document.querySelectorAll("details.idiomas").forEach((caja) => {
     const z = zonas[cual];
     if (cual === zonas.length - 1) esquinas.setAttribute("style", enLaX);
     else poner(z.x0 - 38, z.y0 - 50, z.x1 + 38, 150);
+    palabra.classList.add("mirando");
+    letras.forEach((l, i) => l.classList.toggle("mirada", i === cual));
   });
-  palabra.addEventListener("pointerleave", () => { puesta = -1; if (llegada) esquinas.setAttribute("style", enLaX); });
+  palabra.addEventListener("pointerleave", () => { puesta = -1; palabra.classList.remove("mirando"); if (llegada) esquinas.setAttribute("style", enLaX); });
 })();
 
 /* --------------------------------------------- la barra se compacta al bajar */
