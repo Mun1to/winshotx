@@ -151,7 +151,7 @@ fn sonda(video: &str, sonido: Option<&str>) -> bool {
     ));
     let medidas = Medidas { ancho: 320, alto: 240, fps: 30, bitrate: 400_000 };
     let escrito = (|| -> Result<()> {
-        let mut escritor = Escritor::abrir_con(&ruta, &medidas, video, sonido.map(|s| (s, 2, 48_000)))?;
+        let mut escritor = Escritor::abrir_con(&ruta, &medidas, video, sonido.map(|s| (s, 2, 48_000)), 192_000)?;
         for cuadro in 0..3u64 {
             escritor.imagen(vec![128; 320 * 240 * 4], cuadro * 33, 33)?;
             escritor.sonido(&[0; 1600 * 4])?;
@@ -243,6 +243,12 @@ impl Escritor {
     /// frecuencia del PCM de 16 bits que se va a mandar. Sin codificador, el error dice que
     /// falta (`mp4::que_falta`).
     pub fn abrir(ruta: &Path, medidas: &Medidas, sonido: Option<(u16, u32)>) -> Result<Self> {
+        Self::abrir_con_audio(ruta, medidas, sonido, 192_000)
+    }
+
+    pub(super) fn abrir_con_audio(
+        ruta: &Path, medidas: &Medidas, sonido: Option<(u16, u32)>, audio_bps: u32,
+    ) -> Result<Self> {
         let hay = codificadores();
         let falta = |que| mal(super::mp4::que_falta(que));
         let video = hay.video.ok_or_else(|| falta(super::mp4::Falta::Video))?;
@@ -252,10 +258,12 @@ impl Escritor {
             }
             None => None,
         };
-        Self::abrir_con(ruta, medidas, video, sonido)
+        Self::abrir_con(ruta, medidas, video, sonido, audio_bps)
     }
 
-    fn abrir_con(ruta: &Path, medidas: &Medidas, video: &str, sonido: Option<(&str, u16, u32)>) -> Result<Self> {
+    fn abrir_con(
+        ruta: &Path, medidas: &Medidas, video: &str, sonido: Option<(&str, u16, u32)>, audio_bps: u32,
+    ) -> Result<Self> {
         let fps = medidas.fps.max(1);
         // Un fotograma clave cada dos segundos: es lo mas lejos que tiene que retroceder el
         // editor para ensennar un instante cualquiera.
@@ -266,7 +274,7 @@ impl Escritor {
         );
         if let Some((codificador, _, _)) = sonido {
             texto.push_str(&format!(
-                " appsrc name=a format=time ! audioconvert ! audioresample ! {codificador} bitrate=192000 ! queue ! m."
+                " appsrc name=a format=time ! audioconvert ! audioresample ! {codificador} bitrate={audio_bps} ! queue ! m."
             ));
         }
         let tuberia = monta(&texto)?;

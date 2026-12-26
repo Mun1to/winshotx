@@ -616,6 +616,11 @@ export const EN: Record<string, string> = {
   // S39 (el editor de la 0.5): los grupos del panel y la barra de arriba
   "Clics y teclas": "Clicks and keys",
   "Cámara": "Camera",
+  "Limitar a {n} MB": "Limit to {n} MB",
+  "Ajusta la calidad y la resolución si hace falta.": "Adjusts quality and resolution as needed.",
+  "Tamaño máximo del archivo": "Maximum file size",
+  "Comprimiendo de nuevo para ajustar el tamaño…": "Compressing again to fit the limit…",
+  "El vídeo no cabe en el límite. Recorta el vídeo o aumenta el límite de tamaño.": "The video is too large. Trim it or raise the file size limit.",
   "Calidad y tamaño": "Quality and size",
   "Estilos": "Styles",
   "Con sonido": "With sound",
