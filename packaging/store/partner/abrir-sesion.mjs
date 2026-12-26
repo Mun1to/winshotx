@@ -3,7 +3,7 @@
 //
 //   PERFIL=<carpeta del perfil> node packaging/store/partner/abrir-sesion.mjs
 //
-// Abre Chrome, espera a que Munir entre con su cuenta (hasta diez minutos) y en cuanto
+// Abre Chrome, espera a que Munir entre con su cuenta (hasta dos horas) y en cuanto
 // detecta el panel del producto guarda el perfil y se va. El perfil es persistente, asi
 // que la sesion sobrevive al cierre de la ventana: esto se corre UNA vez y despues valen
 // `estado.mjs`, `descripcion.mjs`, `ficha.mjs` y `reenviar.mjs`.
@@ -16,6 +16,7 @@
 
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
+import { freemem } from "node:os";
 
 const PERFIL = process.env.PERFIL;
 if (!PERFIL) {
@@ -23,7 +24,16 @@ if (!PERFIL) {
   process.exit(1);
 }
 const ID = process.env.STORE_ID ?? "9P1NKWNRXD6Z";
-const MINUTOS = Number(process.env.MINUTOS ?? 10);
+const MINUTOS = Number(process.env.MINUTOS ?? 120);
+
+// El 26 de diciembre de 2026 la ventana se le cerro dos veces sin que hubiera entrado: una por el
+// tope de 30 minutos y otra porque el PC se quedaba sin memoria. Con poca memoria no se abre.
+const LIBRE = freemem() / 2 ** 30;
+if (LIBRE < 4 && !process.env.FORZAR) {
+  console.error(`Solo quedan ${LIBRE.toFixed(1)} GB de memoria libre y hacen falta 4: la ventana se cerraria sola.`);
+  console.error("Cierra algo y repite, o ponle FORZAR=1.");
+  process.exit(1);
+}
 
 mkdirSync(PERFIL, { recursive: true });
 

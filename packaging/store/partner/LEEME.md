@@ -63,7 +63,8 @@ pagina general a los tres dias, no se espera al correo.
 
 `abrir-sesion.mjs` existe porque el inicio de sesion de Microsoft pide correo, contrasenna y
 segundo factor, y eso lo teclea Munir. Lo unico automatizable es esperar bien: se corre una
-vez, el perfil queda con la sesion, y los demas guiones ya entran solos.
+vez, el perfil queda con la sesion, y los demas guiones ya entran solos. Espera dos horas, y con
+menos de 4 GB de memoria libre no abre nada: se cerraria antes de que entrara.
 
 **Ese perfil es una credencial.** Con el, cualquiera que tenga acceso a la carpeta entra en
 la cuenta de Partner Center sin contrasenna. No vive en el repo (esta en el `.gitignore` por
