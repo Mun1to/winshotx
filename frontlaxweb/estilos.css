@@ -117,7 +117,7 @@
 }
 :lang(ru) { --letra-mano: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
 /* En chino los titulares y las frases cortas se parten por la puntuación, no a mitad de una palabra. */
-:lang(zh) :is(h1, h2, h3, .bajada, .entradilla, .fan p, .pie-lema p, .btn) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(zh) :is(h1, h2, h3, .bajada, .entradilla, .fan p, .pie-lema p, .btn, .formas > summary) { word-break: keep-all; overflow-wrap: anywhere; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* [hidden] tiene que ganar a los display de las reglas de abajo */
@@ -405,7 +405,7 @@ h2 { font-size: clamp(32px, 3.2vw, 54px); line-height: 1.08; letter-spacing: -0.
 .cabeza-seccion.centrado { margin-inline: auto; }
 
 /* ---------- portada ---------- */
-.portada { position: relative; z-index: 2; padding: clamp(28px, 5.5vh, 92px) 0 clamp(14px, 2.6vh, 44px); text-align: center; }
+.portada { position: relative; z-index: 2; padding: clamp(28px, 4.6vh, 92px) 0 clamp(14px, 2.4vh, 44px); text-align: center; }
 .portada::before {
   content: ""; position: absolute; inset: -220px 0 auto; height: 980px; z-index: -1; pointer-events: none;
   background: radial-gradient(58% 48% at 50% 32%, var(--halo), transparent 72%);
@@ -1772,10 +1772,12 @@ html.quieto .mesa .captura { background-position-x: calc(-368 * var(--p)); }
   .pie-abajo a, html.quieto .pie-abajo .valvula.con-mov { display: inline-flex; align-items: center; min-height: 44px; }
   .pie-abajo .valvula.con-mov, html.quieto .pie-abajo .valvula.sin-mov { display: none; }
   .pie-legal { gap: 0 22px; }
-  /* En ruso todo es más largo: los dos botones y lo legal, cada cosa en su fila y ninguna suelta debajo. */
-  :lang(ru) .pie-lema .btn { padding-inline: 13px; gap: 7px; font-size: 15px; }
-  :lang(ru) .pie-legal { gap: 0 11px; }
-  :lang(ru) .pie-legal > * { font-size: 14px; letter-spacing: -.01em; }
+  /* Lo legal, centrado: en ruso, y a 360 en español, el último enlace baja de fila, y al borde quedaba suelto. */
+  .pie-abajo { justify-content: center; }
+  .pie-legal { justify-content: center; }
+  /* Los dos botones, siempre en la misma fila: en ruso son más largos. */
+  :lang(ru) .pie-botones .btn { padding-inline: 13px; gap: 7px; font-size: 15px; }
+  @media (max-width: 380px) { .pie-botones .btn { padding-inline: 13px; gap: 7px; font-size: 15px; } }
 }
 
 

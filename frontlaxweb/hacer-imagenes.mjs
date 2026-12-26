@@ -177,10 +177,12 @@ for (const { id: idioma } of IDIOMAS.filter((i) => !pedidos || pedidos.includes(
   const guia = await ctx.newPage();
   // ?motion=off: nada a medio entrar en la foto.
   await guia.goto(`${web}/${rutaDe(paginaDe("docs"), idioma)}?motion=off`, { waitUntil: "load" });
-  // Sin la barra de la web, que en la demo salía como una segunda cabecera con otro «Descargar»; y el título
-  // un poco más abajo, para que en un portátil no asome cortado al abrir la portada.
-  await guia.addStyleTag({ content: "nav.barra { visibility: hidden } body { padding-top: 92px }" });
+  // Sin la barra de la web, que en la demo salía como una segunda cabecera con otro «Descargar»; y con el
+  // título justo debajo de la barra de winshotx: es lo que asoma de la demo al abrir la portada, y así sale
+  // entero también en un portátil.
+  await guia.addStyleTag({ content: "nav.barra { display: none }" });
   await guia.evaluate(() => document.fonts.ready);
+  await guia.evaluate(() => { document.body.style.marginTop = `${100 - document.querySelector("h1").getBoundingClientRect().top}px`; });
   await guia.waitForTimeout(400);
   const caja = await guia.evaluate(() => {
     const medir = (cual) => {

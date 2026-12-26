@@ -111,10 +111,10 @@ const conMedida = (clave, r) => frase(clave).replace("{m}", `${Math.round(r.w)} 
    foto: el recorte de la guía que sale de serie en el editor y el botón al que va el puntero. */
 /* escritorio:desde */
 const ESCRITORIO = {
-  es: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":435,"w":557,"h":266},"boton":{"x":462,"y":624,"w":251,"h":54}},
-  en: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":435,"w":557,"h":266},"boton":{"x":462,"y":624,"w":240,"h":54}},
-  zh: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":403,"w":557,"h":266},"boton":{"x":462,"y":592,"w":187,"h":54}},
-  ru: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":435,"w":557,"h":294},"boton":{"x":462,"y":652,"w":232,"h":54}},
+  es: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":293,"w":557,"h":266},"boton":{"x":462,"y":482,"w":251,"h":54}},
+  en: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":293,"w":557,"h":266},"boton":{"x":462,"y":482,"w":240,"h":54}},
+  zh: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":261,"w":557,"h":266},"boton":{"x":462,"y":450,"w":187,"h":54}},
+  ru: {"ancho":1600,"alto":1000,"recorte":{"x":440,"y":293,"w":557,"h":294},"boton":{"x":462,"y":510,"w":232,"h":54}},
 }[idioma];
 /* escritorio:hasta */
 
@@ -385,7 +385,9 @@ caja.addEventListener("pointermove", (e) => {
     fin = p;
     pintarSeleccion();
   }
-  if (!hay && !fantasmaVivo) pintarLupa(p, e.pointerType !== "mouse");
+  // Encima de la barra de modos no hay nada que ampliar, y la lupa salía cortada por debajo de ella.
+  if (!arrastrando && modos.contains(e.target)) lupa.style.display = "none";
+  else if (!hay && !fantasmaVivo) pintarLupa(p, e.pointerType !== "mouse");
 });
 caja.addEventListener("pointerup", (e) => {
   if (!arrastrando) return;

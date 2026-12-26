@@ -17,7 +17,7 @@
  "Crop the screen <em>before you blink</em>": "截图，<em>比眨眼还快</em>",
  "Screenshots, videos and GIFs on Windows and Linux. <b>Free, no account and no cloud.</b>": "在 Windows 和 Linux 上截图、录视频、录 GIF。<b>免费，无需账号，数据不上云。</b>",
  "Download for Windows": "下载 Windows 版",
- "Linux, portable and winget": "Linux、便携版和 winget",
+ "Linux, portable and winget": "Linux 和其他版本",
  ".deb, .rpm or AppImage, with X11 or GNOME on Wayland. The AppImage does not save MP4.": ".deb、.rpm 或 AppImage，支持 X11，或 Wayland 上的 GNOME。AppImage 不能保存 MP4。",
  "Portable": "便携版",
  "For Windows 10 and 11, with nothing to install.": "适用于 Windows 10 和 11，无需安装。",
