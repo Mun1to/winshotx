@@ -1227,5 +1227,10 @@
  "<b>Hide data.</b> One button finds emails, bank cards, account numbers (IBAN) and Spanish phone numbers and IDs, and pixelates them, in a video too.": "<b>遮盖个人信息。</b>一个按钮，找出邮箱、银行卡号、银行账号（IBAN），以及西班牙的电话号码和身份证号，全部打上马赛克，视频里也行。",
  "Yes. In <b>Settings → Windows keys</b> a switch takes that key from the Snipping Tool and gives it to winshotx, and the app asks the first time you open it. It turns off the Windows setting that hands the key over, and turning the switch back off leaves it exactly as it was. Win+Shift+S is a different story: Windows attends that one before any program does, and it has its own switch, with its price: that is the next question.": "可以。<b>设置 → Windows 快捷键</b>里有一个开关，会把这个键从截图工具手中接过来交给 winshotx，第一次打开应用时也会问你。它会关掉 Windows 里把该键分给截图工具的那项设置；以后你关闭这个开关，一切就恢复原样。Win+Shift+S 则是另一回事：Windows 会抢在所有程序之前处理它。它有单独的开关，也有代价，下一个问题里会讲。",
  "Flameshot: yes": "Flameshot：支持",
- "Lightshot: yes": "Lightshot：支持"
+ "Lightshot: yes": "Lightshot：支持",
+ "MP4 files no bigger than you say": "MP4 多大，你说了算",
+ "<b>A maximum size for your MP4s</b> (#31). In &quot;Quality and size&quot;, turn on &quot;Limit to 20 MB&quot;, which is what Discord allows for free, or type another number: winshotx adjusts the quality and the resolution, and checks the file before saving it. A one-minute video with sound went from 36.8 MB to 17.6.": "<b>给 MP4 设个大小上限</b>（#31）。在「质量与尺寸」里打开「限制为 20 MB」，这正好是 Discord 免费用户的上限，也可以换成别的数字：winshotx 会自动调整画质和分辨率，保存前还会核对文件大小。一段一分钟的带声音视频，从 36.8 MB 降到了 17.6 MB。",
+ "If the MP4 has to fit somewhere, turn on <b>Limit to 20 MB</b> in <b>Quality and size</b> and change the number if you need to. winshotx adjusts the quality and the resolution so the file stays below it, and if the video is too long to fit, it says so and writes nothing.": "如果 MP4 有大小限制，就在<b>质量与尺寸</b>里打开<b>限制为 20 MB</b>，数字可以按需要改。winshotx 会调整画质和分辨率，让文件不超过这个大小；如果视频太长，怎么都压不下去，它会直接告诉你，不会写出任何文件。",
+ "<b>winshotx no longer takes the keyboard when it starts.</b> When you turned the computer on, its hidden settings window could take the keys from the app you were using.": "<b>winshotx 启动时不再抢走键盘。</b>以前开机时，它隐藏着的设置窗口可能会截走你正在用的程序的按键。",
+ "<b>The tray menu comes out at the right size.</b> With two screens at different scales, it sometimes had an empty gap at the bottom. The same goes for the thumbnail in the corner.": "<b>托盘菜单的大小正常了。</b>两块屏幕缩放比例不同时，菜单底部有时会多出一块空白。角落里的缩略图也一样修好了。"
 }

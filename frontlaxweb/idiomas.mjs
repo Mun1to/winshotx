@@ -136,7 +136,7 @@ export async function cargarTraductor(aqui, L) {
   };
 
   /** `ingles` puede llevar marcas; `espanol` solo hace falta para las frases con dos sentidos. */
-  const traducir = (ingles, espanol, donde) => {
+  const buscar = (ingles, espanol, donde) => {
     const limpio = ingles.replace(/\s+/g, " ").trim();
     if (!/\p{L}/u.test(limpio)) return limpio.replace(NUMERO, (n) => numero(n, L));
     for (const clave of [`${limpio}||${espanol?.replace(/\s+/g, " ").trim()}`, limpio]) {
@@ -149,6 +149,14 @@ export async function cargarTraductor(aqui, L) {
     if (!faltan.has(limpio)) faltan.set(limpio, { espanoles: new Set(), donde });
     faltan.get(limpio).espanoles.add(es);
     return ingles;
+  };
+  // En ruso, la cifra no se separa de su unidad ni la preposición de una letra de lo que sigue.
+  const atar = (t) => t
+    .replace(/(\d) (?=(?:МБ|ГБ|КБ|мс|с|дБ|px|fps|кадр|%)(?!\p{L}))/gu, "$1\u00a0")
+    .replace(/(?<![\p{L}\p{N}])([вскоуияаВСКОУИЯА]) (?=\S)/gu, "$1\u00a0");
+  const traducir = (ingles, espanol, donde) => {
+    const t = buscar(ingles, espanol, donde);
+    return L === "ru" && t !== ingles ? atar(t) : t;
   };
   const pendientes = () => [...faltan].flatMap(([ingles, { espanoles, donde }]) =>
     [...espanoles].map((espanol) => ({ clave: espanoles.size > 1 ? `${ingles}||${espanol}` : ingles, espanol, donde })));
