@@ -1784,3 +1784,8 @@ cosas, y ninguna daba error.
   no era ruido, era el fallo. Y la primera cura (la prioridad) se habría publicado de no haberla medido.
 - **El puntero se coge entre dos muestras, no la última**, y con el suavizado «poco» la media también se ciñe a los
   clics, como ya hacía con «mucho»: pulsar nada más llegar abría el aro al lado del puntero.
+- **La vista previa que se salta fotogramas tiene que ponerse al día sola.** Si el que no cupo era el último antes de
+  que la pantalla se quedara quieta, el editor enseñaba la imagen vieja hasta el siguiente cambio: `Previa` apunta el
+  instante que debe y lo paga en cuanto hay sitio.
+- **El mismo filtro de ritmo estaba en Linux con Wayland** (`record/linux/wayland.rs`), y usa ya la misma rejilla. En
+  X11 no: allí se pide una foto cada paso, contando desde la hora que tocaba.

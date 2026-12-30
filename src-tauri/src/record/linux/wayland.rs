@@ -58,6 +58,7 @@ use spa::pod::Pod;
 use spa::utils::{Choice, ChoiceEnum, ChoiceFlags, Direction, Fraction, Id, Rectangle, SpaTypes};
 
 use super::super::cola::Entrega;
+use super::super::ritmo::Ritmo;
 use super::{EnMarcha, Fotograma, Marcha, RastroVivo, Reciclados};
 use crate::capture::wayland::PantallaGtk;
 use crate::capture::{MonitorInfo, Rect};
@@ -435,7 +436,8 @@ struct Emision {
     marcha: Marcha,
     salida: Entrega<Fotograma>,
     reciclados: Reciclados,
-    intervalo_ms: u64,
+    /// A que ritmo: el mismo que en Windows (issue #34), que a 144 Hz pedir 60 daba 48.
+    ritmo: Ritmo,
 }
 
 /// La captura con el permiso dado y la imagen ya llegando, a falta de que empiece el reloj.
@@ -806,9 +808,9 @@ impl Preparada {
     }
 
     pub fn grabar(mut self, marcha: Marcha, salida: Entrega<Fotograma>, reciclados: Reciclados) -> EnMarcha {
-        let intervalo_ms = 1000 / u64::from(self.fps.max(1));
+        let ritmo = Ritmo::nuevo(self.fps.max(1));
         if let Some(avisos) = self.avisos.take() {
-            let _ = avisos.send(Aviso::Empezar(Emision { marcha, salida, reciclados, intervalo_ms }));
+            let _ = avisos.send(Aviso::Empezar(Emision { marcha, salida, reciclados, ritmo }));
         }
         // Un solo hilo trae la imagen y el raton.
         EnMarcha { imagen: None, raton: self.hilo.take(), rastro: self.rastro.clone() }
@@ -834,7 +836,6 @@ struct Estado {
     /// Para avisar, una sola vez, de que ya hay imagen (o de que no va a haberla).
     listo: Option<Sender<std::result::Result<(), String>>>,
     emision: Option<Emision>,
-    proximo_ms: u64,
     /// El rastro del raton, a la vista de quien graba (`EnMarcha::rastro_vivo`).
     rastro: RastroVivo,
     /// Donde esta el raton y que imagen lleva, aunque todavia no se este grabando.
@@ -875,28 +876,27 @@ impl Estado {
 
     /// Manda el ultimo fotograma si ha cambiado y ya toca.
     fn soltar(&mut self) {
-        let Some(emision) = self.emision.as_ref() else {
+        let Some(emision) = self.emision.as_mut() else {
             return;
         };
         if !self.por_mandar || emision.marcha.en_pausa() || emision.marcha.parada() {
             return;
         }
         let ahora = emision.marcha.ms();
-        if ahora < self.proximo_ms {
+        if !emision.ritmo.toca(ahora * 1_000) {
             return;
         }
         let mut rgba = emision.reciclados.coger();
         rgba.clear();
         rgba.extend_from_slice(&self.ultimo);
         emision.salida.send(Fotograma { rgba, ts_ms: ahora });
-        self.proximo_ms = ahora + emision.intervalo_ms;
+        emision.ritmo.entregado(ahora * 1_000);
         self.por_mandar = false;
     }
 
     /// Ya hay reloj. Lo que se sabia del raton se apunta en el instante cero.
     fn empezar(&mut self, emision: Emision) {
         self.emision = Some(emision);
-        self.proximo_ms = 0;
         if let Some((x, y)) = self.raton {
             self.rastro.lock().cursor.push((0, x, y));
             self.ultimo_apunte_ms = Some(0);
@@ -1090,7 +1090,6 @@ fn bucle(
         por_mandar: false,
         listo: Some(listo),
         emision: None,
-        proximo_ms: 0,
         rastro,
         raton: None,
         puntero: None,
