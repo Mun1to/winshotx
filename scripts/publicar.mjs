@@ -152,6 +152,17 @@ if (!veces) {
 }
 console.log(`Instalador: ${megas} MB, y asi lo dicen los ${veces} sitios que lo anuncian.`);
 
+// La web tiene que estar generada y en un commit. Es lo primero que mira `pages.yml`, y si no lo
+// esta no la despliega: con la 0.6.8 se vio despues de publicarla, con la web parada en la 0.6.7.
+execFileSync(process.execPath, [join(raiz, "frontlaxweb", "generar-en.mjs")], { stdio: "ignore" });
+const webSinGuardar = execFileSync("git", ["status", "--porcelain", "frontlaxweb"], { cwd: raiz, encoding: "utf8" });
+if (webSinGuardar.trim()) {
+  console.error(`La web no esta al dia, y GitHub no la desplegaria:\n${webSinGuardar}`);
+  console.error("Revisa esos cambios, haz el commit y repite.");
+  process.exit(1);
+}
+console.log("La web esta generada y en su commit.");
+
 copyFileSync(instalador, estable);
 
 const latest = {

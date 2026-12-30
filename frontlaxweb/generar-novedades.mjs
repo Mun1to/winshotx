@@ -2,7 +2,7 @@
  * Genera la página de novedades a partir de novedades/versiones.json.
  *
  *   node frontlaxweb/generar-novedades.mjs              escribe novedades/index.html
- *   node frontlaxweb/generar-novedades.mjs --comprobar  además, mira en GitHub que no falte ninguna versión
+ *   node frontlaxweb/generar-novedades.mjs --comprobar  solo mira en GitHub que no falte ninguna versión; no escribe
  *
  * Después hay que correr generar-en.mjs, que saca la inglesa (en/changelog/) de los data-en.
  *
@@ -42,6 +42,9 @@ if (process.argv.includes("--comprobar")) {
     process.exit(1);
   }
   console.log(`Las ${publicadas.length} versiones publicadas en GitHub están en la página.`);
+  // Y nada más. Si siguiera, escribiría la página sin lo que le añade después generar-en.mjs
+  // (los enlaces al chino y al ruso), y eso es lo que paró el despliegue de la 0.6.8.
+  process.exit(0);
 }
 
 // ---------------------------------------------------------------- piezas
