@@ -50,6 +50,43 @@ pub fn destino(dir: &Path, extension: &str) -> std::io::Result<PathBuf> {
     Ok(nombre_libre(dir, &format!("winshotx-{}", marca_de_tiempo()), extension))
 }
 
+/// Una ruta para algo que tarda en escribirse, con el nombre ya cogido.
+///
+/// `destino` solo dice que nombre esta libre AHORA. Una exportacion tarda en crear su archivo
+/// (un GIF calcula antes la paleta), y otra que empezara en el mismo segundo elegia el mismo:
+/// quedaba una sola. Aqui el archivo se crea vacio al elegirlo, y si la exportacion falla se
+/// va con ella.
+pub struct Reservado {
+    ruta: PathBuf,
+}
+
+impl Reservado {
+    pub fn en(dir: &Path, extension: &str) -> std::io::Result<Self> {
+        loop {
+            let ruta = destino(dir, extension)?;
+            match std::fs::File::create_new(&ruta) {
+                Ok(_) => return Ok(Self { ruta }),
+                // Se lo ha llevado otra entre mirarlo y crearlo: el siguiente.
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
+    pub fn ruta(&self) -> &Path {
+        &self.ruta
+    }
+}
+
+impl Drop for Reservado {
+    fn drop(&mut self) {
+        // Vacio es que no se llego a escribir nada.
+        if std::fs::metadata(&self.ruta).is_ok_and(|m| m.len() == 0) {
+            let _ = std::fs::remove_file(&self.ruta);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -64,6 +101,34 @@ mod tests {
 
     fn tocar(ruta: &Path) {
         std::fs::write(ruta, b"x").unwrap();
+    }
+
+    /// Dos exportaciones a la vez (dos editores, o dos agentes) que eligen nombre antes de que
+    /// ninguna haya escrito nada. Lo vio X-15 en la PR 17.
+    #[test]
+    fn dos_exportaciones_a_la_vez_no_cogen_el_mismo_nombre() {
+        let dir = carpeta("a-la-vez");
+        let salida = std::sync::Barrier::new(8);
+        let reservados: Vec<Reservado> = std::thread::scope(|hilos| {
+            let todos: Vec<_> = (0..8)
+                .map(|_| {
+                    hilos.spawn(|| {
+                        salida.wait();
+                        Reservado::en(&dir, "gif").unwrap()
+                    })
+                })
+                .collect();
+            todos.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        let nombres: std::collections::HashSet<&Path> = reservados.iter().map(Reservado::ruta).collect();
+        assert_eq!(nombres.len(), 8, "dos con el mismo nombre");
+
+        // La que acaba se queda con su archivo, y la que falla no deja uno vacio.
+        std::fs::write(reservados[0].ruta(), b"GIF89a").unwrap();
+        let hecha = reservados[0].ruta().to_path_buf();
+        drop(reservados);
+        let quedan: Vec<PathBuf> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+        assert_eq!(quedan, [hecha]);
     }
 
     #[test]

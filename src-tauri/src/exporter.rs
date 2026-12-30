@@ -731,27 +731,34 @@ fn velocidad_normal() -> f32 {
     1.0
 }
 
-fn destination_path(
-    app: &AppHandle,
-    request: &ExportRequest,
-    extension: &str,
-) -> Result<PathBuf> {
-    if let Some(elegido) = request.file.as_deref().filter(|f| !f.trim().is_empty()) {
-        let ruta = ruta_elegida(elegido, extension);
-        if let Some(carpeta) = ruta.parent() {
-            std::fs::create_dir_all(carpeta)?;
-        }
-        return Ok(ruta);
+/// La ruta exacta que se eligio en «Guardar como», si se eligio alguna.
+fn ruta_que_eligio(request: &ExportRequest, extension: &str) -> Result<Option<PathBuf>> {
+    let Some(elegido) = request.file.as_deref().filter(|f| !f.trim().is_empty()) else {
+        return Ok(None);
+    };
+    let ruta = ruta_elegida(elegido, extension);
+    if let Some(carpeta) = ruta.parent() {
+        std::fs::create_dir_all(carpeta)?;
     }
+    Ok(Some(ruta))
+}
+
+/// Y si no, la carpeta donde va. Quien decide como se llama un archivo es `archivos`, y solo
+/// el: son tres sitios los que guardan y los tres tienen que nombrar igual y no pisar nada.
+fn carpeta_de_guardar(app: &AppHandle, request: &ExportRequest) -> PathBuf {
     let state = app.state::<AppState>();
-    let dir = request
+    request
         .destination
         .clone()
         .filter(|d| !d.trim().is_empty())
-        .unwrap_or_else(|| state.settings.read().save_directory.clone());
-    // Quien decide donde cae un archivo y como se llama es `archivos`, y solo el: son
-    // tres sitios los que guardan y los tres tienen que nombrar igual y no pisar nada.
-    Ok(crate::archivos::destino(&PathBuf::from(dir), extension)?)
+        .unwrap_or_else(|| state.settings.read().save_directory.clone())
+        .into()
+}
+
+/// El MP4 que se le da a ffmpeg, uno por exportacion: con un nombre fijo, dos de la misma
+/// grabacion a la vez escribian en el mismo.
+fn paso_intermedio(session: &SessionData) -> PathBuf {
+    session.dir.join(format!("export-source-{}.mp4", uuid::Uuid::new_v4().simple()))
 }
 
 /// La ruta que eligio el usuario, con la extension del formato puesta si no la lleva: el
@@ -801,7 +808,14 @@ pub fn export(app: &AppHandle, request: ExportRequest) -> Result<ExportResult> {
         formato @ ("png" | "jpg" | "gif" | "mp4") => formato,
         other => return Err(AppError::Msg(format!("formato desconocido: {other}"))),
     };
-    let path = destination_path(app, &request, extension)?;
+    // Lo reservado se suelta al final: si algo falla por el camino, su archivo vacio se va.
+    let (path, _reservado) = match ruta_que_eligio(&request, extension)? {
+        Some(ruta) => (ruta, None),
+        None => {
+            let reservado = crate::archivos::Reservado::en(&carpeta_de_guardar(app, &request), extension)?;
+            (reservado.ruta().to_path_buf(), Some(reservado))
+        }
+    };
 
     let emit = |stage: &str, done: usize, total: usize| {
         let _ = app.emit(
@@ -889,7 +903,7 @@ pub(crate) fn escribir(
         "gif" => {
             let pasos = pasos_de(session, request);
             if request.engine == "ffmpeg" && ffmpeg::available() {
-                let temporary = session.dir.join("export-source.mp4");
+                let temporary = paso_intermedio(session);
                 encode_mp4(session, &pasos, &temporary, request, emit)?;
                 emit("encoding", 0, 1);
                 ffmpeg::gif_from_video(&temporary, path, request.fps, ancho_final, request.quality)?;
@@ -955,7 +969,7 @@ pub(crate) fn escribir(
             let pasos = pasos_de(session, request);
             // El pase de FFmpeg por calidad constante puede volver a superar el límite.
             if request.limite_mb.is_none() && request.engine == "ffmpeg" && ffmpeg::available() {
-                let temporary = session.dir.join("export-source.mp4");
+                let temporary = paso_intermedio(session);
                 encode_mp4(session, &pasos, &temporary, request, emit)?;
                 emit("encoding", 0, 1);
                 ffmpeg::mp4_from_video(
