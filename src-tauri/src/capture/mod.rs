@@ -7,6 +7,8 @@ mod proporcion_pruebas;
 #[cfg(test)]
 mod dos_pantallas_pruebas;
 #[cfg(windows)]
+pub(crate) mod hdr;
+#[cfg(windows)]
 mod wgc;
 // S21 (Linux): en Wayland la foto la hace el portal, no `xcap`. A la vista del resto de
 // winshotx porque grabar necesita saber que pantallas hay (`record::linux::wayland`).

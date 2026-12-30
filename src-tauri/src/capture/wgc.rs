@@ -197,9 +197,15 @@ fn fotografiar_con(
     // viaja por el canal hasta aqui.
     let directo =
         create_direct3d_device(&tarjeta.dispositivo).map_err(|e| AppError::Msg(e.to_string()))?;
+    let blanco = super::hdr::blanco_hdr(&pantalla);
+    let formato = if blanco.is_some() {
+        DirectXPixelFormat::R16G16B16A16Float
+    } else {
+        DirectXPixelFormat::B8G8R8A8UIntNormalized
+    };
     let piscina = Direct3D11CaptureFramePool::CreateFreeThreaded(
         &directo,
-        DirectXPixelFormat::B8G8R8A8UIntNormalized,
+        formato,
         1,
         tamanno,
     )
@@ -244,7 +250,7 @@ fn fotografiar_con(
             }
         }
         // Se copia ANTES de cerrar la piscina, que es la duenna de la textura.
-        let foto = copiar(tarjeta, &fotograma);
+        let foto = copiar(tarjeta, &fotograma, blanco);
         let _ = fotograma.Close();
         foto
     })();
@@ -266,7 +272,7 @@ fn fotografiar_con(
 
 /// La textura del fotograma vive en la tarjeta grafica: se copia a una que el procesador
 /// pueda leer, se abre, y se pasa a RGBA.
-fn copiar(tarjeta: &Tarjeta, fotograma: &Direct3D11CaptureFrame) -> Result<RgbaImage> {
+fn copiar(tarjeta: &Tarjeta, fotograma: &Direct3D11CaptureFrame, blanco: Option<f32>) -> Result<RgbaImage> {
     let de_windows = |e: windows::core::Error| AppError::Msg(e.to_string());
     let textura: ID3D11Texture2D = fotograma
         .Surface()
@@ -275,10 +281,18 @@ fn copiar(tarjeta: &Tarjeta, fotograma: &Direct3D11CaptureFrame) -> Result<RgbaI
         .map_err(de_windows)?;
     let mut desc = D3D11_TEXTURE2D_DESC::default();
     unsafe { textura.GetDesc(&mut desc) };
+    let _turno = COPIANDO.lock();
+    let textura = if let Some(blanco) = blanco {
+        let c = super::hdr::Conversor::nuevo(&tarjeta.dispositivo, (desc.Width, desc.Height), (0, 0), blanco)
+            .map_err(de_windows)?;
+        c.convertir(&tarjeta.dispositivo, &tarjeta.contexto, &textura).map_err(de_windows)?
+    } else {
+        textura
+    };
+    unsafe { textura.GetDesc(&mut desc) };
     let legible = StagingTexture::new(&tarjeta.dispositivo, desc.Width, desc.Height, desc.Format)
         .map_err(|e| AppError::Msg(e.to_string()))?;
 
-    let _turno = COPIANDO.lock();
     let mut abierta = D3D11_MAPPED_SUBRESOURCE::default();
     unsafe {
         tarjeta.contexto.CopyResource(legible.texture(), &textura);
