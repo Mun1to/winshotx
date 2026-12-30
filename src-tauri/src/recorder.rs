@@ -1685,7 +1685,8 @@ mod fogon {
                         stop: stop.clone(),
                         pause: Arc::default(),
                         paused_ms: Arc::default(),
-                        fps: 0,
+                        // Como graba la app: pidiendo 60, vaya la pantalla a lo que vaya.
+                        fps: 60,
                         medidas: medidas.clone(),
                         start: Instant::now(),
                         reciclados: reciclados.clone(),
@@ -1696,12 +1697,13 @@ mod fogon {
                 .unwrap();
                 // Un segundo para que arranque todo, y ocho medidos.
                 let mut tiempos: Vec<u64> = Vec::new();
-                let (mut cpu, mut pintor, mut desde) = (0.0, Duration::ZERO, Instant::now());
+                let (mut cpu, mut pintor, mut desde, mut pintadas) = (0.0, Duration::ZERO, Instant::now(), 0);
                 let mut midiendo = false;
                 while !midiendo || desde.elapsed() < Duration::from_secs(8) {
                     if !midiendo && desde.elapsed() > Duration::from_secs(1) {
                         midiendo = true;
                         (cpu, pintor, desde) = (cpu_del_proceso(), ventana.cpu_pintor(), Instant::now());
+                        pintadas = ventana.vueltas.load(Ordering::Relaxed);
                     }
                     let Ok(frame) = receiver.recv_timeout(Duration::from_millis(50)) else { continue };
                     if midiendo {
@@ -1710,6 +1712,7 @@ mod fogon {
                     fogon.fotograma(frame, &mut cache, &mut encoder, None, &reciclados).unwrap();
                 }
                 let real = desde.elapsed().as_secs_f64();
+                let pintadas = ventana.vueltas.load(Ordering::Relaxed) - pintadas;
                 let gastado = cpu_del_proceso() - cpu - (ventana.cpu_pintor() - pintor).as_secs_f64();
                 stop.store(true, Ordering::Relaxed);
                 drop(receiver);
@@ -1722,9 +1725,10 @@ mod fogon {
                 let _ = std::fs::remove_dir_all(&dir);
                 let huecos: Vec<u64> = tiempos.windows(2).map(|p| p[1] - p[0]).collect();
                 println!(
-                    "{escena:?} {}: {:.1} fps, {} huecos de mas de 25 ms (el peor, {}), {:.0} % de un nucleo; {}; la vista previa se salta {saltados} y cierra en {:.1} s",
+                    "{escena:?} {}: {:.1} fps de {:.1} pintados, {} huecos de mas de 25 ms (el peor, {}), {:.0} % de un nucleo; {}; la vista previa se salta {saltados} y cierra en {:.1} s",
                     if solo_cambios { "por zonas" } else { "entera   " },
                     tiempos.len() as f64 / real,
+                    pintadas as f64 / real,
                     huecos.iter().filter(|h| **h > 25).count(),
                     huecos.iter().max().unwrap_or(&0),
                     gastado / real * 100.0,

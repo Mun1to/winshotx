@@ -78,7 +78,8 @@ pub struct Pantalla {
 }
 
 impl Pantalla {
-    /// Abre la ventana fuera de las pantallas y empieza a pintar a ~60 vueltas por segundo.
+    /// Abre la ventana fuera de las pantallas y empieza a pintar a ~60 vueltas por segundo, o a
+    /// las que diga `WINSHOTX_PINTAR_HZ` (144, como la pantalla de quien graba juegos).
     pub fn abrir(escena: Escena) -> Self {
         let parar = Arc::new(AtomicBool::new(false));
         let cpu = Arc::new(AtomicU64::new(0));
@@ -344,6 +345,9 @@ fn pintar(
     }
     let _ = tx.send(hwnd.0 as isize);
 
+    // Sin esto, con el procesador ocupado se retrasa la ventana y parece que se retrasa la captura.
+    crate::platform::hilo_puntual();
+    let hz = std::env::var("WINSHOTX_PINTAR_HZ").ok().and_then(|v| v.parse::<u64>().ok()).unwrap_or(60);
     let cpu0 = cpu_del_hilo();
     let mut vuelta = 0u32;
     let mut siguiente = Instant::now();
@@ -375,10 +379,10 @@ fn pintar(
         bombear();
         let ahora = Instant::now();
         if ahora < siguiente {
-            std::thread::sleep((siguiente - ahora).min(Duration::from_millis(4)));
+            std::thread::sleep((siguiente - ahora).min(Duration::from_millis(2)));
             continue;
         }
-        siguiente += Duration::from_micros(16_667);
+        siguiente += Duration::from_nanos(1_000_000_000 / hz);
         if ahora > siguiente + Duration::from_millis(50) {
             siguiente = ahora;
         }
