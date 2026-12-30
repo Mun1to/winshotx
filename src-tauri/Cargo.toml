@@ -1,6 +1,6 @@
 [package]
 name = "winshotx"
-version = "0.6.7"
+version = "0.6.8"
 description = "Captura de pantalla y grabación GIF/MP4 local, ligera y open source"
 authors = ["munir"]
 license = "MIT"
@@ -79,6 +79,8 @@ features = [
   # consola de la orden `agent` (el exe de release es de subsistema Windows).
   "Win32_System_Pipes", "Win32_Storage_FileSystem", "Win32_Security", "Win32_Security_Authorization",
   "Win32_System_IO", "Win32_System_Console", "Win32_System_WindowsProgramming", "Win32_System_JobObjects",
+  # Issue #34: la vista previa mientras se graba (`encode/previa.rs`). Ya las encendia windows-capture.
+  "Media_Core", "Media_MediaProperties", "Media_Transcoding", "Security_Cryptography", "System_Threading",
   # S22 (abrir a mano): saber si la copia de la Store la ha arrancado su tarea de inicio.
   "ApplicationModel_Activation",
 ]

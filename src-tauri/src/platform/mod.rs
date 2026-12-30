@@ -47,20 +47,41 @@ pub mod tesseract;
 
 use std::path::Path;
 
-/// Este hilo hace muy poco, pero tiene que hacerlo a su hora: pasa delante de los normales.
+/// Este hilo tiene que hacer lo suyo a su hora, este como este el procesador: se apunta en el
+/// servicio de Windows que existe para eso (MMCSS, el de los programas de audio y de captura).
 ///
 /// Para el que mira el raton y el que recibe la pantalla mientras se graba (issue #34). Con el
-/// procesador ocupado (compilando, o jugando) el sistema los dejaba para cuando hubiera hueco:
-/// en vez de cada 16 ms el raton se llego a mirar una vez en 120, y en el video el puntero iba
-/// a saltos y por detras de lo que pasaba. **Solo para hilos que duermen casi todo el rato**:
-/// uno que trabajase de verdad con esta prioridad dejaria sin procesador a lo que se graba.
+/// procesador ocupado (compilando, o jugando), pedir dormir 16 ms era despertar a los 60 o a
+/// los 190, y en el video el puntero iba a saltos y por detras. **Subirle la prioridad no lo
+/// arregla**: medido con el PC a tope, 55 miradas en 2,7 s con la normal, 57 con la mas alta y
+/// 168, que son todas, asi. Solo para hilos que duermen casi todo el rato.
 pub fn hilo_puntual() {
     #[cfg(windows)]
-    unsafe {
-        use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_HIGHEST};
-        if let Err(error) = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST) {
-            eprintln!("[winshotx] el hilo se queda con la prioridad normal: {error}");
+    {
+        use windows::core::w;
+        use windows::Win32::Foundation::HANDLE;
+        use windows::Win32::System::Threading::{AvRevertMmThreadCharacteristics, AvSetMmThreadCharacteristicsW};
+
+        /// Se suelta al acabar el hilo y desde el mismo hilo, que es como lo pide Windows: sin
+        /// soltarlo se quedaba un asa abierta por cada grabacion.
+        struct Sitio(HANDLE);
+        impl Drop for Sitio {
+            fn drop(&mut self) {
+                let _ = unsafe { AvRevertMmThreadCharacteristics(self.0) };
+            }
         }
+        thread_local! {
+            static SITIO: std::cell::RefCell<Option<Sitio>> = const { std::cell::RefCell::new(None) };
+        }
+        SITIO.with_borrow_mut(|sitio| {
+            if sitio.is_some() {
+                return;
+            }
+            match unsafe { AvSetMmThreadCharacteristicsW(w!("Capture"), &mut 0) } {
+                Ok(asa) => *sitio = Some(Sitio(asa)),
+                Err(error) => eprintln!("[winshotx] el hilo va sin hora garantizada: {error}"),
+            }
+        });
     }
 }
 

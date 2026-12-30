@@ -1753,7 +1753,8 @@ quedaban con las teclas en cada arranque en la bandeja. Se ve con `GetForeground
 
 ## 63. Pedir 60 fotogramas no es dejar pasar uno cada 15 milisegundos
 
-La issue #34 (30-dic-2026): grabaciones que no iban fluidas a 60. Eran cuatro cosas, y ninguna daba error.
+La issue #34 (30-dic-2026): grabaciones que no iban fluidas a 60 y un puntero que iba por detrás. Eran siete
+cosas, y ninguna daba error.
 
 - **El ritmo se lleva con una rejilla, no con un mínimo desde el anterior.** «Que hayan pasado 15 ms» parece
   60 por segundo, y a 60 Hz casi lo es. A 144 Hz llega uno cada 6,9: el segundo (13,9) no pasa y se espera al
@@ -1771,3 +1772,15 @@ La issue #34 (30-dic-2026): grabaciones que no iban fluidas a 60. Eran cuatro co
 - **La grabación leía la pantalla entera en cada fotograma**, cuando el anillo llevaba desde S29 leyendo solo lo
   que cambia. Ahora hace lo mismo, menos con los aros o las teclas pintados al grabar: se animan aunque debajo no
   cambie nada, y sin fotogramas se quedarían quietos a medias.
+- **Las colas de las librerías también cuentan.** El `VideoEncoder` de windows-capture copia cada fotograma (8 MB)
+  a un canal sin tope suyo: con la cola nuestra ya acotada, la memoria se seguía yendo por ahí y al parar había que
+  esperar a que la vaciara. `encode/previa.rs` es el mismo montaje con la cola contada: si va por detrás se salta
+  fotogramas la vista previa, nunca la grabación. Al exportar sigue el de la librería.
+- **Un hilo que duerme 16 ms no despierta a los 16 ms si el procesador está ocupado.** El que mira el ratón llegó a
+  mirarlo una vez en 120 ms, y el puntero se quedaba atrás y saltaba. **Subirle la prioridad no lo arregla** (55
+  miradas en 2,7 s con la normal, 57 con la más alta, y la crítica, peor): lo arregla apuntarlo en MMCSS, el servicio
+  de Windows para audio y captura, con el que salen 168 de 168 y nunca más de 16,6 ms. Es `platform::hilo_puntual`, y
+  hay que soltarlo al acabar el hilo o queda un asa abierta. Lo delató una prueba que «fallaba por el PC cargado»: eso
+  no era ruido, era el fallo. Y la primera cura (la prioridad) se habría publicado de no haberla medido.
+- **El puntero se coge entre dos muestras, no la última**, y con el suavizado «poco» la media también se ciñe a los
+  clics, como ya hacía con «mucho»: pulsar nada más llegar abría el aro al lado del puntero.

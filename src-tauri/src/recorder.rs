@@ -258,7 +258,7 @@ impl Fogon {
         &mut self,
         frame: record::win::CapturedFrame,
         cache: &mut FrameCache,
-        encoder: &mut Option<windows_capture::encoder::VideoEncoder>,
+        encoder: &mut Option<crate::encode::previa::Previa>,
         pintar: Option<&dyn Fn(&mut Vec<u8>, u64)>,
         reciclados: &record::win::Reciclados,
     ) -> Result<bool> {
@@ -290,7 +290,7 @@ impl Fogon {
         reciclados.devolver(bufer);
         if !self.dado_la_vuelta.is_empty() {
             if let Some(enc) = encoder.as_mut() {
-                if let Err(error) = enc.send_frame_buffer(&self.dado_la_vuelta, ts_ms as i64 * 10_000) {
+                if let Err(error) = enc.imagen(&self.dado_la_vuelta, ts_ms) {
                     // Si el codificador falla, la grabacion sigue: el cache es la fuente real.
                     // La vista previa se reescribe luego, en `entregar`.
                     eprintln!("[winshotx] se ha caido la vista previa en vivo: {error}");
@@ -299,6 +299,19 @@ impl Fogon {
             }
         }
         Ok(escrito)
+    }
+}
+
+#[cfg(windows)]
+impl Fogon {
+    /// Lleva un rato sin llegar nada: si la vista previa se salto el ultimo, ahora le cabe.
+    fn quieta(&mut self, encoder: &mut Option<crate::encode::previa::Previa>) {
+        if self.dado_la_vuelta.is_empty() {
+            return;
+        }
+        if encoder.as_mut().is_some_and(|enc| enc.ponerse_al_dia(&self.dado_la_vuelta).is_err()) {
+            *encoder = None;
+        }
     }
 }
 
@@ -384,7 +397,7 @@ impl SalidaDeAudio {
     /// codificador de la vista previa. Si el codificador falla, el sonido se queda fuera de
     /// la vista previa pero la imagen sigue y los archivos tambien: el video exportado
     /// saldra con sonido.
-    fn volcar(&mut self, encoder: &mut Option<windows_capture::encoder::VideoEncoder>) {
+    fn volcar(&mut self, encoder: &mut Option<crate::encode::previa::Previa>) {
         let Some(captura) = self.captura.as_ref() else { return };
         while let Ok(trozo) = captura.trozos.try_recv() {
             let maestro = crate::record::audio::a_pcm16(&trozo.datos);
@@ -411,7 +424,7 @@ impl SalidaDeAudio {
                 None => maestro,
             };
             if codificador
-                .send_audio_buffer(&para_oir, trozo.desde_el_inicio)
+                .sonido(&para_oir)
                 .is_err()
             {
                 *encoder = None;
@@ -423,7 +436,7 @@ impl SalidaDeAudio {
     /// lo hay sin un byte dejaria al exportador buscando un archivo vacio.
     fn cerrar(
         mut self,
-        encoder: &mut Option<windows_capture::encoder::VideoEncoder>,
+        encoder: &mut Option<crate::encode::previa::Previa>,
     ) -> (Option<record::AudioInfo>, Option<crate::contrato::PistasGrabadas>) {
         use record::pistas::{ARCHIVO_MICROFONO, ARCHIVO_PC};
         self.volcar(encoder);
@@ -730,6 +743,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
                     // Con la pantalla quieta no llegan fotogramas, pero el sonido sigue:
                     // se vuelca aqui para que no se acumule en memoria hasta el siguiente.
                     salida.volcar(&mut encoder);
+                    fogon.quieta(&mut encoder);
                     continue;
                 }
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
@@ -781,7 +795,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         // porque Media Foundation solo sabe cuando EMPIEZA cada uno.
         if grabado_ms > last_ts && !fogon.dado_la_vuelta.is_empty() {
             if let Some(enc) = encoder.as_mut() {
-                if let Err(error) = enc.send_frame_buffer(&fogon.dado_la_vuelta, grabado_ms as i64 * 10_000)
+                if let Err(error) = enc.ultima_imagen(&fogon.dado_la_vuelta, grabado_ms)
                 {
                     eprintln!("[winshotx] la vista previa no ha podido cerrar el final: {error}");
                 }
@@ -790,7 +804,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
 
         (session.audio, session.pistas) = salida.cerrar(&mut encoder);
         session.has_audio = session.audio.is_some();
-        let vista_previa_cerrada = encoder.take().is_some_and(|enc| enc.finish().is_ok());
+        let vista_previa_cerrada = encoder.take().is_some_and(|enc| enc.cerrar().is_ok());
         if !vista_previa_cerrada {
             session.mp4_path = None;
         }
@@ -960,12 +974,7 @@ pub fn start(_app: &AppHandle, _region: Rect, _options: RecordOptions) -> Result
 fn build_preview_encoder(
     session: &SessionData,
     audio: Option<crate::record::audio::Formato>,
-) -> Option<windows_capture::encoder::VideoEncoder> {
-    use windows_capture::encoder::{
-        AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoSettingsBuilder,
-        VideoSettingsSubType,
-    };
-
+) -> Option<crate::encode::previa::Previa> {
     let path = session.mp4_path.as_ref()?;
     // Un trozo diminuto no lo codifica Media Foundation (ver `mp4::medida_que_acepta`), y
     // el codificador en vivo no puede agrandarlo: recibe los fotogramas tal cual salen de
@@ -985,23 +994,14 @@ fn build_preview_encoder(
         fps: session.fps,
         quality: 75,
     };
-    VideoEncoder::new(
-        VideoSettingsBuilder::new(session.width, session.height)
-            .sub_type(VideoSettingsSubType::H264)
-            .frame_rate(session.fps)
-            .bitrate(options.bitrate()),
-        match audio {
-            // El codificador recibe enteros de 16 bits, no la coma flotante que da el
-            // mezclador: la conversion la hace `audio::a_pcm16` antes de entregarlo.
-            Some(formato) => AudioSettingsBuilder::default()
-                .channel_count(u32::from(formato.canales))
-                .sample_rate(formato.muestras_por_segundo)
-                .bit_per_sample(16)
-                .disabled(false),
-            None => AudioSettingsBuilder::default().disabled(true),
-        },
-        ContainerSettingsBuilder::default(),
+    // El codificador recibe enteros de 16 bits, no la coma flotante que da el mezclador: la
+    // conversion la hace `audio::a_pcm16` antes de entregarlo.
+    crate::encode::previa::Previa::nueva(
         path,
+        (session.width, session.height),
+        session.fps,
+        options.bitrate(),
+        audio,
     )
     .inspect_err(|error| {
         // Sin esto, una grabacion sin vista previa no dejaba ni una linea: el editor abria
@@ -1714,18 +1714,22 @@ mod fogon {
                 stop.store(true, Ordering::Relaxed);
                 drop(receiver);
                 let _ = control.stop();
-                let _ = encoder.map(|e| e.finish());
+                let saltados = encoder.as_ref().map_or(0, |e| e.saltados());
+                let cerrando = Instant::now();
+                let _ = encoder.map(|e| e.cerrar());
+                let cerrando = cerrando.elapsed();
                 drop(ventana);
                 let _ = std::fs::remove_dir_all(&dir);
                 let huecos: Vec<u64> = tiempos.windows(2).map(|p| p[1] - p[0]).collect();
                 println!(
-                    "{escena:?} {}: {:.1} fps, {} huecos de mas de 25 ms (el peor, {}), {:.0} % de un nucleo; {}",
+                    "{escena:?} {}: {:.1} fps, {} huecos de mas de 25 ms (el peor, {}), {:.0} % de un nucleo; {}; la vista previa se salta {saltados} y cierra en {:.1} s",
                     if solo_cambios { "por zonas" } else { "entera   " },
                     tiempos.len() as f64 / real,
                     huecos.iter().filter(|h| **h > 25).count(),
                     huecos.iter().max().unwrap_or(&0),
                     gastado / real * 100.0,
                     medidas.resumen(),
+                    cerrando.as_secs_f64(),
                 );
             }
         }
@@ -1746,11 +1750,6 @@ mod pruebas_de_audio {
     #[test]
     #[ignore]
     fn el_mp4_sale_con_pista_de_sonido() {
-        use windows_capture::encoder::{
-            AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoSettingsBuilder,
-            VideoSettingsSubType,
-        };
-
         let (ancho, alto, fps) = (320u32, 240u32, 30u32);
         let unico = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -1758,20 +1757,14 @@ mod pruebas_de_audio {
             .unwrap_or(0);
         let destino = std::env::temp_dir().join(format!("winshotx-audio-{unico}.mp4"));
 
-        let mut encoder = VideoEncoder::new(
-            VideoSettingsBuilder::new(ancho, alto)
-                .sub_type(VideoSettingsSubType::H264)
-                .frame_rate(fps)
-                .bitrate(2_000_000),
-            AudioSettingsBuilder::default()
-                .channel_count(2)
-                .sample_rate(48_000)
-                .bit_per_sample(16)
-                .disabled(false),
-            ContainerSettingsBuilder::default(),
-            &destino,
-        )
-        .expect("no se ha podido crear el codificador");
+        let formato = crate::record::audio::Formato {
+            canales: 2,
+            muestras_por_segundo: 48_000,
+            bits_por_muestra: 32,
+        };
+        let mut encoder =
+            crate::encode::previa::Previa::nueva(&destino, (ancho, alto), fps, 2_000_000, Some(formato))
+                .expect("no se ha podido crear el codificador");
 
         // Un segundo: treinta fotogramas y el sonido que les corresponde.
         let bgra = vec![90u8; (ancho * alto) as usize * 4];
@@ -1779,13 +1772,13 @@ mod pruebas_de_audio {
         let por_fotograma = vec![0u8; (48_000 / 30) * 2 * 2];
         for i in 0..fps {
             encoder
-                .send_frame_buffer(&bgra, i as i64 * (10_000_000 / fps as i64))
+                .imagen(&bgra, u64::from(i) * 1_000 / u64::from(fps))
                 .expect("no se ha podido enviar el fotograma");
             encoder
-                .send_audio_buffer(&por_fotograma, 0)
+                .sonido(&por_fotograma)
                 .expect("no se ha podido enviar el sonido");
         }
-        encoder.finish().expect("no se ha podido cerrar el MP4");
+        encoder.cerrar().expect("no se ha podido cerrar el MP4");
 
         let bytes = std::fs::read(&destino).expect("no se ha escrito el MP4");
         let _ = std::fs::remove_file(&destino);

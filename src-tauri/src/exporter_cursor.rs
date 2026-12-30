@@ -110,10 +110,10 @@ fn poco_es_el_movimiento_suave_de_antes_byte_a_byte() {
     let _ = std::fs::remove_dir_all(&session.dir);
 }
 
-/// C1: «mucho» se queda más atrás en un salto, pero en el instante de un clic el puntero
-/// está justo donde se pulsó, y «poco» no.
+/// C1: un salto se suaviza (con «mucho», más), pero en el instante de un clic el puntero está
+/// justo donde se pulsó. Con «poco» también, desde la issue #34: antes llegaba tarde.
 #[test]
-fn mucho_suaviza_mas_y_en_el_clic_esta_en_su_sitio() {
+fn se_suaviza_pero_en_el_clic_esta_en_su_sitio() {
     let mut session = sesion("s7-mucho", &[(0, liso(FONDO))], 3_000);
     // Hacia los 1,5 s el ratón salta de 20 a 90 (la muestra de 1.488 ms ya está en 90) y
     // pulsa al llegar.
@@ -125,12 +125,17 @@ fn mucho_suaviza_mas_y_en_el_clic_esta_en_su_sitio() {
     mucho.edicion.suavizado = Some(Suavizado::Mucho);
     let (_, con_poco) = gif(&session, &poco, "poco");
     let (_, con_mucho) = gif(&session, &mucho, "mucho");
-    let _ = std::fs::remove_dir_all(&session.dir);
 
     let p = punta(en(&con_poco, 1_500)).unwrap();
     let m = punta(en(&con_mucho, 1_500)).unwrap();
     assert!((88..=92).contains(&m), "con «mucho», en el clic está en el clic: {m}");
-    assert!(p < 80, "con «poco» va por detrás del salto: {p}");
+    assert!((88..=92).contains(&p), "con «poco» también: {p}");
+    // Y sin un clic cerca, a los 1.500 ms todavía viene de camino.
+    session.clics.clear();
+    let (_, sin_clic) = gif(&session, &poco, "sin-clic");
+    let s = punta(en(&sin_clic, 1_500)).unwrap();
+    assert!(s < 80, "sin clic se suaviza: {s}");
+    let _ = std::fs::remove_dir_all(&session.dir);
 }
 
 /// C2: con lo escrito el puntero se va, con un fundido, y vuelve al acabar. La pantalla
@@ -204,9 +209,13 @@ fn la_estela_deja_copias_detras_del_puntero() {
         tocados(en(&con, corriendo)),
         tocados(en(&sin, corriendo))
     );
-    assert_eq!(punta(en(&con, corriendo)), punta(en(&sin, corriendo)), "el puntero sigue en su sitio");
-    // Parado (a los 1,9 s ya llegó), la estela no deja nada.
-    assert_eq!(tocados(en(&con, 1_950)), tocados(en(&sin, 1_950)), "parado, sin estela");
+    // Las copias van pegadas al puntero, y la punta se puede encontrar en la de al lado.
+    let (con_ella, sin_ella) = (punta(en(&con, corriendo)).unwrap(), punta(en(&sin, corriendo)).unwrap());
+    assert!(con_ella.abs_diff(sin_ella) <= 3, "el puntero sigue en su sitio: {con_ella} y {sin_ella}");
+    // Parado (a los 1,9 s ya llegó), la estela no deja nada. Iguales no tienen por qué ser: sin
+    // ella se queda pintado el último sitio antes de llegar, a menos de medio píxel.
+    let (con_ella, sin_ella) = (tocados(en(&con, 1_950)), tocados(en(&sin, 1_950)));
+    assert!(con_ella <= sin_ella, "parado, sin estela: {con_ella} y {sin_ella}");
 }
 
 /// A4: la cámara que se acerca deja estela en el borde rojo y azul; quieta encima, no.

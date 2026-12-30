@@ -15,6 +15,8 @@ pub mod jpg;
 pub mod marco;
 pub mod mp4;
 pub mod png;
+#[cfg(windows)]
+pub mod previa;
 pub mod recorte;
 pub mod zoom;
 // Lo nuevo del plan de CleanShot X y Screen Studio, cada sesión debajo de su marca.
