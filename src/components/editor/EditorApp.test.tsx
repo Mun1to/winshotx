@@ -4,7 +4,7 @@
  * Aquí se comprueban dos cosas que ninguna pieza suelta puede ver: que las capas de
  * dibujar caen EXACTAMENTE encima de la imagen, y que las teclas hacen lo que dicen.
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EditorApp } from "./EditorApp";
 import { aplicarIdioma } from "../../lib/i18n";
@@ -626,8 +626,24 @@ describe("el sonido del PC y la voz en la vista previa", () => {
 
   it("si la grabación se paró por el disco, dice por qué y no lo corta", async () => {
     await abrirConPistas({ paradaPorDisco: true, subidaPc: 36.5 });
-    const aviso = await screen.findByText(/^El disco se estaba llenando y he parado la grabación\./);
+    const aviso = await screen.findByText(/^He parado la grabación: el disco se llenaba\./);
     expect(aviso.className).not.toMatch(/\btruncate\b/);
+  });
+
+  // Tras una hora grabando puede no haber nadie delante: a los 20 s ya no quedaba el motivo.
+  it("y ese aviso no se va solo: se cierra con su aspa", async () => {
+    await abrirConPistas({ paradaPorDisco: true });
+    const deQue = /^He parado la grabación/;
+    await screen.findByText(deQue);
+    vi.useFakeTimers();
+    try {
+      act(() => void vi.advanceTimersByTime(3_600_000));
+      expect(screen.getByText(deQue)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+      expect(screen.queryByText(deQue)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

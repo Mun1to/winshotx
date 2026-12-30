@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Pause, Play, VideoOff, Volume1, Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, VideoOff, Volume1, Volume2, VolumeX, X } from "lucide-react";
 import {
   apuntarDelEditor,
   discardSession,
@@ -91,7 +91,7 @@ import {
 
 /** Lo que se dice al abrir una grabación que paró la app porque faltaba disco. */
 const PARADA_POR_DISCO =
-  "El disco se estaba llenando y he parado la grabación. Todo lo grabado hasta ahí está aquí: guárdalo.";
+  "He parado la grabación: el disco se llenaba. Guárdala, y si no cabe, usa «Guardar en…».";
 
 /** Los avisos que no se cortan con puntos suspensivos y se quedan más rato a la vista. */
 const seLeeEntero = (aviso: string) => partirOrden(aviso) !== null || aviso === traduce(PARADA_POR_DISCO);
@@ -539,8 +539,10 @@ export function EditorApp({ sessionId }: { sessionId: string }) {
   // que se queda fijo acaba leyendose como si siguiera pasando.
   // Salvo el que acaba en una orden de terminal («Falta Tesseract. Se instala con: sudo…», en
   // Linux), que se queda lo que se tarda en copiarla.
+  // Y el de que la app paró sola no se va: tras una hora grabando, quien grababa puede no estar
+  // delante, y al volver tiene que encontrarse con el motivo. Se quita con su aspa o al guardar.
   useEffect(() => {
-    if (!aviso) return;
+    if (!aviso || aviso === traduce(PARADA_POR_DISCO)) return;
     const reloj = setTimeout(() => setAviso(null), seLeeEntero(aviso) ? DURA_CON_ORDEN : 5000);
     return () => clearTimeout(reloj);
   }, [aviso]);
@@ -1211,11 +1213,26 @@ export function EditorApp({ sessionId }: { sessionId: string }) {
                 }`}
               >
                 <span
-                  className={`block rounded-lg bg-black/85 px-3 py-1.5 text-[13px] text-white shadow-lg backdrop-blur-md ${
-                    seLeeEntero(aviso) ? "" : "truncate"
+                  className={`rounded-lg bg-black/85 px-3 py-1.5 text-[13px] text-white shadow-lg backdrop-blur-md ${
+                    aviso === t(PARADA_POR_DISCO)
+                      ? "flex items-center gap-2"
+                      : seLeeEntero(aviso)
+                        ? "block"
+                        : "block truncate"
                   }`}
                 >
                   <TextoDeAviso texto={aviso} />
+                  {aviso === t(PARADA_POR_DISCO) && (
+                    <button
+                      type="button"
+                      aria-label={t("Cerrar")}
+                      title={t("Cerrar")}
+                      onClick={() => setAviso(null)}
+                      className="pointer-events-auto -my-0.5 -mr-1.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-neutral-300 transition-colors duration-100 hover:bg-white/15 hover:text-white"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
                 </span>
               </div>
             )}

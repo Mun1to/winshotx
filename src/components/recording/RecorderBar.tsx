@@ -143,19 +143,24 @@ export function RecorderBar() {
         <span
           role="status"
           title={t("Queda poco disco. Si se acaba, la grabación se para sola y se queda guardada")}
-          className="min-w-0 truncate text-[12px] leading-none tabular-nums text-aviso"
+          className={`min-w-0 truncate text-[12px] leading-normal tabular-nums ${
+            minutos < 1 ? "font-semibold text-red-400" : "text-aviso"
+          }`}
         >
-          {t("disco: {n} min", { n: minutos < 1 ? "<1" : minutos })}
+          {t("disco para {n} min", { n: minutos < 1 ? "<1" : minutos })}
         </span>
-      ) : (
+      ) : armado ? null : (
         <span data-tauri-drag-region className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-          {/* El formato suelto, sin cajita: es una palabra corta que se lee sola. */}
-          <span
-            title={tick.format === "gif" ? t("GIF animado") : t("Vídeo MP4")}
-            className="text-[12px] leading-none font-semibold text-neutral-300"
-          >
-            {tick.format === "gif" ? "GIF" : "MP4"}
-          </span>
+          {/* El formato suelto, sin cajita: es una palabra corta que se lee sola. Deja su sitio
+              al tamanno cuando sale, que los dos con los iconos no caben. */}
+          {!cacheGrande && (
+            <span
+              title={tick.format === "gif" ? t("GIF animado") : t("Vídeo MP4")}
+              className="text-[12px] leading-none font-semibold text-neutral-300"
+            >
+              {tick.format === "gif" ? "GIF" : "MP4"}
+            </span>
+          )}
           {tick.audio && (
             <span title={t("Sonido del sistema grabándose")} aria-label={t("Sonido del sistema grabándose")} role="img">
               <Volume2 className="size-3.5 text-neutral-400" aria-hidden="true" />
@@ -179,13 +184,16 @@ export function RecorderBar() {
       )}
 
       <span className="ml-auto flex shrink-0 items-center gap-1">
-        <IconButton
-          icon={pausa ? Play : Pause}
-          label={pausa ? t("Reanudar") : t("Pausar")}
-          shortcut={t("Espacio")}
-          onClick={pausar}
-          disabled={guardando}
-        />
+        {/* Con la pregunta desplegada y el aviso del disco no caben los tres: cede la pausa. */}
+        {!(armado && minutos !== null) && (
+          <IconButton
+            icon={pausa ? Play : Pause}
+            label={pausa ? t("Reanudar") : t("Pausar")}
+            shortcut={t("Espacio")}
+            onClick={pausar}
+            disabled={guardando}
+          />
+        )}
         <IconButton
           icon={Square}
           label={t("Parar")}

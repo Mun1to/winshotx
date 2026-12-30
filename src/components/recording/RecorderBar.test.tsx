@@ -56,10 +56,15 @@ describe("lo que dice la barra", () => {
   it("lo que se lee va a 12 px como poco, el formato sin caja y el aviso en su color", async () => {
     render(<RecorderBar />);
     await act(async () => {
-      emite(EVENTS.recordingTick, tick({ bytes: CACHE_AVISO + 1, audio: true, microphone: true }));
+      emite(EVENTS.recordingTick, tick({ audio: true, microphone: true }));
     });
     const formato = screen.getByText("MP4");
     expect(formato.className).not.toMatch(/\bborder\b|\brounded/);
+    // En 360 px no caben el formato, los dos iconos y el tamaño: con mucho grabado manda el tamaño.
+    await act(async () => {
+      emite(EVENTS.recordingTick, tick({ bytes: CACHE_AVISO + 1, audio: true, microphone: true }));
+    });
+    expect(screen.queryByText("MP4")).toBeNull();
     const tamanno = screen.getByTitle(/La caché sin pérdida/);
     expect(tamanno.className).toMatch(/\btext-aviso\b/);
     await act(async () => {
@@ -102,13 +107,19 @@ describe("lo que dice la barra", () => {
     await act(async () => {
       emite(EVENTS.recordingTick, tick({ bytes: CACHE_AVISO + 1, discoQuedaMs: 7 * 60_000 + 59_000 }));
     });
-    expect(screen.getByRole("status")).toHaveTextContent("disco: 7 min");
+    expect(screen.getByRole("status")).toHaveTextContent("disco para 7 min");
     expect(screen.getByRole("status").className).toMatch(/\btext-aviso\b/);
     expect(screen.queryByText(/GB|MB/)).toBeNull();
     await act(async () => {
       emite(EVENTS.recordingTick, tick({ discoQuedaMs: 40_000 }));
     });
-    expect(screen.getByRole("status")).toHaveTextContent("disco: <1 min");
+    expect(screen.getByRole("status")).toHaveTextContent("disco para <1 min");
+    expect(screen.getByRole("status")).toHaveClass("text-red-400");
+    // Con «¿Descartar?» desplegado el aviso se queda, y quien deja su sitio es la pausa.
+    fireEvent.click(screen.getByRole("button", { name: "Descartar" }));
+    expect(screen.getByRole("status")).toHaveTextContent("disco para <1 min");
+    expect(screen.queryByRole("button", { name: /Pausar/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Parar/ })).toBeInTheDocument();
   });
 
   it("en pausa lo dice, y el boton pasa a reanudar", async () => {

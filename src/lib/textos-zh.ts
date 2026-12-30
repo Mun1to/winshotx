@@ -382,11 +382,11 @@ export const ZH: Record<string, string> = {
   "Vídeo MP4": "MP4 视频",
   "Sonido del sistema grabándose": "正在录制系统声音",
   "Micrófono grabándose": "正在录制麦克风",
-  "El disco se estaba llenando y he parado la grabación. Todo lo grabado hasta ahí está aquí: guárdalo.":
-    "磁盘快满了，录制已自动停止。停止之前的内容都在这里，请保存。",
+  "He parado la grabación: el disco se llenaba. Guárdala, y si no cabe, usa «Guardar en…».":
+    "录制已自动停止：磁盘快满了。请保存；如果放不下，请用“保存到…”。",
   "Queda poco disco. Si se acaba, la grabación se para sola y se queda guardada":
     "磁盘空间不足。用完时录制会自动停止并保留",
-  "disco: {n} min": "磁盘：{n} 分钟",
+  "disco para {n} min": "磁盘还够 {n} 分钟",
   "La caché sin pérdida está ocupando mucho disco: para y exporta":
     "无损缓存占用磁盘过多：请停止并导出",
   "¿Descartar?": "丢弃？",
