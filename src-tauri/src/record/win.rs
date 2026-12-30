@@ -52,6 +52,24 @@ fn cursor_y_borde(capture_cursor: bool) -> (CursorCaptureSettings, DrawBorderSet
     )
 }
 
+/// Cada cuanto deja Windows que llegue un fotograma, con lo que dice este Windows.
+fn cada_cuanto(fps: u32) -> MinimumUpdateIntervalSettings {
+    use windows_capture::graphics_capture_api::GraphicsCaptureApi as Api;
+    intervalo(fps, Api::is_minimum_update_interval_supported().unwrap_or(false))
+}
+
+/// Issue #34. Desde Windows 11 24H2, si no se le dice nada, Windows no entrega mas de uno cada
+/// 16,7 ms: en una pantalla de 144 Hz son 48 por segundo, elija lo que elija `Ritmo` despues.
+/// Se le pide un cuarto del paso, para poder quedarse con el que cae mas cerca de su turno, y
+/// nunca menos de 1 ms: por debajo hace como si no se le hubiera dicho nada
+/// (robmikh/Win32CaptureSample#82).
+fn intervalo(fps: u32, se_puede: bool) -> MinimumUpdateIntervalSettings {
+    if !se_puede {
+        return MinimumUpdateIntervalSettings::Default;
+    }
+    MinimumUpdateIntervalSettings::Custom(Duration::from_millis((250 / u64::from(fps.max(1))).max(1)))
+}
+
 /// windows-capture identifica monitores por HMONITOR, asi que se lo pedimos a Win32.
 pub(crate) fn monitor_at(x: i32, y: i32) -> Result<WcMonitor> {
     use windows::Win32::Foundation::POINT;
@@ -681,7 +699,7 @@ pub fn start(
         cursor,
         borde,
         SecondaryWindowSettings::Default,
-        MinimumUpdateIntervalSettings::Default,
+        cada_cuanto(fps),
         DirtyRegionSettings::Default,
         hdr::formato(blanco),
         (flags, blanco),
@@ -745,7 +763,7 @@ pub fn start_window(
         cursor,
         borde,
         SecondaryWindowSettings::Default,
-        MinimumUpdateIntervalSettings::Default,
+        cada_cuanto(fps),
         DirtyRegionSettings::Default,
         hdr::formato(blanco),
         (flags, blanco),
@@ -757,6 +775,18 @@ pub fn start_window(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Issue #34: sin esto Windows entrega 48 por segundo en una pantalla de 144 Hz.
+    #[test]
+    fn a_windows_se_le_piden_fotogramas_de_sobra_para_elegir() {
+        use MinimumUpdateIntervalSettings as I;
+        assert_eq!(intervalo(60, true), I::Custom(Duration::from_millis(4)));
+        assert_eq!(intervalo(30, true), I::Custom(Duration::from_millis(8)));
+        // Con menos de 1 ms Windows vuelve a su tope de siempre.
+        assert_eq!(intervalo(1_000, true), I::Custom(Duration::from_millis(1)));
+        // Antes de la 24H2 no existe, y pedirlo es no arrancar.
+        assert_eq!(intervalo(60, false), I::Default);
+    }
 
     /// Lo que se pide en cada Windows: en el 11 como siempre, y en el 10 lo de Windows, que
     /// es lo único con lo que la grabación arranca (revisión del 16-nov).

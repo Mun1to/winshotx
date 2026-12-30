@@ -1753,13 +1753,17 @@ quedaban con las teclas en cada arranque en la bandeja. Se ve con `GetForeground
 
 ## 63. Pedir 60 fotogramas no es dejar pasar uno cada 15 milisegundos
 
-La issue #34 (30-dic-2026): grabaciones que no iban fluidas a 60 y un puntero que iba por detrás. Eran siete
+La issue #34 (30-dic-2026): grabaciones que no iban fluidas a 60 y un puntero que iba por detrás. Eran ocho
 cosas, y ninguna daba error.
 
 - **El ritmo se lleva con una rejilla, no con un mínimo desde el anterior.** «Que hayan pasado 15 ms» parece
   60 por segundo, y a 60 Hz casi lo es. A 144 Hz llega uno cada 6,9: el segundo (13,9) no pasa y se espera al
   tercero, 48 por segundo; a 75 Hz, 37,5. Con rejilla (`record/ritmo.rs`) cada turno se cuenta desde cuando
   TOCABA el anterior, y el retraso de uno lo recupera el siguiente.
+- **Y debajo hay otro tope igual, puesto por Windows.** Desde la 24H2, si no se le dice nada, la captura no entrega más
+  de una imagen cada 16,7 ms: a 144 Hz, otra vez 48, con la rejilla perfecta y todas las pruebas en verde. Se quita con
+  `MinUpdateInterval` (`win.rs::cada_cuanto`), y nunca por debajo de 1 ms, que es como no decirle nada. La simulación no
+  podía verlo; lo vio contar lo pintado y lo grabado en una pantalla de 144 Hz (`medir_la_grabacion`).
 - **Un fotograma se marca con la hora a la que se vio, no con la que llegó.** Windows la da
   (`SystemRelativeTime`, el mismo contador que `Instant`). El ratón se apunta con la suya, así que la pantalla
   iba por detrás del puntero y de los clics. Al reanudar una pausa puede llegar uno de antes: `Horas` no deja
