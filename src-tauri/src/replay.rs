@@ -927,6 +927,8 @@ impl Vigia {
         let hilo = {
             let (visto, parar) = (visto.clone(), parar.clone());
             std::thread::spawn(move || {
+                // Con el procesador ocupado, un clic corto cabia entero entre dos miradas.
+                crate::platform::hilo_puntual();
                 let x_en = |x: i32| ((x - region.x) as f32 * fx).round() as i32;
                 let y_en = |y: i32| ((y - region.y) as f32 * fy).round() as i32;
                 let mut raton = record::raton::Vigilante::default();

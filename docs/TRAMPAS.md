@@ -1786,6 +1786,7 @@ cosas, y ninguna daba error.
   de Windows para audio y captura, con el que salen 168 de 168 y nunca más de 16,6 ms. Es `platform::hilo_puntual`, y
   hay que soltarlo al acabar el hilo o queda un asa abierta. Lo delató una prueba que «fallaba por el PC cargado»: eso
   no era ruido, era el fallo. Y la primera cura (la prioridad) se habría publicado de no haberla medido.
+  El hilo gemelo del anillo (`replay::Vigia`) se quedó sin ella y volvió a delatarlo una prueba: «0 clics de 1».
 - **El puntero se coge entre dos muestras, no la última**, y con el suavizado «poco» la media también se ciñe a los
   clics, como ya hacía con «mucho»: pulsar nada más llegar abría el aro al lado del puntero.
 - **La vista previa que se salta fotogramas tiene que ponerse al día sola.** Si el que no cupo era el último antes de
