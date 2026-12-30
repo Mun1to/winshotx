@@ -65,6 +65,7 @@ Eight sections, a **search box** (`Ctrl+F`) that finds any setting by its name, 
 ### And also
 
 - **Cover up personal data.** One click finds the emails, phone numbers, cards, bank accounts and ID numbers, in a picture or in a video, and the mosaic **destroys the pixels** instead of smudging them. A card has to pass its check digit, so an invoice does not come out half covered.
+- **Long recordings.** Until you close the editor, every frame is kept without loss, and that takes disk: a real recording of 70 minutes took 29 GB, about 0.4 GB a minute, and full-screen video takes more. With less than ten minutes of room left the bar says so, and it stops by itself while the file still fits.
 - **The last few seconds.** It can record all the time in memory, and `Ctrl+Shift+6` keeps the last 15, 30 or 60 seconds. The good part almost always happens **before** anyone presses record.
 - **Text out of an image.** `T` reads it with Windows' own OCR and copies it, on a recording too.
 - **Pin a shot.** `A` leaves it floating on top of everything, right where it was.

@@ -65,6 +65,7 @@ Ocho apartados, un **buscador** (`Ctrl+F`) que encuentra cualquier ajuste por su
 ### Y además
 
 - **Tapar datos personales.** Un clic encuentra los correos, teléfonos, tarjetas, cuentas bancarias y DNI, en una imagen o en un vídeo, y el mosaico **destruye los píxeles** en vez de emborronarlos. Una tarjeta tiene que pasar su dígito de control, así que una factura no sale tapada a medias.
+- **Grabaciones largas.** Hasta que cierras el editor, cada fotograma se guarda sin pérdida, y eso ocupa disco: una grabación real de 70 minutos ocupó 29 GB, unos 0,4 GB por minuto, y un vídeo a pantalla completa ocupa más. Cuando quedan menos de diez minutos de sitio, la barra lo dice, y se para sola mientras el archivo todavía cabe.
 - **Los últimos segundos.** Puede grabar todo el rato en memoria, y `Ctrl+Mayús+6` se queda con los últimos 15, 30 o 60 segundos. Lo bueno casi siempre pasa **antes** de que nadie dé a grabar.
 - **El texto de una imagen.** `T` lo lee con el OCR de Windows y lo copia, también en una grabación.
 - **Anclar una captura.** `A` la deja flotando encima de todo, justo donde estaba.
