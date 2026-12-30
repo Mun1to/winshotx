@@ -432,6 +432,11 @@ export const RU: Record<string, string> = {
   "Vídeo MP4": "Видео MP4",
   "Sonido del sistema grabándose": "Системный звук записывается",
   "Micrófono grabándose": "Микрофон записывается",
+  "El disco se estaba llenando y he parado la grabación. Todo lo grabado hasta ahí está aquí: guárdalo.":
+    "Диск заполнялся, поэтому запись остановлена. Всё записанное до этого здесь: сохраните её.",
+  "Queda poco disco. Si se acaba, la grabación se para sola y se queda guardada":
+    "На диске мало места. Если оно закончится, запись остановится сама и сохранится",
+  "disco: {n} min": "диск: {n} мин",
   "La caché sin pérdida está ocupando mucho disco: para y exporta":
     "Кэш без потерь занимает много места: остановите и экспортируйте",
   "¿Descartar?": "Удалить?",

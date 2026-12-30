@@ -130,7 +130,7 @@ What an agent does to record a demo of a web page and hand back an MP4:
 5. `export` with `{"session": "3f9c2a7b1d", "output": "demo.mp4", "zoomOnClicks": 0.5}`:
    `{"ok":true,"file":"C:\\work\\my-app\\demo.mp4","seconds":41.2,"bytes":5321456}`
 
-`maxSeconds` is a safety limit: if the agent forgets to stop, the recording ends on its own.
+`maxSeconds` is a safety limit: if the agent forgets to stop, the recording ends on its own. It also ends on its own when the disk is filling up, and then the answer to `record_stop` carries `"diskFull": true`.
 `record_stop` afterwards still works and waits until the recording is saved.
 
 ## From the command line: `winshotx.exe agent`

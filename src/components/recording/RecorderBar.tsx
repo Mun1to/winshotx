@@ -103,6 +103,9 @@ export function RecorderBar() {
   }, [descartar, pausar]);
 
   const cacheGrande = tick.bytes > CACHE_AVISO;
+  // Con el disco justo, los minutos que quedan van en vez de lo demás: es lo que hay que saber,
+  // y en 360 px no cabe todo sin empujar los botones.
+  const minutos = tick.discoQuedaMs == null ? null : Math.floor(tick.discoQuedaMs / 60_000);
 
   return (
     <div
@@ -136,8 +139,16 @@ export function RecorderBar() {
         <span className="text-[12px] leading-none text-neutral-400">{t("Guardando…")}</span>
       ) : pausa ? (
         <span className="text-[12px] leading-none text-aviso">{t("en pausa")}</span>
+      ) : minutos !== null ? (
+        <span
+          role="status"
+          title={t("Queda poco disco. Si se acaba, la grabación se para sola y se queda guardada")}
+          className="min-w-0 truncate text-[12px] leading-none tabular-nums text-aviso"
+        >
+          {t("disco: {n} min", { n: minutos < 1 ? "<1" : minutos })}
+        </span>
       ) : (
-        <span data-tauri-drag-region className="flex items-center gap-1.5">
+        <span data-tauri-drag-region className="flex min-w-0 items-center gap-1.5 overflow-hidden">
           {/* El formato suelto, sin cajita: es una palabra corta que se lee sola. */}
           <span
             title={tick.format === "gif" ? t("GIF animado") : t("Vídeo MP4")}
@@ -167,7 +178,7 @@ export function RecorderBar() {
         </span>
       )}
 
-      <span className="ml-auto flex items-center gap-1">
+      <span className="ml-auto flex shrink-0 items-center gap-1">
         <IconButton
           icon={pausa ? Play : Pause}
           label={pausa ? t("Reanudar") : t("Pausar")}

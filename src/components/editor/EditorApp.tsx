@@ -51,7 +51,7 @@ import { FondoVivo } from "./FondoVivo";
 import { CarcasaVista } from "./CarcasaVista";
 import { CapaCamara } from "./CapaCamara";
 import type { Edicion, TramoZoom } from "../../lib/contrato";
-import { DURA_CON_ORDEN, partirOrden, tError, useT } from "../../lib/i18n";
+import { DURA_CON_ORDEN, partirOrden, t as traduce, tError, useT } from "../../lib/i18n";
 import { TextoDeAviso } from "../ui/Orden";
 import { aplicarTema } from "../../lib/tema";
 import {
@@ -88,6 +88,13 @@ import {
   mover,
   type VolumenDeLaVista,
 } from "../../lib/volumenDeLaVista";
+
+/** Lo que se dice al abrir una grabación que paró la app porque faltaba disco. */
+const PARADA_POR_DISCO =
+  "El disco se estaba llenando y he parado la grabación. Todo lo grabado hasta ahí está aquí: guárdalo.";
+
+/** Los avisos que no se cortan con puntos suspensivos y se quedan más rato a la vista. */
+const seLeeEntero = (aviso: string) => partirOrden(aviso) !== null || aviso === traduce(PARADA_POR_DISCO);
 
 export function EditorApp({ sessionId }: { sessionId: string }) {
   const t = useT();
@@ -240,6 +247,8 @@ export function EditorApp({ sessionId }: { sessionId: string }) {
         // «Sonido», que suele estar plegado, y el 16-nov eso hizo pensar que la vista previa
         // no sonaba.
         if (info.subidaPc) setAviso(t("El sonido del PC llegó casi mudo: lo he subido {n} dB", { n: Math.round(info.subidaPc) }));
+        // Esto manda sobre lo de arriba: quien grababa no ha parado, y tiene que saber por qué.
+        if (info.paradaPorDisco) setAviso(t(PARADA_POR_DISCO));
         ponerFotogramas(turno, frameList);
         setSettings(config);
         // Desde la 0.5 el editor sigue el tema de la app, como las demás ventanas: hasta aquí
@@ -532,7 +541,7 @@ export function EditorApp({ sessionId }: { sessionId: string }) {
   // Linux), que se queda lo que se tarda en copiarla.
   useEffect(() => {
     if (!aviso) return;
-    const reloj = setTimeout(() => setAviso(null), partirOrden(aviso) ? DURA_CON_ORDEN : 5000);
+    const reloj = setTimeout(() => setAviso(null), seLeeEntero(aviso) ? DURA_CON_ORDEN : 5000);
     return () => clearTimeout(reloj);
   }, [aviso]);
 
@@ -1195,15 +1204,15 @@ export function EditorApp({ sessionId }: { sessionId: string }) {
             {/* Lo que pasa AHORA se cuenta arriba, donde no hay nada que pulsar, y se va solo.
                 La letra es blanca y no la del tema: el fondo es negro también con el tema claro. */}
             {aviso && (
-              // Un renglón, cortado si no cabe; el que lleva una orden se parte en vez de cortarse.
+              // Un renglón, cortado si no cabe; el que hay que leer entero se parte en vez de cortarse.
               <div
                 className={`pointer-events-none absolute top-3 left-1/2 max-w-[80%] -translate-x-1/2 ${
-                  partirOrden(aviso) ? "w-max" : ""
+                  seLeeEntero(aviso) ? "w-max" : ""
                 }`}
               >
                 <span
                   className={`block rounded-lg bg-black/85 px-3 py-1.5 text-[13px] text-white shadow-lg backdrop-blur-md ${
-                    partirOrden(aviso) ? "" : "truncate"
+                    seLeeEntero(aviso) ? "" : "truncate"
                   }`}
                 >
                   <TextoDeAviso texto={aviso} />

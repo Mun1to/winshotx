@@ -53,6 +53,7 @@ mod viejo_s29;
 mod bench_thumbs;
 pub mod buffer;
 pub mod delta;
+pub mod disco;
 pub mod eco;
 pub(crate) mod letras;
 #[cfg(target_os = "linux")]
@@ -258,14 +259,69 @@ impl SessionData {
         )?;
         Ok(())
     }
+
+    /// Lo mismo al acabar de grabar, y si en el disco no cabe ni esto, suelta el final de la
+    /// grabacion para hacerle sitio: sin `session.json` no se puede abrir nada de ella.
+    pub fn persist_como_sea(&mut self) -> Result<()> {
+        self.persist_con(|ruta, texto| std::fs::write(ruta, texto))
+    }
+
+    fn persist_con(&mut self, mut escribir: impl FnMut(&Path, &str) -> std::io::Result<()>) -> Result<()> {
+        use std::io::ErrorKind::{QuotaExceeded, StorageFull};
+        loop {
+            let texto = serde_json::to_string_pretty(self)?;
+            let Err(error) = escribir(&self.dir.join("session.json"), &texto) else {
+                return Ok(());
+            };
+            if self.frames.len() < 2 || !matches!(error.kind(), StorageFull | QuotaExceeded) {
+                return Err(error.into());
+            }
+            let fin = |f: &FrameEntry| f.offset + u64::from(f.len);
+            let hace_falta = texto.len() as u64 + (1 << 20);
+            let hasta = self.frames.last().map_or(0, fin).saturating_sub(hace_falta);
+            let quedan = self.frames.iter().take_while(|f| fin(f) <= hasta).count();
+            self.frames.truncate(quedan.clamp(1, self.frames.len() - 1));
+            File::options()
+                .write(true)
+                .open(self.cache_path())?
+                .set_len(self.frames.last().map_or(0, fin))?;
+            eprintln!("[grabar] no cabía la sesión: se queda en {} fotogramas", self.frames.len());
+        }
+    }
+}
+
+/// El archivo de los fotogramas. En las pruebas puede tener un tope, para llenarle el disco.
+struct Archivo {
+    archivo: File,
+    #[cfg(test)]
+    cabe: Option<u64>,
+}
+
+impl Write for Archivo {
+    fn write(&mut self, datos: &[u8]) -> std::io::Result<usize> {
+        #[cfg(test)]
+        if let Some(cabe) = self.cabe.as_mut() {
+            // Como un disco de verdad: entra lo que cabe, y al siguiente intento, el error.
+            let entra = datos.len().min(*cabe as usize);
+            if entra == 0 && !datos.is_empty() {
+                return Err(std::io::ErrorKind::StorageFull.into());
+            }
+            *cabe -= entra as u64;
+            return self.archivo.write_all(&datos[..entra]).map(|()| entra);
+        }
+        self.archivo.write(datos)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.archivo.flush()
+    }
 }
 
 /// Escritor secuencial del cache de fotogramas.
 pub struct FrameCache {
-    file: BufWriter<File>,
+    file: BufWriter<Archivo>,
     offset: u64,
     entries: Vec<FrameEntry>,
-    dir: PathBuf,
     /// El ultimo fotograma completo, para poder comparar con el que llega. Ocupa una
     /// imagen en memoria (9 MB a 1920x1200), que es mucho menos de lo que se ahorra en
     /// disco cada segundo.
@@ -291,10 +347,16 @@ impl FrameCache {
             std::fs::create_dir_all(padre)?;
         }
         Ok(Self {
-            file: BufWriter::with_capacity(1 << 20, File::create(ruta)?),
+            file: BufWriter::with_capacity(
+                1 << 20,
+                Archivo {
+                    archivo: File::create(ruta)?,
+                    #[cfg(test)]
+                    cabe: None,
+                },
+            ),
             offset: 0,
             entries: Vec::new(),
-            dir: ruta.to_path_buf(),
             anterior: None,
             desde_entero: 0,
         })
@@ -412,11 +474,25 @@ impl FrameCache {
     }
 
     /// Cierra el fichero y calcula la duracion real de cada fotograma.
-    pub fn finish(mut self, total_ms: u64, fallback_fps: u32) -> Result<Vec<FrameEntry>> {
-        self.file.flush()?;
-        calcular_duraciones(&mut self.entries, total_ms, fallback_fps);
-        let _ = self.dir;
-        Ok(self.entries)
+    ///
+    /// Si lo ultimo ya no entra en el disco, la grabacion acaba en el ultimo fotograma que
+    /// llego entero: cada uno solo depende de los de delante, asi que lo anterior vale igual.
+    pub fn finish(self, mut total_ms: u64, fallback_fps: u32) -> Result<Vec<FrameEntry>> {
+        let Self { mut file, mut entries, .. } = self;
+        if let Err(error) = file.flush() {
+            let en_disco = file.get_ref().archivo.metadata()?.len();
+            let enteros = entries.iter().take_while(|e| e.offset + u64::from(e.len) <= en_disco).count();
+            eprintln!("[grabar] no cabe el final ({error}): quedan {enteros} de {} fotogramas", entries.len());
+            if enteros == 0 {
+                return Err(error.into());
+            }
+            entries.truncate(enteros);
+            total_ms = 0;
+            // Sin esto, al soltarlo volveria a intentar escribir lo que no cabe.
+            let _ = file.into_parts();
+        }
+        calcular_duraciones(&mut entries, total_ms, fallback_fps);
+        Ok(entries)
     }
 }
 
@@ -947,6 +1023,77 @@ mod tests {
         }
         let vieja: SessionData = serde_json::from_value(vieja).expect("una sesión de antes");
         assert!(vieja.marcas_zoom.is_empty() && vieja.escritura.is_empty() && vieja.camara.is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Con el disco lleno a mitad de una grabacion se perdia ENTERA: el error de escribir un
+    /// fotograma acababa con el hilo que graba antes de guardar la sesion, y al parar no
+    /// quedaba nada (30-dic-2026). Lo que ya esta en el disco tiene que valer.
+    #[test]
+    fn si_el_disco_se_llena_se_queda_lo_grabado_hasta_ahi() {
+        let (ancho, alto) = (512u32, 512u32);
+        let dir = carpeta("disco-lleno");
+        let mut cache = FrameCache::new(&dir).unwrap();
+        cache.file.get_mut().cabe = Some(5_000_000);
+        let mut originales: Vec<Vec<u8>> = Vec::new();
+        let fallo = (0..40u32).find_map(|i| {
+            let mut frame = con_grano(ancho, alto);
+            frame.rotate_left(i as usize * 4);
+            let resultado = cache.push_rgba(&frame, ancho, alto, u64::from(i) * 33);
+            originales.push(frame);
+            resultado.err()
+        });
+        assert!(fallo.is_some(), "el disco de mentira no se ha llenado");
+
+        let frames = cache.finish(originales.len() as u64 * 33, 30).expect("se ha perdido la grabacion entera");
+        assert!(frames.len() >= 3, "solo quedan {} fotogramas", frames.len());
+        assert!(frames.last().unwrap().duration_ms < 100, "el final se ha estirado");
+        let sesion = sesion_de(&dir, frames, ancho, alto);
+        for i in 0..sesion.frames.len() {
+            assert!(read_frame(&sesion, i).unwrap().as_raw() == &originales[i], "el fotograma {i} no es el que se grabo");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Y si tampoco cabe `session.json`, que en una grabacion larga son megas, se le hace
+    /// sitio con el final. Lo que queda se abre y se lee igual.
+    #[test]
+    fn si_no_cabe_la_sesion_se_le_hace_sitio_con_el_final() {
+        let (ancho, alto) = (512u32, 512u32);
+        let dir = carpeta("sin-sitio-para-la-sesion");
+        let mut cache = FrameCache::new(&dir).unwrap();
+        let mut originales: Vec<Vec<u8>> = Vec::new();
+        for i in 0..8u32 {
+            let mut frame = con_grano(ancho, alto);
+            frame.rotate_left(i as usize * 4);
+            cache.push_rgba(&frame, ancho, alto, u64::from(i) * 33).unwrap();
+            originales.push(frame);
+        }
+        let frames = cache.finish(8 * 33, 30).unwrap();
+        let mut sesion = sesion_de(&dir, frames, ancho, alto);
+        let archivo = sesion.cache_path();
+        // El disco tiene justo lo que ya ocupan los fotogramas.
+        let disco = std::fs::metadata(&archivo).unwrap().len();
+        sesion
+            .persist_con(|ruta, texto| {
+                if std::fs::metadata(&archivo)?.len() + texto.len() as u64 > disco {
+                    return Err(std::io::ErrorKind::StorageFull.into());
+                }
+                std::fs::write(ruta, texto)
+            })
+            .expect("se ha perdido la grabacion entera");
+
+        let leida: SessionData =
+            serde_json::from_str(&std::fs::read_to_string(dir.join("session.json")).unwrap()).unwrap();
+        assert!((3..8).contains(&leida.frames.len()), "quedan {} fotogramas", leida.frames.len());
+        for i in 0..leida.frames.len() {
+            assert!(read_frame(&leida, i).unwrap().as_raw() == &originales[i], "el fotograma {i} no es el que se grabo");
+        }
+
+        // Un error que no es de sitio no toca lo grabado.
+        let antes = sesion.frames.len();
+        assert!(sesion.persist_con(|_, _| Err(std::io::ErrorKind::PermissionDenied.into())).is_err());
+        assert_eq!(sesion.frames.len(), antes);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

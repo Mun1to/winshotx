@@ -227,6 +227,8 @@ pub struct Parada {
     pub segundos: f64,
     /// La paró `maxSeconds` antes de que llegara el `stop`.
     pub por_tope: bool,
+    /// La paró la app porque el disco se llenaba: puede acabar antes de lo que se esperaba.
+    pub por_disco: bool,
 }
 
 pub struct Exportado {
@@ -662,6 +664,9 @@ fn ejecutar(orden: Orden, hace: &dyn Hace) -> Result<Value, String> {
             if parada.por_tope {
                 valor["maxSecondsReached"] = Value::Bool(true);
             }
+            if parada.por_disco {
+                valor["diskFull"] = Value::Bool(true);
+            }
             Ok(valor)
         }
         Orden::Exportar(pedido) => {
@@ -690,6 +695,7 @@ pub(crate) mod pruebas {
     pub(crate) struct Doble {
         pub pedido: RefCell<Vec<String>>,
         pub grabando: RefCell<Option<String>>,
+        pub por_disco: RefCell<bool>,
     }
 
     pub(crate) fn caja(x: i32, y: i32, ancho: u32, alto: u32) -> Caja {
@@ -732,7 +738,7 @@ pub(crate) mod pruebas {
         fn parar(&self) -> Result<Parada, String> {
             let sesion = self.grabando.borrow_mut().take().ok_or("Nothing is being recorded.")?;
             self.pedido.borrow_mut().push("parar".into());
-            Ok(Parada { sesion, segundos: 12.34567, por_tope: false })
+            Ok(Parada { sesion, segundos: 12.34567, por_tope: false, por_disco: *self.por_disco.borrow() })
         }
         fn exportar(&self, pedido: &PedidoDeExportar) -> Result<Exportado, String> {
             self.pedido.borrow_mut().push(format!("exportar {pedido:?}"));
@@ -935,6 +941,16 @@ pub(crate) mod pruebas {
         let r = pide(&d, r#"{"command":"stop"}"#);
         assert_eq!(r, json!({"ok":true,"session":"abc123","seconds":12.346}));
         assert!(error_de(&d, r#"{"command":"stop"}"#).contains("Nothing is being recorded"));
+    }
+
+    /// Si el disco se llenó, la grabación es más corta de lo que el agente espera: se le dice.
+    #[test]
+    fn si_la_paro_el_disco_stop_lo_dice() {
+        let d = Doble::default();
+        pide(&d, r#"{"command":"record","screen":0}"#);
+        *d.por_disco.borrow_mut() = true;
+        let r = pide(&d, r#"{"command":"stop"}"#);
+        assert_eq!(r, json!({"ok":true,"session":"abc123","seconds":12.346,"diskFull":true}));
     }
 
     #[test]

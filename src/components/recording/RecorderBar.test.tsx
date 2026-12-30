@@ -93,6 +93,24 @@ describe("lo que dice la barra", () => {
     expect(screen.getByText(/GB|MB/)).toBeInTheDocument();
   });
 
+  it("con el disco justo dice los minutos que quedan, en vez del tamanno", async () => {
+    render(<RecorderBar />);
+    await act(async () => {
+      emite(EVENTS.recordingTick, tick({ bytes: CACHE_AVISO + 1, discoQuedaMs: null }));
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+    await act(async () => {
+      emite(EVENTS.recordingTick, tick({ bytes: CACHE_AVISO + 1, discoQuedaMs: 7 * 60_000 + 59_000 }));
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("disco: 7 min");
+    expect(screen.getByRole("status").className).toMatch(/\btext-aviso\b/);
+    expect(screen.queryByText(/GB|MB/)).toBeNull();
+    await act(async () => {
+      emite(EVENTS.recordingTick, tick({ discoQuedaMs: 40_000 }));
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("disco: <1 min");
+  });
+
   it("en pausa lo dice, y el boton pasa a reanudar", async () => {
     render(<RecorderBar />);
     await act(async () => {

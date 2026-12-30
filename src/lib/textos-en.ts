@@ -388,6 +388,11 @@ export const EN: Record<string, string> = {
   "Vídeo MP4": "MP4 video",
   "Sonido del sistema grabándose": "System sound being recorded",
   "Micrófono grabándose": "Microphone being recorded",
+  "El disco se estaba llenando y he parado la grabación. Todo lo grabado hasta ahí está aquí: guárdalo.":
+    "The disk was filling up, so I stopped the recording. Everything up to that point is here: save it.",
+  "Queda poco disco. Si se acaba, la grabación se para sola y se queda guardada":
+    "The disk is nearly full. If it runs out, the recording stops by itself and is kept",
+  "disco: {n} min": "disk: {n} min",
   "La caché sin pérdida está ocupando mucho disco: para y exporta":
     "The lossless cache is taking up a lot of disk: stop and export",
   "¿Descartar?": "Discard?",

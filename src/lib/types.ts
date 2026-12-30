@@ -169,6 +169,8 @@ export interface SessionInfo {
   subidaPc?: number | null;
   /** La vista previa se intentó escribir y no salió: no hay que seguir esperándola. */
   previaFallida?: boolean;
+  /** La paró la app porque el disco se estaba llenando, no quien grababa. */
+  paradaPorDisco?: boolean;
 }
 
 /**
@@ -274,6 +276,8 @@ export interface RecordingTick {
   /** Si el sonido del sistema está entrando de verdad, no si se pidió. */
   audio: boolean;
   microphone: boolean;
+  /** Cuánto más se puede grabar antes de que falte disco. Sin dato, hay de sobra. */
+  discoQuedaMs?: number | null;
 }
 
 export type ExportFormat = "gif" | "mp4" | "png" | "jpg";

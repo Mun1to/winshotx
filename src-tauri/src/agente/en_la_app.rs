@@ -162,7 +162,7 @@ impl Hace for EnLaApp {
 
     fn parar(&self) -> Result<Parada, String> {
         match crate::recorder::parar_sin_editor(&self.app, None) {
-            Ok(session) => Ok(Parada { sesion: session.id.clone(), segundos: segundos(&session), por_tope: false }),
+            Ok(session) => Ok(Parada { sesion: session.id.clone(), segundos: segundos(&session), por_tope: false, por_disco: false }),
             Err(AppError::NoRecording) => parada_por_tope().ok_or_else(|| {
                 "Nothing is being recorded. If you started a recording, it was already stopped (from the screen, or by its maxSeconds); export it with the session id that \"record\" returned.".to_string()
             }),
@@ -248,21 +248,40 @@ fn vigilar_tope(app: AppHandle, sesion: String, tope: f64) {
         if !esperar_tope(tope_ms, Duration::from_millis(100), lleva) {
             return;
         }
-        DEL_AGENTE.lock().tope = Tope::Parando(sesion.clone());
-        match crate::recorder::parar_sin_editor(&app, Some(&sesion)) {
-            Ok(session) => {
-                DEL_AGENTE.lock().tope =
-                    Tope::Parada(Parada { sesion: session.id.clone(), segundos: segundos(&session), por_tope: true });
-            }
-            Err(error) => {
-                // Lo paró otro justo a la vez (un `stop`, la barra): ese ya tiene su sesión.
-                if !matches!(error, AppError::NoRecording) {
-                    eprintln!("[agente] no se ha podido parar al llegar a maxSeconds: {error}");
-                }
-                DEL_AGENTE.lock().tope = Tope::Nada;
-            }
-        }
+        parar_y_apuntar(&app, &sesion, false);
     });
+}
+
+/// Para la grabación `sesion` y guarda la respuesta para el `stop` que llegue después, que es
+/// cuando el agente se entera. `por_disco` dice quién la para: si no, es `maxSeconds`.
+fn parar_y_apuntar(app: &AppHandle, sesion: &str, por_disco: bool) {
+    DEL_AGENTE.lock().tope = Tope::Parando(sesion.to_string());
+    let tope = match crate::recorder::parar_sin_editor(app, Some(sesion)) {
+        Ok(session) => Tope::Parada(Parada {
+            sesion: session.id.clone(),
+            segundos: segundos(&session),
+            por_tope: !por_disco,
+            por_disco,
+        }),
+        Err(error) => {
+            // Lo paró otro justo a la vez (un `stop`, la barra): ese ya tiene su sesión.
+            if !matches!(error, AppError::NoRecording) {
+                eprintln!("[agente] no se ha podido parar la grabación: {error}");
+            }
+            Tope::Nada
+        }
+    };
+    DEL_AGENTE.lock().tope = tope;
+}
+
+/// El disco se está llenando: si `sesion` la empezó un agente, se para aquí, sin abrir ningún
+/// editor en la pantalla de nadie. `false` si no es suya, y entonces la para quien pregunta.
+pub(crate) fn parar_la_del_agente(app: &AppHandle, sesion: &str) -> bool {
+    if DEL_AGENTE.lock().ultima.as_deref() != Some(sesion) {
+        return false;
+    }
+    parar_y_apuntar(app, sesion, true);
+    true
 }
 
 /// Espera a que `lleva` (lo grabado, en ms) llegue a `tope_ms`: `true` si llega y `false` si

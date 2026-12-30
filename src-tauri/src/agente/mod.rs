@@ -20,6 +20,8 @@ pub mod cliente;
 mod consola;
 #[cfg(any(windows, target_os = "linux"))]
 mod en_la_app;
+#[cfg(any(windows, target_os = "linux"))]
+pub(crate) use en_la_app::parar_la_del_agente;
 pub mod linea;
 pub mod mcp;
 pub mod ordenes;

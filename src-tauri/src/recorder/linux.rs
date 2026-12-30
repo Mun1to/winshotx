@@ -284,6 +284,8 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
     let writer_stop = stop.clone();
     let writer_fin = fin_ms.clone();
     let writer_descartar = descartar.clone();
+    let sin_sitio = Arc::new(AtomicBool::new(false));
+    let writer_sin_sitio = sin_sitio.clone();
     let writer = std::thread::spawn(move || -> Result<SessionData> {
         let mut session = session_seed;
         let (width, height) = (session.width, session.height);
@@ -319,9 +321,18 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
             if let Some(pintor) = pintor {
                 pintor.anotador().lock().pintar(&mut frame.rgba, width, height, frame.ts_ms);
             }
-            if cache.push_rgba(&frame.rgba, width, height, frame.ts_ms)? {
-                writer_frames.store(cache.frame_count() as u64, Ordering::Relaxed);
-                writer_bytes.store(cache.bytes_written(), Ordering::Relaxed);
+            match cache.push_rgba(&frame.rgba, width, height, frame.ts_ms) {
+                Ok(true) => {
+                    writer_frames.store(cache.frame_count() as u64, Ordering::Relaxed);
+                    writer_bytes.store(cache.bytes_written(), Ordering::Relaxed);
+                }
+                Ok(false) => {}
+                Err(error) => {
+                    // Igual que en Windows: aqui se acaba, y lo de atras se guarda.
+                    eprintln!("[grabar] no se puede seguir escribiendo la grabación: {error}");
+                    writer_sin_sitio.store(true, Ordering::Relaxed);
+                    break;
+                }
             }
             if let Some(p) = previa.as_mut() {
                 let (devuelto, viva) = p.fotograma(frame.rgba, width, height, frame.ts_ms);
@@ -339,6 +350,12 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
         // Cuanto se grabo de verdad, y no el instante del ultimo fotograma: con el final
         // quieto no llega ninguno, y el video se cortaria donde llego el ultimo.
         let grabado_ms = writer_fin.load(Ordering::Relaxed).max(last_ts);
+        // Sin sitio, lo primero que se suelta es la vista previa: se rehace de los fotogramas.
+        if writer_sin_sitio.load(Ordering::Relaxed) {
+            if let Some(previa) = previa.take() {
+                let _ = std::fs::remove_file(&previa.ruta);
+            }
+        }
         session.mp4_path = previa.take().and_then(|p| p.cerrar(grabado_ms));
         session.frames = cache.finish(grabado_ms, session.fps)?;
 
@@ -402,7 +419,7 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
         if writer_descartar.load(Ordering::Relaxed) {
             return Ok(session);
         }
-        session.persist()?;
+        session.persist_como_sea()?;
         Ok(session)
     });
 
@@ -456,7 +473,7 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
             Err(error) => eprintln!("[grabar] sin marco alrededor de la grabación: {error}"),
         }
     }
-    spawn_ticker(app.clone(), stop);
+    spawn_ticker(app.clone(), stop, super::vigilar_el_disco(id.clone(), &dir, region, fps, sin_sitio));
 
     Ok(SessionInfo {
         id,
@@ -475,6 +492,7 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
         pico_microfono: None,
         subida_pc: None,
         previa_fallida: false,
+        parada_por_disco: false,
     })
 }
 

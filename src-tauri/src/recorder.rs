@@ -77,6 +77,8 @@ pub struct RecordingTick {
     pub audio: bool,
     /// Y el microfono.
     pub microphone: bool,
+    /// Cuanto mas se puede grabar, si queda poco disco (`record::disco`).
+    pub disco_queda_ms: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -110,6 +112,16 @@ pub struct SessionInfo {
     /// La vista previa se intento escribir y no salio (`replay::previa_fallida`): el editor
     /// deja de esperarla aunque se haya perdido el aviso.
     pub previa_fallida: bool,
+    /// La paro la app porque el disco se llenaba: el editor lo dice al abrirla.
+    pub parada_por_disco: bool,
+}
+
+/// Las grabaciones que no paro quien grababa, sino la app, porque faltaba disco. Solo dura lo
+/// que la app abierta: es para contarlo al abrir el editor, no un dato de la grabacion.
+static PARADAS_POR_DISCO: parking_lot::Mutex<Vec<String>> = parking_lot::Mutex::new(Vec::new());
+
+fn parada_por_disco(id: &str) -> bool {
+    PARADAS_POR_DISCO.lock().iter().any(|p| p == id)
 }
 
 impl From<&SessionData> for SessionInfo {
@@ -144,6 +156,7 @@ impl From<&SessionData> for SessionInfo {
             pico_microfono,
             subida_pc,
             previa_fallida: crate::replay::previa_fallida(&data.id),
+            parada_por_disco: parada_por_disco(&data.id),
         }
     }
 }
@@ -547,6 +560,8 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
     let fin_ms = Arc::new(AtomicU64::new(0));
     let writer_fin = fin_ms.clone();
     let writer_descartar = descartar.clone();
+    let sin_sitio = Arc::new(AtomicBool::new(false));
+    let writer_sin_sitio = sin_sitio.clone();
     // Los bufers de fotograma van y vuelven entre la captura y este hilo: reservar ocho
     // megabytes nuevos treinta veces por segundo era lo mas caro de cada fotograma.
     let reciclados = win::Reciclados::default();
@@ -640,9 +655,21 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
                     .pintar(&mut rgba, width, height, frame.ts_ms);
             }
 
-            if cache.push_rgba(&rgba, width, height, frame.ts_ms)? {
-                writer_frames.store(cache.frame_count() as u64, Ordering::Relaxed);
-                writer_bytes.store(cache.bytes_written(), Ordering::Relaxed);
+            match cache.push_rgba(&rgba, width, height, frame.ts_ms) {
+                Ok(true) => {
+                    writer_frames.store(cache.frame_count() as u64, Ordering::Relaxed);
+                    writer_bytes.store(cache.bytes_written(), Ordering::Relaxed);
+                }
+                Ok(false) => {}
+                Err(error) => {
+                    // El disco se ha llenado antes de que el vigia parase (`disco::Vigia`): lo
+                    // llena otro programa, o va mas deprisa de lo que se mira. Aqui se acaba, y
+                    // lo de atras se guarda como si se hubiera pulsado «parar»; antes este error
+                    // se llevaba el hilo por delante, y con el la grabacion entera.
+                    eprintln!("[winshotx] no se puede seguir escribiendo la grabación: {error}");
+                    writer_sin_sitio.store(true, Ordering::Relaxed);
+                    break;
+                }
             }
             if let Some(enc) = encoder.as_mut().filter(|_| para_vista_previa) {
                 if let Err(error) = enc.send_frame_buffer(&dado_la_vuelta, frame.ts_ms as i64 * 10_000)
@@ -655,6 +682,13 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
             }
             reciclados_escritor.devolver(rgba);
             salida.volcar(&mut encoder);
+        }
+        // Sin sitio, lo primero que se suelta es la vista previa: se rehace de los fotogramas.
+        if writer_sin_sitio.load(Ordering::Relaxed) {
+            encoder = None;
+            if let Some(previa) = session.mp4_path.take() {
+                let _ = std::fs::remove_file(previa);
+            }
         }
         // La cámara se avisa ya, y va cerrando su archivo mientras aquí se cierra el resto.
         if let Some(camara) = camara.as_ref() {
@@ -728,7 +762,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         // Las miniaturas de la tira NO se hacen aqui: son lo que mas tarda al parar (una
         // por fotograma) y el editor no las necesita para abrir. Se hacen despues, con el
         // editor ya delante, y la tira se rellena cuando llegan. Ver `entregar`.
-        session.persist()?;
+        session.persist_como_sea()?;
         Ok(session)
     });
 
@@ -800,6 +834,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         pico_microfono: None,
         subida_pc: None,
         previa_fallida: false,
+        parada_por_disco: false,
     };
 
     *state.recording.lock() = Some(recording);
@@ -815,7 +850,7 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         }
         Err(error) => eprintln!("no se ha podido abrir la barra de grabacion: {error}"),
     }
-    spawn_ticker(app.clone(), stop);
+    spawn_ticker(app.clone(), stop, vigilar_el_disco(id, &dir, region, fps, sin_sitio));
     Ok(info)
 }
 
@@ -911,7 +946,22 @@ fn tick_de(recording: &RecordingState, saving: bool) -> RecordingTick {
         format: recording.cabecera.format.clone(),
         audio: recording.cabecera.audio,
         microphone: recording.cabecera.microphone,
+        disco_queda_ms: None,
     }
+}
+
+/// Lo que hace falta para parar una grabacion antes de que el disco se la lleve.
+struct ElDisco {
+    id: String,
+    vigia: record::disco::Vigia,
+    /// Lo pone el escritor si llega a fallarle una escritura.
+    sin_sitio: Arc<AtomicBool>,
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+fn vigilar_el_disco(id: String, dir: &std::path::Path, region: Rect, fps: u32, sin_sitio: Arc<AtomicBool>) -> ElDisco {
+    let mp4 = crate::encode::mp4::Mp4Options { width: region.width, height: region.height, fps, quality: 75 };
+    ElDisco { id, vigia: record::disco::Vigia::nuevo(dir, mp4.bitrate()), sin_sitio }
 }
 
 /// Se emite directamente a la barra: un emit global tropieza con las ventanas recien
@@ -924,7 +974,7 @@ fn avisar_barra(app: &AppHandle, tick: RecordingTick) {
     }
 }
 
-fn spawn_ticker(app: AppHandle, stop: Arc<AtomicBool>) {
+fn spawn_ticker(app: AppHandle, stop: Arc<AtomicBool>, mut disco: ElDisco) {
     std::thread::spawn(move || {
         while !stop.load(Ordering::Relaxed) {
             let tick = {
@@ -932,7 +982,13 @@ fn spawn_ticker(app: AppHandle, stop: Arc<AtomicBool>) {
                 let guard = state.recording.lock();
                 guard.as_ref().map(|recording| tick_de(recording, false))
             };
-            let Some(tick) = tick else { break };
+            let Some(mut tick) = tick else { break };
+            let queda = disco.vigia.mirar(tick.elapsed_ms, tick.bytes);
+            if queda == record::disco::Disco::Lleno || disco.sin_sitio.load(Ordering::Relaxed) {
+                parar_por_disco(&app, &disco.id);
+                break;
+            }
+            tick.disco_queda_ms = queda.queda_ms();
             avisar_barra(&app, tick);
             std::thread::sleep(Duration::from_millis(200));
         }
@@ -980,8 +1036,38 @@ fn terminar(mut recording: RecordingState) -> Result<SessionData> {
 /// Ahora la barra recibe un ultimo tick con `saving` y se queda diciendo «Guardando…»
 /// hasta que se cierra sola.
 pub fn stop(app: &AppHandle) -> Result<()> {
+    parar(app, None)
+}
+
+/// Para la grabacion `id` porque se acaba el disco, y la guarda como si la hubiera parado quien
+/// graba. Va siempre al editor, aunque en los ajustes este apagado: ahi se dice por que se paro,
+/// y se puede elegir otro disco donde guardarla. La de un agente la recoge su siguiente `stop`.
+fn parar_por_disco(app: &AppHandle, id: &str) {
+    eprintln!("[winshotx] el disco se está llenando: se para la grabación {id}");
+    PARADAS_POR_DISCO.lock().push(id.to_string());
+    #[cfg(any(windows, target_os = "linux"))]
+    if crate::agente::parar_la_del_agente(app, id) {
+        return;
+    }
+    if let Err(error) = parar(app, Some(id)) {
+        // La acaba de parar quien graba, a la vez: no fue el disco.
+        PARADAS_POR_DISCO.lock().retain(|p| p != id);
+        eprintln!("[winshotx] ya estaba parada: {error}");
+    }
+}
+
+/// `por_disco` es la grabacion que se para porque falta sitio, y solo esa: en lo que se mira el
+/// disco puede haber empezado otra.
+fn parar(app: &AppHandle, por_disco: Option<&str>) -> Result<()> {
     let state = app.state::<AppState>();
-    let Some(recording) = state.recording.lock().take() else {
+    let recording = {
+        let mut guard = state.recording.lock();
+        if por_disco.is_some_and(|id| guard.as_ref().is_some_and(|r| r.id != id)) {
+            return Err(AppError::NoRecording);
+        }
+        guard.take()
+    };
+    let Some(recording) = recording else {
         return Err(AppError::NoRecording);
     };
     avisar_barra(app, tick_de(&recording, true));
@@ -989,7 +1075,7 @@ pub fn stop(app: &AppHandle) -> Result<()> {
     crate::miniatura::fuera_de_la_grabacion(false);
     #[cfg(target_os = "linux")]
     crate::tray::al_cambiar_la_grabacion(app);
-    let open_editor = state.settings.read().open_editor_after_recording;
+    let open_editor = por_disco.is_some() || state.settings.read().open_editor_after_recording;
     let barra = recording.barra.clone();
 
     let handle = app.clone();

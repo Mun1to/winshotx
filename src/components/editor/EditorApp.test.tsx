@@ -623,6 +623,12 @@ describe("el sonido del PC y la voz en la vista previa", () => {
     await abrirConPistas({ sonidoPc: "C:\\t\\sonido-pc.wav", picoPc: 0.49, subidaPc: 36.5 });
     expect(await screen.findByText("El sonido del PC llegó casi mudo: lo he subido 37 dB")).toBeInTheDocument();
   });
+
+  it("si la grabación se paró por el disco, dice por qué y no lo corta", async () => {
+    await abrirConPistas({ paradaPorDisco: true, subidaPc: 36.5 });
+    const aviso = await screen.findByText(/^El disco se estaba llenando y he parado la grabación\./);
+    expect(aviso.className).not.toMatch(/\btruncate\b/);
+  });
 });
 
 describe("silenciar la vista previa", () => {

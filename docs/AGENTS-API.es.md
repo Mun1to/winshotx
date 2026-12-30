@@ -134,7 +134,7 @@ Lo que hace un agente para grabar la demo de una página web y devolver un MP4:
 5. `export` con `{"session": "3f9c2a7b1d", "output": "demo.mp4", "zoomOnClicks": 0.5}`:
    `{"ok":true,"file":"C:\\trabajo\\mi-app\\demo.mp4","seconds":41.2,"bytes":5321456}`
 
-`maxSeconds` es un tope de seguridad: si al agente se le olvida parar, la grabación se acaba sola.
+`maxSeconds` es un tope de seguridad: si al agente se le olvida parar, la grabación se acaba sola. También se acaba sola si el disco se está llenando, y entonces la respuesta de `record_stop` trae `"diskFull": true`.
 `record_stop` después sigue funcionando y espera a que la grabación esté guardada.
 
 ## Desde la línea de órdenes: `winshotx.exe agent`
