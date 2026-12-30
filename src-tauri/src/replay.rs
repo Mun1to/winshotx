@@ -484,7 +484,7 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
         con_cursor,
         fps,
         CaptureFlags {
-            sender,
+            sender: sender.into(),
             crop: (0, 0, 0, 0),
             stop: stop.clone(),
             // El anillo no se pausa a peticion de nadie: o graba o esta apagado, porque
@@ -494,7 +494,8 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
             // lo de antes y lo de despues quedan cosidos.
             pause: pause.clone(),
             paused_ms: paused_ms.clone(),
-            min_interval_ms: 0,
+            fps: 0,
+            medidas: Default::default(),
             // El mismo cero que la cocina: el «ahora» de rescatar y los clics van con este reloj.
             start: inicio,
             reciclados,
@@ -630,7 +631,7 @@ pub fn start(app: &AppHandle) -> Result<ReplayStatus> {
     let (ordenes, buzon) = channel::<Orden>();
     let reciclados = linux::Reciclados::default();
     let raton_cocido = preparada.raton_cocido();
-    let en_marcha = preparada.grabar(marcha.clone(), sender, reciclados.clone());
+    let en_marcha = preparada.grabar(marcha.clone(), sender.into(), reciclados.clone());
     eprintln!(
         "[replay] encendido: {}x{} en {},{} a {fps} por segundo, {segundos} s",
         region.width, region.height, region.x, region.y
@@ -2710,12 +2711,13 @@ mod pruebas_con_pantalla {
             false,
             fps,
             CaptureFlags {
-                sender,
+                sender: sender.into(),
                 crop: (0, 0, 0, 0),
                 stop: stop.clone(),
                 pause: Arc::new(AtomicBool::new(false)),
                 paused_ms: Arc::new(AtomicU64::new(0)),
-                min_interval_ms: 0,
+                fps: 0,
+                medidas: Default::default(),
                 start: Instant::now(),
                 reciclados: win::Reciclados::default(),
                 solo_cambios: false,

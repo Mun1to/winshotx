@@ -14,7 +14,6 @@
 //! que da donde esta y que dibujo tiene.
 
 use std::collections::HashMap;
-use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
 use x11rb::connection::Connection;
@@ -23,6 +22,7 @@ use x11rb::protocol::xfixes::ConnectionExt as _;
 use x11rb::protocol::xproto::{ConnectionExt as _, ImageFormat, ImageOrder, Window};
 use x11rb::rust_connection::RustConnection;
 
+use super::super::cola::Entrega;
 use super::{bgrx_a_rgba, puntero_de_argb, EnMarcha, Fotograma, Marcha, RastroVivo, Reciclados};
 use crate::capture::Rect;
 use crate::error::{AppError, Result};
@@ -218,7 +218,7 @@ impl Preparada {
         image::RgbaImage::from_raw(r.width, r.height, rgba).ok_or_else(|| AppError::Msg(format!("{QUE}: no tiene las medidas pedidas")))
     }
 
-    pub fn grabar(self, marcha: Marcha, salida: Sender<Fotograma>, reciclados: Reciclados) -> EnMarcha {
+    pub fn grabar(self, marcha: Marcha, salida: Entrega<Fotograma>, reciclados: Reciclados) -> EnMarcha {
         let region = self.region;
         let del_raton = marcha.clone();
         let rastro = RastroVivo::default();
@@ -233,7 +233,7 @@ impl Preparada {
 const HUECO_RARO: Duration = Duration::from_millis(250);
 
 /// El hilo de la imagen: una foto de la region cada `1/fps`, y fuera solo las que cambian.
-fn capturar(preparada: Preparada, marcha: Marcha, salida: Sender<Fotograma>, reciclados: Reciclados) {
+fn capturar(preparada: Preparada, marcha: Marcha, salida: Entrega<Fotograma>, reciclados: Reciclados) {
     let Preparada { conexion, raiz, region, fps, segmento } = preparada;
     let paso = Duration::from_micros(1_000_000 / u64::from(fps.max(1)));
     let (x, y) = (region.x as i16, region.y as i16);
@@ -307,7 +307,7 @@ fn capturar(preparada: Preparada, marcha: Marcha, salida: Sender<Fotograma>, rec
         let mut rgba = reciclados.coger();
         rgba.resize(largo, 0);
         bgrx_a_rgba(&previo, &mut rgba);
-        if salida.send(Fotograma { rgba, ts_ms }).is_err() {
+        if !salida.send(Fotograma { rgba, ts_ms }) {
             break;
         }
     }

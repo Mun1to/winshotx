@@ -109,8 +109,11 @@ describe("el ratón y los aros", () => {
     [66, 30, 30],
   ];
 
-  it("el ratón es la última anotación que no es posterior", () => {
-    expect(cursorEn(rastro, 40)).toEqual([20, 20]);
+  it("entre dos anotaciones seguidas, el ratón va de camino", () => {
+    expect(cursorEn(rastro, 33)).toEqual([20, 20]);
+    expect(cursorEn(rastro, 49.5)).toEqual([25, 25]);
+    // Un hueco largo no es un camino: se queda donde estaba.
+    expect(cursorEn([[0, 1, 1], [900, 9, 9]], 600)).toEqual([1, 1]);
     expect(cursorEn(rastro, 66)).toEqual([30, 30]);
     expect(cursorEn(rastro, -1)).toBeNull();
   });

@@ -57,6 +57,7 @@ use spa::pod::serialize::PodSerializer;
 use spa::pod::Pod;
 use spa::utils::{Choice, ChoiceEnum, ChoiceFlags, Direction, Fraction, Id, Rectangle, SpaTypes};
 
+use super::super::cola::Entrega;
 use super::{EnMarcha, Fotograma, Marcha, RastroVivo, Reciclados};
 use crate::capture::wayland::PantallaGtk;
 use crate::capture::{MonitorInfo, Rect};
@@ -432,7 +433,7 @@ enum Aviso {
 
 struct Emision {
     marcha: Marcha,
-    salida: Sender<Fotograma>,
+    salida: Entrega<Fotograma>,
     reciclados: Reciclados,
     intervalo_ms: u64,
 }
@@ -804,7 +805,7 @@ impl Preparada {
         self.raton.clone()
     }
 
-    pub fn grabar(mut self, marcha: Marcha, salida: Sender<Fotograma>, reciclados: Reciclados) -> EnMarcha {
+    pub fn grabar(mut self, marcha: Marcha, salida: Entrega<Fotograma>, reciclados: Reciclados) -> EnMarcha {
         let intervalo_ms = 1000 / u64::from(self.fps.max(1));
         if let Some(avisos) = self.avisos.take() {
             let _ = avisos.send(Aviso::Empezar(Emision { marcha, salida, reciclados, intervalo_ms }));
@@ -887,7 +888,7 @@ impl Estado {
         let mut rgba = emision.reciclados.coger();
         rgba.clear();
         rgba.extend_from_slice(&self.ultimo);
-        let _ = emision.salida.send(Fotograma { rgba, ts_ms: ahora });
+        emision.salida.send(Fotograma { rgba, ts_ms: ahora });
         self.proximo_ms = ahora + emision.intervalo_ms;
         self.por_mandar = false;
     }

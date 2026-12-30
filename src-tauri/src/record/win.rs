@@ -1,7 +1,6 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::Sender;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use windows_capture::capture::{Context, GraphicsCaptureApiHandler};
 use windows_capture::frame::Frame;
@@ -16,8 +15,10 @@ use crate::capture::{hdr, Rect};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Direct3D11::ID3D11Texture2D;
 use crate::error::{AppError, Result};
+use crate::record::cola::Entrega;
 use crate::record::comparar_gpu::{Cambio, Comparador};
 use crate::record::delta::Parche;
+use crate::record::ritmo::{Horas, Ritmo};
 
 /// El cursor y el borde amarillo, como se pueden pedir en ESTE Windows.
 ///
@@ -82,16 +83,50 @@ pub struct CapturedFrame {
     pub video: Option<super::anillo_video::FotogramaDeVideo>,
 }
 
+impl super::cola::Peso for CapturedFrame {
+    fn peso(&self) -> u64 {
+        self.bgra.len() as u64
+    }
+}
+
+/// Como va la captura, para el registro y para los bancos. En microsegundos.
+#[derive(Default)]
+pub struct Medidas {
+    pub entregados: AtomicU64,
+    /// Lo que tardan en llegar desde que salen en pantalla: la suma y el peor.
+    pub retraso: AtomicU64,
+    pub retraso_peor: AtomicU64,
+    /// Lo que la captura ha estado esperando sitio en la cola.
+    pub espera: AtomicU64,
+}
+
+impl Medidas {
+    /// Una linea para el registro: si alguien dice que su video va a tirones, aqui se ve si
+    /// los fotogramas llegaban tarde o si el escritor no daba abasto.
+    pub fn resumen(&self) -> String {
+        let entregados = self.entregados.load(Ordering::Relaxed);
+        let ms = |us: u64| us as f64 / 1000.0;
+        format!(
+            "{entregados} fotogramas capturados; llegan {:.1} ms despues de verse (el peor, {:.1}); la captura ha esperado {:.0} ms al disco",
+            ms(self.retraso.load(Ordering::Relaxed)) / entregados.max(1) as f64,
+            ms(self.retraso_peor.load(Ordering::Relaxed)),
+            ms(self.espera.load(Ordering::Relaxed)),
+        )
+    }
+}
+
 #[derive(Clone)]
 pub struct CaptureFlags {
-    pub sender: Sender<CapturedFrame>,
+    pub sender: Entrega<CapturedFrame>,
     /// Recorte dentro del monitor: x1, y1, x2, y2.
     pub crop: (u32, u32, u32, u32),
     pub stop: Arc<AtomicBool>,
     pub pause: Arc<AtomicBool>,
     /// Milisegundos acumulados en pausa, para que el reloj no cuente ese tiempo.
     pub paused_ms: Arc<AtomicU64>,
-    pub min_interval_ms: u64,
+    /// Los fotogramas por segundo pedidos. Los ponen `start` y `start_window`.
+    pub fps: u32,
+    pub medidas: Arc<Medidas>,
     /// El cero del reloj de los fotogramas. Lo crea quien arranca la grabacion y lo
     /// comparte con el hilo que muestrea el raton: asi el rastro y la imagen van en el
     /// mismo tiempo. Antes cada uno tenia su `Instant::now()` y se separaban unos
@@ -188,7 +223,8 @@ pub struct RegionCapture {
     blanco: Option<f32>,
     conversor: Option<hdr::Conversor>,
     flags: CaptureFlags,
-    last_emit: Option<Instant>,
+    ritmo: Ritmo,
+    horas: Horas,
     lector: Option<Lector>,
     /// Con `solo_cambios`: la comparacion en la GPU con el ultimo fotograma entregado. Ver
     /// `comparar_gpu`.
@@ -210,11 +246,14 @@ impl GraphicsCaptureApiHandler for RegionCapture {
     type Error = Box<dyn std::error::Error + Send + Sync>;
 
     fn new(ctx: Context<Self::Flags>) -> std::result::Result<Self, Self::Error> {
+        // Este hilo es el que recibe la pantalla: `new` corre ya en el.
+        crate::platform::hilo_puntual();
         Ok(Self {
+            ritmo: Ritmo::nuevo(ctx.flags.0.fps),
+            horas: Horas::default(),
             flags: ctx.flags.0,
             blanco: ctx.flags.1,
             conversor: None,
-            last_emit: None,
             lector: None,
             comparador: None,
             sin_comparador: false,
@@ -243,10 +282,11 @@ impl GraphicsCaptureApiHandler for RegionCapture {
         // Los que se saltan no hacen falta para nada: se compara siempre con el ultimo
         // ENTREGADO, no con el anterior de Windows.
         let now = Instant::now();
-        if let Some(last) = self.last_emit {
-            if now.duration_since(last).as_millis() < self.flags.min_interval_ms as u128 {
-                return Ok(());
-            }
+        let retraso = retraso_de(frame);
+        let visto = now.checked_sub(retraso).unwrap_or(now).saturating_duration_since(self.flags.start);
+        let visto_us = visto.as_micros() as u64;
+        if !self.ritmo.toca(visto_us) {
+            return Ok(());
         }
 
         let (x1, y1, x2, y2) = self.flags.crop;
@@ -326,15 +366,18 @@ impl GraphicsCaptureApiHandler for RegionCapture {
             },
             None => None,
         };
-        let elapsed = now.duration_since(self.flags.start).as_millis() as u64;
-        let ts_ms = elapsed.saturating_sub(self.flags.paused_ms.load(Ordering::Relaxed));
+        let ts_ms = self.horas.marcar(visto_us / 1000, self.flags.paused_ms.load(Ordering::Relaxed));
+        let medidas = Arc::clone(&self.flags.medidas);
+        medidas.entregados.fetch_add(1, Ordering::Relaxed);
+        medidas.retraso.fetch_add(retraso.as_micros() as u64, Ordering::Relaxed);
+        medidas.retraso_peor.fetch_max(retraso.as_micros() as u64, Ordering::Relaxed);
 
         if a_la_tarjeta {
             match self.a_la_tarjeta(frame, &textura, (x1, y1), hay) {
                 Ok(Some(video)) => {
-                    self.last_emit = Some(now);
+                    self.ritmo.entregado(visto_us);
                     self.en_video = true;
-                    let _ = self.flags.sender.send(CapturedFrame { bgra: Vec::new(), ts_ms, zonas: None, video: Some(video) });
+                    self.flags.sender.send(CapturedFrame { bgra: Vec::new(), ts_ms, zonas: None, video: Some(video) });
                 }
                 Ok(None) => {
                     // El codificador va por detras y no queda textura libre. Este se salta, y
@@ -358,7 +401,7 @@ impl GraphicsCaptureApiHandler for RegionCapture {
             }
             return Ok(());
         }
-        self.last_emit = Some(now);
+        self.ritmo.entregado(visto_us);
 
         // De donde se lee: de la copia que ya hizo el comparador (la region recortada, en
         // 0,0), o del fotograma de Windows.
@@ -373,12 +416,14 @@ impl GraphicsCaptureApiHandler for RegionCapture {
             verificacion::comparar(frame, &textura, lector, (x1, y1));
         }
 
-        let _ = self.flags.sender.send(CapturedFrame {
+        let esperando = Instant::now();
+        self.flags.sender.send(CapturedFrame {
             bgra: data,
             ts_ms,
             zonas,
             video: None,
         });
+        medidas.espera.fetch_add(esperando.elapsed().as_micros() as u64, Ordering::Relaxed);
         Ok(())
     }
 
@@ -516,6 +561,33 @@ pub(crate) mod verificacion {
 /// Copia de la GPU a la textura guardada lo que haya que leer (esas zonas, o la region
 /// entera) y lo saca a un bufer: las zonas una detras de otra, o el fotograma entero con lo
 /// que falte en negro si la ventana encogio.
+/// Lo que ha tardado este fotograma en llegar aqui desde que salio en pantalla.
+///
+/// Windows lo dice en el reloj del sistema (cientos de nanosegundos), el mismo contador en el
+/// que se apoya `Instant`. Un valor raro (del futuro, o de hace mas de un cuarto de segundo,
+/// como el primero de una pantalla que llevaba rato quieta) cuenta como recien llegado: es lo
+/// que se hacia con todos hasta la 0.6.7.
+fn retraso_de(frame: &Frame) -> Duration {
+    // A mano y no por la caja `windows`: pedirle una pieza mas recompila medio proyecto.
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn QueryPerformanceCounter(cuenta: *mut i64) -> i32;
+        fn QueryPerformanceFrequency(por_segundo: *mut i64) -> i32;
+    }
+
+    let (mut cuenta, mut por_segundo) = (0i64, 0i64);
+    let leido = unsafe { QueryPerformanceCounter(&mut cuenta) != 0 && QueryPerformanceFrequency(&mut por_segundo) != 0 };
+    let Ok(salio) = frame.timestamp() else { return Duration::ZERO };
+    if !leido || por_segundo <= 0 {
+        return Duration::ZERO;
+    }
+    let ahora = (i128::from(cuenta) * 10_000_000 / i128::from(por_segundo)) as i64;
+    match u64::try_from(ahora - salio.Duration) {
+        Ok(cientos) if cientos < 2_500_000 => Duration::from_nanos(cientos * 100),
+        _ => Duration::ZERO,
+    }
+}
+
 fn leer(
     contexto: &windows::Win32::Graphics::Direct3D11::ID3D11DeviceContext,
     origen: &windows::Win32::Graphics::Direct3D11::ID3D11Texture2D,
@@ -599,7 +671,7 @@ pub fn start(
     let y1 = (region.y - monitor_origin.1).max(0) as u32;
     let flags = CaptureFlags {
         crop: (x1, y1, x1 + region.width, y1 + region.height),
-        min_interval_ms: (1000 / fps.max(1)).saturating_sub(1) as u64,
+        fps: fps.max(1),
         ..flags_base
     };
 
@@ -663,7 +735,7 @@ pub fn start_window(
         // Entera: el recorte dentro de la ventana lo hace despues el editor, que ahi si se
         // puede deshacer.
         crop: (0, 0, ancho, alto),
-        min_interval_ms: (1000 / fps.max(1)).saturating_sub(1) as u64,
+        fps: fps.max(1),
         ..flags_base
     };
 
@@ -781,12 +853,13 @@ mod tests {
             false,
             30,
             CaptureFlags {
-                sender,
+                sender: sender.into(),
                 crop: (0, 0, 0, 0),
                 stop: stop.clone(),
                 pause: Arc::new(AtomicBool::new(false)),
                 paused_ms: Arc::new(AtomicU64::new(0)),
-                min_interval_ms: 0,
+                fps: 0,
+                medidas: Default::default(),
                 start: Instant::now(),
                 reciclados: Reciclados::default(),
                 solo_cambios: false,
@@ -844,12 +917,13 @@ mod tests {
             false,
             30,
             CaptureFlags {
-                sender,
+                sender: sender.into(),
                 crop: (0, 0, 0, 0),
                 stop: stop.clone(),
                 pause: Arc::new(AtomicBool::new(false)),
                 paused_ms: Arc::new(AtomicU64::new(0)),
-                min_interval_ms: 0,
+                fps: 0,
+                medidas: Default::default(),
                 start: Instant::now(),
                 reciclados: Reciclados::default(),
                 solo_cambios: false,

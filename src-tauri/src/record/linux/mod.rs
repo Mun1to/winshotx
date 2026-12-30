@@ -16,7 +16,6 @@
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::Sender;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Instant;
@@ -25,6 +24,7 @@ use image::RgbaImage;
 
 use crate::capture::Rect;
 use crate::error::Result;
+use super::cola::Entrega;
 
 pub mod camara;
 pub mod entrada;
@@ -40,6 +40,12 @@ mod banco_anillo;
 pub struct Fotograma {
     pub rgba: Vec<u8>,
     pub ts_ms: u64,
+}
+
+impl super::cola::Peso for Fotograma {
+    fn peso(&self) -> u64 {
+        self.rgba.len() as u64
+    }
 }
 
 /// Lo que comparten quien graba y quien captura: cuando parar, la pausa y el reloj.
@@ -196,7 +202,7 @@ impl Preparada {
     }
 
     /// Empieza a mandar fotogramas por `salida`, con el reloj de `marcha`.
-    pub fn grabar(self, marcha: Marcha, salida: Sender<Fotograma>, reciclados: Reciclados) -> EnMarcha {
+    pub fn grabar(self, marcha: Marcha, salida: Entrega<Fotograma>, reciclados: Reciclados) -> EnMarcha {
         match self {
             Preparada::X11(p) => p.grabar(marcha, salida, reciclados),
             Preparada::Wayland(p) => p.grabar(marcha, salida, reciclados),

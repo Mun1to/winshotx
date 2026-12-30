@@ -168,12 +168,13 @@ mod tests {
         let (sender, receiver) = std::sync::mpsc::channel::<CapturedFrame>();
         let stop = Arc::new(AtomicBool::new(false));
         let flags = CaptureFlags {
-            sender,
+            sender: sender.into(),
             crop: (0, 0, 0, 0),
             stop: stop.clone(),
             pause: Arc::new(AtomicBool::new(false)),
             paused_ms: Arc::new(AtomicU64::new(0)),
-            min_interval_ms: 0,
+            fps: 0,
+            medidas: Default::default(),
             start: Instant::now(),
             reciclados: reciclados.clone(),
             solo_cambios: version != Version::Vieja,
@@ -859,12 +860,13 @@ mod tests {
                 true,
                 fps,
                 CaptureFlags {
-                    sender,
+                    sender: sender.into(),
                     crop: (0, 0, 0, 0),
                     stop: stop.clone(),
                     pause: Arc::new(AtomicBool::new(false)),
                     paused_ms: Arc::new(AtomicU64::new(0)),
-                    min_interval_ms: 0,
+                    fps: 0,
+                    medidas: Default::default(),
                     start: Instant::now(),
                     reciclados: reciclados.clone(),
                     solo_cambios: false,

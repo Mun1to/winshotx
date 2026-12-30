@@ -97,7 +97,7 @@ fn lo_que_cuesta_tener_el_anillo_encendido() {
     };
     let (salida, llegada) = channel();
     let reciclados = Reciclados::default();
-    let en_marcha = preparada.grabar(marcha, salida, reciclados.clone());
+    let en_marcha = preparada.grabar(marcha, salida.into(), reciclados.clone());
 
     // El primer segundo no se cuenta: abrir la captura y el primer fotograma entero.
     let calentar = Instant::now();

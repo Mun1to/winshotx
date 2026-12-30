@@ -113,7 +113,7 @@ export const MUCHO_MS = 260;
 
 /**
  * Dónde se dibuja el puntero con el suavizado elegido: «nada» es el ratón tal cual, «poco»
- * lo de siempre y «mucho» mira más lejos pero se ciñe a los clics, para que en el instante
+ * lo de siempre y «mucho» mira más lejos. Los dos se ciñen a los clics, para que en el instante
  * del clic esté donde se pulsó. Es `estudio::sitio_con`, con las mismas cifras.
  */
 export function sitioSuavizado(
@@ -123,10 +123,9 @@ export function sitioSuavizado(
   suavizado: Suavizado,
 ): [number, number] | null {
   if (suavizado === "nada") return mediaDelPuntero(rastro, ms, 0);
-  if (suavizado === "poco") return mediaDelPuntero(rastro, ms, SUAVE_MS);
   let cerca = Infinity;
   for (const c of clics) cerca = Math.min(cerca, Math.abs(c.ms - ms));
-  return mediaDelPuntero(rastro, ms, Math.min(MUCHO_MS, cerca));
+  return mediaDelPuntero(rastro, ms, Math.min(suavizado === "poco" ? SUAVE_MS : MUCHO_MS, cerca));
 }
 
 /** La media de donde estuvo el ratón `ventana` antes y después, cada 8 ms. */
@@ -538,14 +537,24 @@ export function punteroEn(cambios: [number, number][] | undefined, ms: number): 
   return id === ILEGIBLE ? null : id;
 }
 
-/** Dónde estaba el ratón en ese instante: la última anotación que no es posterior. */
+/** Lo más separadas que pueden estar dos anotaciones seguidas. La misma cifra que `estudio::HUECO_MS`. */
+export const HUECO_MS = 80;
+
+/**
+ * Dónde estaba el ratón en ese instante: entre dos anotaciones seguidas, lo que le toca del
+ * camino de una a otra. La misma cuenta que `estudio::donde_estaba` en Rust.
+ */
 export function cursorEn(
   rastro: [number, number, number][],
   ms: number,
 ): [number, number] | null {
   const i = ultimaAntes(rastro, ms, (p) => p[0]);
   if (i < 0) return null;
-  return [rastro[i][1], rastro[i][2]];
+  const [t, x, y] = rastro[i];
+  const sigue = rastro[i + 1];
+  if (!sigue || sigue[0] - t > HUECO_MS) return [x, y];
+  const parte = (ms - t) / (sigue[0] - t);
+  return [x + (sigue[1] - x) * parte, y + (sigue[2] - y) * parte];
 }
 
 /** Un aro que se está viendo, con lo avanzado que va de 0 a 1. */

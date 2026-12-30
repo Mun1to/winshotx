@@ -15,7 +15,7 @@
 //! del escritorio, porque saldria en el video.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::{channel, RecvTimeoutError};
+use std::sync::mpsc::RecvTimeoutError;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -250,7 +250,7 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
         "[grabar] {}x{} en {},{} a {fps} fps ({})",
         region.width, region.height, region.x, region.y, options.format
     );
-    let (sender, receiver) = channel::<Fotograma>();
+    let (sender, receiver) = record::cola::con_tope::<Fotograma>(record::cola::TOPE);
     let reciclados = Reciclados::default();
     let sonido = record::linux::sonido::empezar(
         record::linux::sonido::Fuentes { sistema: options.audio, microfono: options.microphone },
@@ -343,6 +343,8 @@ pub(super) fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Re
             }
             reciclados.devolver(frame.rgba);
         }
+        // La captura puede estar esperando sitio en la cola: ya no hace falta que espere.
+        drop(receiver);
         // La camara va cerrando su archivo mientras aqui se cierra el resto.
         if let Some(camara) = camara.as_ref() {
             camara.avisar();

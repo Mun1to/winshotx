@@ -148,10 +148,11 @@ pub const MUCHO_MS: u64 = 260;
 
 /// Dónde se dibuja el puntero con el suavizado elegido (C1).
 ///
-/// `Nada` es el ratón tal cual y `Poco` es lo de siempre (`SUAVE_MS`). `Mucho` mira más
-/// lejos, pero **se ciñe a los clics**: la ventana nunca es más ancha que lo que falta para el
+/// `Nada` es el ratón tal cual, `Poco` es lo de siempre (`SUAVE_MS`) y `Mucho` mira más lejos.
+/// Los dos **se ciñen a los clics**: la ventana nunca es más ancha que lo que falta para el
 /// clic más cercano, así que en el instante del clic el puntero está justo donde se pulsó.
-/// Sin eso, con medio segundo de media, el aro se abría al lado del puntero.
+/// Sin eso, el aro se abría al lado del puntero, que aún venía de camino. `Poco` no lo hacía
+/// hasta la issue #34, y pulsar nada más llegar es lo normal.
 ///
 /// `src/lib/estudio.ts` (`sitioSuavizado`) hace la misma cuenta, con las mismas cifras.
 pub fn sitio_con(
@@ -162,10 +163,10 @@ pub fn sitio_con(
 ) -> Option<(f32, f32)> {
     match suavizado {
         Suavizado::Nada => media_del_puntero(rastro, ms, 0),
-        Suavizado::Poco => media_del_puntero(rastro, ms, SUAVE_MS),
-        Suavizado::Mucho => {
+        Suavizado::Poco | Suavizado::Mucho => {
             let cerca = clics.iter().map(|c| c.ms.abs_diff(ms)).min().unwrap_or(u64::MAX);
-            media_del_puntero(rastro, ms, MUCHO_MS.min(cerca))
+            let ventana = if suavizado == Suavizado::Poco { SUAVE_MS } else { MUCHO_MS };
+            media_del_puntero(rastro, ms, ventana.min(cerca))
         }
     }
 }
@@ -173,23 +174,23 @@ pub fn sitio_con(
 /// La media de donde estuvo el ratón `ventana` antes y después, cada 8 ms, pesando más lo
 /// más cercano. Con `ventana` 0, donde estaba.
 fn media_del_puntero(rastro: &[(u64, i32, i32)], ms: u64, ventana: u64) -> Option<(f32, f32)> {
-    let (_, x, y) = donde_estaba(rastro, ms)?;
+    let (x, y) = donde_estaba(rastro, ms)?;
     const PASO: u64 = 8;
     let lado = ventana / PASO;
     if lado == 0 {
-        return Some((x as f32, y as f32));
+        return Some((x, y));
     }
     let (mut sx, mut sy, mut pesos) = (0.0f32, 0.0f32, 0.0f32);
     for k in 0..=2 * lado {
         let Some(t) = (ms + k * PASO).checked_sub(lado * PASO) else {
             continue;
         };
-        let Some((_, px, py)) = donde_estaba(rastro, t) else {
+        let Some((px, py)) = donde_estaba(rastro, t) else {
             continue;
         };
         let peso = (lado + 1 - k.abs_diff(lado)) as f32;
-        sx += px as f32 * peso;
-        sy += py as f32 * peso;
+        sx += px * peso;
+        sy += py * peso;
         pesos += peso;
     }
     Some((sx / pesos, sy / pesos))
@@ -626,16 +627,28 @@ pub fn forma_en(formas: &[(u64, u8)], ms: u64) -> super::cursor::Forma {
     }
 }
 
+/// Lo más separadas que pueden estar dos anotaciones para que lo de en medio sea un movimiento.
+/// Más que eso es que nadie miró el ratón (o, en Wayland, que no se movió).
+pub const HUECO_MS: u64 = 80;
+
 /// Dónde estaba el ratón en ese instante, según el rastro anotado al grabar.
 ///
-/// Se coge la última anotación que no sea posterior: el rastro lleva una por fotograma, así
-/// que la que toca es la del propio fotograma. Con una búsqueda binaria porque esto se
-/// pregunta una vez por cada fotograma exportado.
-pub fn donde_estaba(rastro: &[(u64, i32, i32)], ms: u64) -> Option<(u64, i32, i32)> {
-    match rastro.binary_search_by_key(&ms, |(t, _, _)| *t) {
-        Ok(i) => rastro.get(i).copied(),
-        Err(0) => None,
-        Err(i) => rastro.get(i - 1).copied(),
+/// Entre dos anotaciones seguidas, lo que le toca del camino de una a otra (issue #34). Se
+/// cogía la última que no fuera posterior, y como se miran cada 16 ms, el puntero iba hasta
+/// 16 ms por detrás de la pantalla y a saltos: 60 anotaciones y 60 fotogramas por segundo no
+/// caen a la vez, y cada poco uno repetía sitio y el siguiente daba el doble.
+///
+/// Con una búsqueda binaria porque esto se pregunta una vez por cada fotograma exportado.
+pub fn donde_estaba(rastro: &[(u64, i32, i32)], ms: u64) -> Option<(f32, f32)> {
+    let i = rastro.partition_point(|(t, _, _)| *t <= ms).checked_sub(1)?;
+    let (t, x, y) = rastro[i];
+    let (x, y) = (x as f32, y as f32);
+    match rastro.get(i + 1) {
+        Some(&(t2, x2, y2)) if t2 - t <= HUECO_MS => {
+            let parte = (ms - t) as f32 / (t2 - t) as f32;
+            Some((x + (x2 as f32 - x) * parte, y + (y2 as f32 - y) * parte))
+        }
+        _ => Some((x, y)),
     }
 }
 
@@ -1170,6 +1183,43 @@ mod puntero_de_estudio {
 
     /// Un salto de x = 0 a x = 100 justo a los 100 ms.
     const SALTO: [(u64, i32, i32); 2] = [(0, 0, 0), (100, 100, 0)];
+
+    #[test]
+    fn entre_dos_anotaciones_el_raton_va_de_camino() {
+        let rastro = [(0, 10, 10), (16, 42, 10), (32, 42, 30), (900, 500, 500)];
+        assert_eq!(donde_estaba(&rastro, 0), Some((10.0, 10.0)));
+        assert_eq!(donde_estaba(&rastro, 8), Some((26.0, 10.0)));
+        assert_eq!(donde_estaba(&rastro, 24), Some((42.0, 20.0)));
+        // Un hueco de casi un segundo no es un camino: se queda donde estaba, y salta.
+        assert_eq!(donde_estaba(&rastro, 600), Some((42.0, 30.0)));
+        assert_eq!(donde_estaba(&rastro, 2_000), Some((500.0, 500.0)));
+        assert_eq!(donde_estaba(&[(5, 1, 1)], 4), None);
+    }
+
+    /// A 60 por segundo, con el raton mirado cada 16 ms, un movimiento seguido tiene que
+    /// avanzar lo mismo en cada fotograma. Cogiendo la ultima anotacion, uno de cada tantos
+    /// avanzaba el doble que los demas.
+    #[test]
+    fn un_movimiento_seguido_avanza_igual_en_cada_fotograma() {
+        let rastro: Vec<(u64, i32, i32)> = (0..70).map(|i| (i * 16, i as i32 * 32, 0)).collect();
+        let sitios: Vec<f32> = (0..60).map(|i| donde_estaba(&rastro, i * 50 / 3).unwrap().0).collect();
+        for paso in sitios.windows(2).map(|p| p[1] - p[0]) {
+            assert!((30.0..=36.0).contains(&paso), "avanza {paso}");
+        }
+    }
+
+    /// Issue #34: con «poco», pulsar nada mas llegar abria el aro al lado del puntero.
+    #[test]
+    fn en_el_clic_el_puntero_esta_donde_se_pulso_tambien_con_poco() {
+        // 200 ms de viaje de 0 a 400, y el clic en el instante de llegar.
+        let rastro: Vec<(u64, i32, i32)> = (0..60).map(|i| (i * 16, (i as i32 * 32).min(400), 0)).collect();
+        let clic = Clic { ms: 208, x: 400, y: 0, derecho: false };
+        for suavizado in [Suavizado::Poco, Suavizado::Mucho] {
+            let (x, _) = sitio_con(&rastro, &[clic.clone()], 208, suavizado).unwrap();
+            assert_eq!(x, 400.0, "{suavizado:?}");
+        }
+        assert!(sitio_con(&rastro, &[], 208, Suavizado::Poco).unwrap().0 < 385.0, "la prueba no distingue");
+    }
 
     #[test]
     fn sin_suavizar_esta_donde_estaba() {

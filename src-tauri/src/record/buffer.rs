@@ -478,6 +478,16 @@ impl ImagenDelAnillo {
         rgba
     }
 
+    /// Guarda la pantalla como esta en una grabacion, comparando solo donde cambio algo.
+    /// Devuelve si se escribio (false si es igual que la ultima guardada).
+    pub fn guardar_en(&mut self, cache: &mut super::FrameCache, ts_ms: u64) -> Result<bool> {
+        if self.actual.len() != self.tamanno() {
+            return Ok(false);
+        }
+        let pistas = self.pistas.replace(Vec::new());
+        cache.push_rgba_con_pistas(&self.actual, self.ancho, self.alto, ts_ms, pistas.as_deref())
+    }
+
     fn sumar_pistas(&mut self, nuevas: Option<Vec<super::delta::Parche>>) {
         match (self.pistas.as_mut(), nuevas) {
             (Some(pistas), Some(nuevas)) => {

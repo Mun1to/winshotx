@@ -1750,3 +1750,24 @@ segunda parte de la trampa 42, que se arregló en la captura y no en el resto.
 **Y una ventana escondida puede tener el teclado.** wry le da el foco a la página al crearla (`focused`, que
 viene encendido) aunque la ventana nazca con `visible: false`, y Windows la pone delante. Los ajustes se
 quedaban con las teclas en cada arranque en la bandeja. Se ve con `GetForegroundWindow`, no mirando la pantalla.
+
+## 63. Pedir 60 fotogramas no es dejar pasar uno cada 15 milisegundos
+
+La issue #34 (30-dic-2026): grabaciones que no iban fluidas a 60. Eran cuatro cosas, y ninguna daba error.
+
+- **El ritmo se lleva con una rejilla, no con un mínimo desde el anterior.** «Que hayan pasado 15 ms» parece
+  60 por segundo, y a 60 Hz casi lo es. A 144 Hz llega uno cada 6,9: el segundo (13,9) no pasa y se espera al
+  tercero, 48 por segundo; a 75 Hz, 37,5. Con rejilla (`record/ritmo.rs`) cada turno se cuenta desde cuando
+  TOCABA el anterior, y el retraso de uno lo recupera el siguiente.
+- **Un fotograma se marca con la hora a la que se vio, no con la que llegó.** Windows la da
+  (`SystemRelativeTime`, el mismo contador que `Instant`). El ratón se apunta con la suya, así que la pantalla
+  iba por detrás del puntero y de los clics. Al reanudar una pausa puede llegar uno de antes: `Horas` no deja
+  que dos lleven la misma ni que vaya hacia atrás.
+- **Entre la captura y el disco no puede haber una cola sin tope.** Con el disco ocupado, cada fotograma que
+  esperaba eran 8 MB, y el que se quedaba sin memoria era el ordenador entero. `record/cola.rs` cuenta MEMORIA y
+  no fotogramas: uno en el que solo se movió el ratón son unos kilobytes, y contarlos igual pararía la captura
+  cada vez que el disco se atraganta un momento. Quien escribe suelta la cola al irse: si no, la captura se
+  queda esperando sitio y «parar» se cuelga.
+- **La grabación leía la pantalla entera en cada fotograma**, cuando el anillo llevaba desde S29 leyendo solo lo
+  que cambia. Ahora hace lo mismo, menos con los aros o las teclas pintados al grabar: se animan aunque debajo no
+  cambie nada, y sin fotogramas se quedarían quietos a medias.

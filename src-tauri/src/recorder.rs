@@ -206,6 +206,102 @@ fn flip_rows_en(input: &[u8], width: u32, height: u32, out: &mut Vec<u8>) {
     }
 }
 
+/// Lo mismo con un fotograma que solo trae las zonas que cambiaron: se pega cada una en su
+/// sitio, con sus filas al reves, sobre lo que ya habia.
+#[cfg(windows)]
+fn pegar_zonas_al_reves(input: &[u8], zonas: &[record::delta::Parche], width: u32, height: u32, out: &mut [u8]) {
+    let stride = width as usize * 4;
+    for (zona, tramo) in record::delta::trozos_de_zonas(zonas) {
+        let Some(pixeles) = input.get(tramo) else { return };
+        let largo = zona.width as usize * 4;
+        for (i, fila) in pixeles.chunks_exact(largo).enumerate() {
+            let y = zona.y as usize + i;
+            if y >= height as usize {
+                break;
+            }
+            let desde = (height as usize - 1 - y) * stride + zona.x as usize * 4;
+            if let Some(destino) = out.get_mut(desde..desde + largo) {
+                destino.copy_from_slice(fila);
+            }
+        }
+    }
+}
+
+/// Lo que el hilo que escribe hace con cada fotograma que llega: guardarlo y mandarlo a la
+/// vista previa. Aparte del hilo para que el banco mida ESTE codigo.
+#[cfg(windows)]
+struct Fogon {
+    ancho: u32,
+    alto: u32,
+    /// La pantalla puesta al dia con lo que cambia (issue #34).
+    imagen: record::buffer::ImagenDelAnillo,
+    /// La misma pantalla, en BGRA y con las filas al reves, que es como la quiere el
+    /// codificador de la vista previa.
+    dado_la_vuelta: Vec<u8>,
+}
+
+#[cfg(windows)]
+impl Fogon {
+    fn nuevo(ancho: u32, alto: u32) -> Self {
+        Self {
+            ancho,
+            alto,
+            imagen: record::buffer::ImagenDelAnillo::nueva(ancho, alto, None),
+            dado_la_vuelta: Vec::new(),
+        }
+    }
+
+    /// Devuelve si se ha escrito algo en la grabacion. Con `pintar` (los aros de clic o las
+    /// teclas, si se pidieron al grabar) los fotogramas tienen que llegar enteros: lo pintado
+    /// cambia aunque la pantalla no lo haga.
+    fn fotograma(
+        &mut self,
+        frame: record::win::CapturedFrame,
+        cache: &mut FrameCache,
+        encoder: &mut Option<windows_capture::encoder::VideoEncoder>,
+        pintar: Option<&dyn Fn(&mut Vec<u8>, u64)>,
+        reciclados: &record::win::Reciclados,
+    ) -> Result<bool> {
+        let ts_ms = frame.ts_ms;
+        if encoder.is_some() {
+            match &frame.zonas {
+                Some(zonas) if self.dado_la_vuelta.len() == self.ancho as usize * self.alto as usize * 4 => {
+                    pegar_zonas_al_reves(&frame.bgra, zonas, self.ancho, self.alto, &mut self.dado_la_vuelta);
+                }
+                Some(_) => {}
+                None => flip_rows_en(&frame.bgra, self.ancho, self.alto, &mut self.dado_la_vuelta),
+            }
+        }
+        let (escrito, bufer) = match pintar {
+            // Los aros y la pastilla se pintan en el fotograma que se guarda, no en la
+            // pantalla: pintarlos encima del escritorio seria otra ventana transparente,
+            // que ademas se colaria en cualquier otra captura.
+            Some(pintar) => {
+                let mut rgba = frame.bgra;
+                bgra_a_rgba_en_sitio(&mut rgba);
+                pintar(&mut rgba, ts_ms);
+                (cache.push_rgba(&rgba, self.ancho, self.alto, ts_ms)?, rgba)
+            }
+            None => {
+                let bufer = self.imagen.recibir(frame.bgra, frame.zonas);
+                (self.imagen.guardar_en(cache, ts_ms)?, bufer)
+            }
+        };
+        reciclados.devolver(bufer);
+        if !self.dado_la_vuelta.is_empty() {
+            if let Some(enc) = encoder.as_mut() {
+                if let Err(error) = enc.send_frame_buffer(&self.dado_la_vuelta, ts_ms as i64 * 10_000) {
+                    // Si el codificador falla, la grabacion sigue: el cache es la fuente real.
+                    // La vista previa se reescribe luego, en `entregar`.
+                    eprintln!("[winshotx] se ha caido la vista previa en vivo: {error}");
+                    *encoder = None;
+                }
+            }
+        }
+        Ok(escrito)
+    }
+}
+
 /// La parte de la region que cae en la pantalla donde cae mas de ella.
 ///
 /// Desde el 16-nov una foto puede cruzar de una pantalla a otra, pero un video no:
@@ -408,7 +504,6 @@ impl Drop for Arrancando {
 /// referencia para que el editor pueda reproducir sin decodificar nada a mano.
 #[cfg(windows)]
 pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<SessionInfo> {
-    use std::sync::mpsc::channel;
 
     use crate::record::win::{self, CaptureFlags};
 
@@ -553,7 +648,9 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         microphone: audio.is_some() && fuentes.microfono,
     };
 
-    let (sender, receiver) = channel::<win::CapturedFrame>();
+    let (sender, receiver) = record::cola::con_tope::<win::CapturedFrame>(record::cola::TOPE);
+    let medidas = Arc::new(win::Medidas::default());
+    let medidas_escritor = medidas.clone();
     let writer_frames = frames_counter.clone();
     let writer_bytes = bytes_counter.clone();
     let writer_stop = stop.clone();
@@ -604,7 +701,10 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         let mut encoder = build_preview_encoder(&session, salida.formato());
         let pintar_al_vuelo = marcar_clics || marcar_teclas;
         let mut last_ts = 0u64;
-        let mut dado_la_vuelta: Vec<u8> = Vec::new();
+        let mut fogon = Fogon::nuevo(width, height);
+        let pintar = |rgba: &mut Vec<u8>, ts_ms: u64| {
+            muestreador.anotador().lock().pintar(rgba, width, height, ts_ms);
+        };
 
         // El fin de la grabacion no puede depender de que el canal se cierre: si la
         // pantalla esta quieta no llegan fotogramas y el hilo se quedaria esperando.
@@ -635,27 +735,8 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
             };
             last_ts = frame.ts_ms;
-            // El codificador de vista previa quiere BGRA con las filas al reves, asi que su
-            // copia se saca ANTES de dar la vuelta a los colores, y despues el fotograma que
-            // llego se convierte en sitio sin pedir mas memoria.
-            let para_vista_previa = encoder.is_some();
-            if para_vista_previa {
-                flip_rows_en(&frame.bgra, width, height, &mut dado_la_vuelta);
-            }
-            let mut rgba = frame.bgra;
-            bgra_a_rgba_en_sitio(&mut rgba);
-
-            // Los aros y la pastilla se pintan en el fotograma que se guarda, no en la
-            // pantalla: pintarlos encima del escritorio seria otra ventana transparente,
-            // que ademas se colaria en cualquier otra captura.
-            if pintar_al_vuelo {
-                muestreador
-                    .anotador()
-                    .lock()
-                    .pintar(&mut rgba, width, height, frame.ts_ms);
-            }
-
-            match cache.push_rgba(&rgba, width, height, frame.ts_ms) {
+            let pintar = pintar_al_vuelo.then_some(&pintar as &dyn Fn(&mut Vec<u8>, u64));
+            match fogon.fotograma(frame, &mut cache, &mut encoder, pintar, &reciclados_escritor) {
                 Ok(true) => {
                     writer_frames.store(cache.frame_count() as u64, Ordering::Relaxed);
                     writer_bytes.store(cache.bytes_written(), Ordering::Relaxed);
@@ -671,18 +752,11 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
                     break;
                 }
             }
-            if let Some(enc) = encoder.as_mut().filter(|_| para_vista_previa) {
-                if let Err(error) = enc.send_frame_buffer(&dado_la_vuelta, frame.ts_ms as i64 * 10_000)
-                {
-                    // Si el codificador falla, la grabacion sigue: el cache es la fuente real.
-                    // La vista previa se reescribe luego, en `entregar`.
-                    eprintln!("[winshotx] se ha caido la vista previa en vivo: {error}");
-                    encoder = None;
-                }
-            }
-            reciclados_escritor.devolver(rgba);
             salida.volcar(&mut encoder);
         }
+        // La captura puede estar esperando sitio en la cola: ya no hace falta que espere.
+        drop(receiver);
+        eprintln!("[winshotx] {}", medidas_escritor.resumen());
         // Sin sitio, lo primero que se suelta es la vista previa: se rehace de los fotogramas.
         if writer_sin_sitio.load(Ordering::Relaxed) {
             encoder = None;
@@ -705,9 +779,9 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         // La vista previa en vivo tambien acaba donde acaba lo grabado: el ultimo fotograma
         // se le manda otra vez en ese instante, igual que hace `mp4::encode` al exportar,
         // porque Media Foundation solo sabe cuando EMPIEZA cada uno.
-        if grabado_ms > last_ts && !dado_la_vuelta.is_empty() {
+        if grabado_ms > last_ts && !fogon.dado_la_vuelta.is_empty() {
             if let Some(enc) = encoder.as_mut() {
-                if let Err(error) = enc.send_frame_buffer(&dado_la_vuelta, grabado_ms as i64 * 10_000)
+                if let Err(error) = enc.send_frame_buffer(&fogon.dado_la_vuelta, grabado_ms as i64 * 10_000)
                 {
                     eprintln!("[winshotx] la vista previa no ha podido cerrar el final: {error}");
                 }
@@ -772,10 +846,13 @@ pub fn start(app: &AppHandle, region: Rect, options: RecordOptions) -> Result<Se
         stop: stop.clone(),
         pause: pause.clone(),
         paused_ms: paused_ms.clone(),
-        min_interval_ms: 0,
+        fps: 0,
+        medidas,
         start: reloj_inicio,
         reciclados,
-        solo_cambios: false,
+        // Issue #34: como el anillo, solo se lee de la tarjeta lo que cambia. Menos cuando los
+        // aros o las teclas se pintan al grabar: se animan aunque debajo no cambie nada.
+        solo_cambios: !(marcar_clics || marcar_teclas),
         video: None,
     };
     let control = match ventana {
@@ -1482,6 +1559,177 @@ pub fn session_from_image(app: &AppHandle, image: &RgbaImage, region: Rect) -> R
     session.persist()?;
     state.sessions.write().insert(id, session.clone());
     Ok(session)
+}
+
+/// Issue #34: la grabacion lee de la tarjeta solo lo que cambia.
+#[cfg(all(test, windows))]
+mod fogon {
+    use super::*;
+    use crate::record::delta::{recortar, Parche};
+    use crate::record::win::{CapturedFrame, Reciclados};
+
+    /// Una pantalla en BGRA en la que en cada paso se mueve un cuadro y parpadea otro.
+    fn pantalla(ancho: u32, alto: u32, paso: u32) -> Vec<u8> {
+        let mut p = vec![0u8; (ancho * alto) as usize * 4];
+        for (i, pixel) in p.chunks_exact_mut(4).enumerate() {
+            let (x, y) = (i as u32 % ancho, i as u32 / ancho);
+            let cuadro = (paso * 5..paso * 5 + 12).contains(&x) && (20..32).contains(&y);
+            let parpadeo = x >= ancho - 6 && y < 6 && paso % 2 == 0;
+            let color = if cuadro { [10, 200, 30] } else if parpadeo { [250, 5, 90] } else { [(x * 3) as u8, (y * 5) as u8, 77] };
+            pixel[..3].copy_from_slice(&color);
+            pixel[3] = 255;
+        }
+        p
+    }
+
+    fn sesion(dir: &std::path::Path, ancho: u32, alto: u32) -> SessionData {
+        serde_json::from_value(serde_json::json!({
+            "id": "fogon", "dir": dir, "region": {"x": 0, "y": 0, "width": ancho, "height": alto},
+            "fps": 60, "format": "mp4", "hasAudio": false, "width": ancho, "height": alto,
+            "mp4Path": null, "frames": []
+        }))
+        .unwrap()
+    }
+
+    fn al_disco(nombre: &str, por_zonas: bool) -> (Vec<Vec<u8>>, Vec<u8>) {
+        let (ancho, alto) = (160u32, 90u32);
+        let dir = std::env::temp_dir().join(format!("winshotx-fogon-{nombre}-{}", std::process::id()));
+        let mut session = sesion(&dir, ancho, alto);
+        let mut cache = FrameCache::new(&dir).unwrap();
+        let mut fogon = Fogon::nuevo(ancho, alto);
+        let mut sin_previa = None;
+        for paso in 0..20u32 {
+            let entera = pantalla(ancho, alto, paso);
+            // Lo que manda la captura: el primero entero, y despues solo lo que cambio, con
+            // zonas mas holgadas de la cuenta, como las da la tarjeta (de 16 en 16).
+            let (bgra, zonas) = if por_zonas && paso > 0 {
+                let zonas = vec![
+                    Parche { x: (paso * 5).saturating_sub(8), y: 16, width: 32, height: 20 },
+                    Parche { x: ancho - 16, y: 0, width: 16, height: 16 },
+                ];
+                (zonas.iter().flat_map(|z| recortar(&entera, ancho, *z).to_vec()).collect(), Some(zonas))
+            } else {
+                (entera, None)
+            };
+            // Sin codificador la vista previa no se prepara: aqui se hace a mano lo mismo.
+            match &zonas {
+                Some(z) => pegar_zonas_al_reves(&bgra, z, ancho, alto, &mut fogon.dado_la_vuelta),
+                None => flip_rows_en(&bgra, ancho, alto, &mut fogon.dado_la_vuelta),
+            }
+            let frame = CapturedFrame { bgra, ts_ms: u64::from(paso) * 17, zonas, video: None };
+            assert!(fogon.fotograma(frame, &mut cache, &mut sin_previa, None, &Reciclados::default()).unwrap());
+        }
+        session.frames = cache.finish(400, 60).unwrap();
+        let imagenes = (0..session.frames.len())
+            .map(|i| crate::record::read_frame(&session, i).unwrap().into_raw())
+            .collect();
+        let previa = fogon.dado_la_vuelta.clone();
+        let _ = std::fs::remove_dir_all(&dir);
+        (imagenes, previa)
+    }
+
+    #[test]
+    fn por_zonas_se_guarda_la_misma_imagen_que_entera() {
+        let (zonas, previa_zonas) = al_disco("zonas", true);
+        let (enteras, previa_enteras) = al_disco("enteras", false);
+        assert_eq!(zonas.len(), 20);
+        assert!(zonas == enteras, "lo guardado por zonas no es lo mismo que lo guardado entero");
+        assert!(previa_zonas == previa_enteras, "la vista previa por zonas no es la misma");
+        // Y es la pantalla de verdad: el ultimo paso, con los colores en su sitio.
+        let mut ultima = pantalla(160, 90, 19);
+        bgra_a_rgba_en_sitio(&mut ultima);
+        assert!(zonas[19] == ultima, "el ultimo fotograma no es la pantalla");
+    }
+
+    fn cpu_del_proceso() -> f64 {
+        use windows::Win32::Foundation::FILETIME;
+        use windows::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
+        let mut t = [FILETIME::default(); 4];
+        let [a, b, c, d] = &mut t;
+        unsafe { GetProcessTimes(GetCurrentProcess(), a, b, c, d).unwrap() };
+        let s = |t: &FILETIME| ((u64::from(t.dwHighDateTime) << 32) | u64::from(t.dwLowDateTime)) as f64 / 1e7;
+        s(&t[2]) + s(&t[3])
+    }
+
+    /// Lo que cuesta grabar a 60 una ventana de mentira de 1080p que no se ve (ver
+    /// `banco_ventana`), leyendo entero (la 0.6.7) y por zonas. No graba la pantalla de nadie.
+    ///
+    /// `cargo test --release --lib medir_la_grabacion -- --ignored --nocapture`
+    #[test]
+    #[ignore = "graba 40 s una ventana de mentira que no se ve"]
+    fn medir_la_grabacion() {
+        use crate::record::banco_ventana::{Escena, Pantalla, ALTO, ANCHO};
+        use crate::record::{cola, win};
+
+        for escena in [Escena::Raton, Escena::Video] {
+            for solo_cambios in [false, true] {
+                let ventana = Pantalla::abrir(escena);
+                let dir = std::env::temp_dir().join(format!("winshotx-medir-grabacion-{}", std::process::id()));
+                let mut session = sesion(&dir, ANCHO, ALTO);
+                session.mp4_path = Some(dir.join("preview.mp4"));
+                let mut cache = FrameCache::new(&dir).unwrap();
+                let mut encoder = build_preview_encoder(&session, None);
+                assert!(encoder.is_some(), "sin vista previa no se mide lo mismo que graba la app");
+                let mut fogon = Fogon::nuevo(ANCHO, ALTO);
+                let (sender, receiver) = cola::con_tope::<win::CapturedFrame>(cola::TOPE);
+                let medidas = Arc::new(win::Medidas::default());
+                let stop = Arc::new(AtomicBool::new(false));
+                let reciclados = win::Reciclados::default();
+                let control = win::start_window(
+                    ventana.hwnd,
+                    false,
+                    60,
+                    win::CaptureFlags {
+                        sender,
+                        crop: (0, 0, 0, 0),
+                        stop: stop.clone(),
+                        pause: Arc::default(),
+                        paused_ms: Arc::default(),
+                        fps: 0,
+                        medidas: medidas.clone(),
+                        start: Instant::now(),
+                        reciclados: reciclados.clone(),
+                        solo_cambios,
+                        video: None,
+                    },
+                )
+                .unwrap();
+                // Un segundo para que arranque todo, y ocho medidos.
+                let mut tiempos: Vec<u64> = Vec::new();
+                let (mut cpu, mut pintor, mut desde) = (0.0, Duration::ZERO, Instant::now());
+                let mut midiendo = false;
+                while !midiendo || desde.elapsed() < Duration::from_secs(8) {
+                    if !midiendo && desde.elapsed() > Duration::from_secs(1) {
+                        midiendo = true;
+                        (cpu, pintor, desde) = (cpu_del_proceso(), ventana.cpu_pintor(), Instant::now());
+                    }
+                    let Ok(frame) = receiver.recv_timeout(Duration::from_millis(50)) else { continue };
+                    if midiendo {
+                        tiempos.push(frame.ts_ms);
+                    }
+                    fogon.fotograma(frame, &mut cache, &mut encoder, None, &reciclados).unwrap();
+                }
+                let real = desde.elapsed().as_secs_f64();
+                let gastado = cpu_del_proceso() - cpu - (ventana.cpu_pintor() - pintor).as_secs_f64();
+                stop.store(true, Ordering::Relaxed);
+                drop(receiver);
+                let _ = control.stop();
+                let _ = encoder.map(|e| e.finish());
+                drop(ventana);
+                let _ = std::fs::remove_dir_all(&dir);
+                let huecos: Vec<u64> = tiempos.windows(2).map(|p| p[1] - p[0]).collect();
+                println!(
+                    "{escena:?} {}: {:.1} fps, {} huecos de mas de 25 ms (el peor, {}), {:.0} % de un nucleo; {}",
+                    if solo_cambios { "por zonas" } else { "entera   " },
+                    tiempos.len() as f64 / real,
+                    huecos.iter().filter(|h| **h > 25).count(),
+                    huecos.iter().max().unwrap_or(&0),
+                    gastado / real * 100.0,
+                    medidas.resumen(),
+                );
+            }
+        }
+    }
 }
 
 #[cfg(all(test, windows))]

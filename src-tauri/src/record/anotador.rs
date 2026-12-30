@@ -372,6 +372,7 @@ impl Muestreador {
             let anotador = Arc::clone(&anotador);
             let parar = Arc::clone(&parar);
             std::thread::spawn(move || {
+                crate::platform::hilo_puntual();
                 while !parar.load(Ordering::Relaxed) {
                     std::thread::sleep(CADA);
                     // En pausa no se mira: los fotogramas tampoco llegan, y el reloj
@@ -518,6 +519,58 @@ mod tests {
         if raton::puntero_actual().is_some() {
             assert!(!anotaciones.cambios_puntero.is_empty(), "el puntero puesto se apunta al empezar");
         }
+    }
+
+    /// Cada cuanto se mira el raton de verdad con el procesador ocupado, como lo tiene quien
+    /// graba mientras trabaja: el hilo como estaba y como esta (issue #34).
+    ///
+    /// `cargo test --release --lib medir_el_raton_con_el_pc_ocupado -- --ignored --nocapture`
+    #[test]
+    #[ignore = "ocupa todos los nucleos durante tres segundos"]
+    fn medir_el_raton_con_el_pc_ocupado() {
+        let fin = Arc::new(AtomicBool::new(false));
+        let nucleos = std::thread::available_parallelism().map_or(8, |n| n.get());
+        let ocupados: Vec<_> = (0..nucleos * 2)
+            .map(|i| {
+                let fin = fin.clone();
+                std::thread::spawn(move || {
+                    let mut n = i as u64 + 1;
+                    while !fin.load(Ordering::Relaxed) {
+                        n = std::hint::black_box(n.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1));
+                    }
+                })
+            })
+            .collect();
+        let cuenta = |nombre: &str, tiempos: &[u64]| {
+            let mut huecos: Vec<u64> = tiempos.windows(2).map(|w| w[1] - w[0]).collect();
+            huecos.sort_unstable();
+            println!(
+                "{nombre}: {} veces en 1,5 s, cada {} ms de mediana, el peor hueco {} ms",
+                tiempos.len(),
+                huecos.get(huecos.len() / 2).unwrap_or(&0),
+                huecos.last().unwrap_or(&0)
+            );
+        };
+        let reloj = || Reloj { start: Instant::now(), paused_ms: Arc::new(AtomicU64::new(0)) };
+        let r = reloj();
+        let como_antes = std::thread::spawn(move || {
+            let mut anotador = Anotador::new(region(), false, false);
+            while r.ms() < 1_500 {
+                std::thread::sleep(CADA);
+                anotador.mirar(r.ms());
+            }
+            anotador.terminar().cursor
+        });
+        let antes: Vec<u64> = como_antes.join().unwrap().iter().map(|p| p.0).collect();
+        let m = Muestreador::empezar(Anotador::new(region(), false, false), reloj(), Arc::new(AtomicBool::new(false)));
+        std::thread::sleep(Duration::from_millis(1_500));
+        let ahora: Vec<u64> = m.terminar().cursor.iter().map(|p| p.0).collect();
+        fin.store(true, Ordering::Relaxed);
+        for o in ocupados {
+            let _ = o.join();
+        }
+        cuenta("con prioridad normal", &antes);
+        cuenta("con hilo_puntual    ", &ahora);
     }
 
     /// En pausa no se apunta nada: ni un punto con un tiempo que luego se descuenta.

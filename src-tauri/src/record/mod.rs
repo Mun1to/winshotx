@@ -52,6 +52,7 @@ pub(crate) mod banco_ventana;
 mod viejo_s29;
 mod bench_thumbs;
 pub mod buffer;
+pub mod cola;
 pub mod delta;
 pub mod disco;
 pub mod eco;
@@ -65,6 +66,7 @@ pub mod pistas;
 pub mod raton;
 pub mod realce;
 pub mod reloj;
+pub mod ritmo;
 pub mod teclas;
 #[cfg(windows)]
 pub mod comparar_gpu;

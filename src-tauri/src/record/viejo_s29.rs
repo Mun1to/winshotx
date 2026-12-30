@@ -54,7 +54,7 @@ impl GraphicsCaptureApiHandler for CapturaVieja {
         }
         let now = Instant::now();
         if let Some(last) = self.last_emit {
-            if now.duration_since(last).as_millis() < self.flags.min_interval_ms as u128 {
+            if now.duration_since(last).as_millis() < u128::from((1000 / self.flags.fps.max(1)).saturating_sub(1)) {
                 return Ok(());
             }
         }
@@ -85,7 +85,7 @@ impl GraphicsCaptureApiHandler for CapturaVieja {
 
         let elapsed = now.duration_since(self.flags.start).as_millis() as u64;
         let ts_ms = elapsed.saturating_sub(self.flags.paused_ms.load(Ordering::Relaxed));
-        let _ = self.flags.sender.send(CapturedFrame {
+        self.flags.sender.send(CapturedFrame {
             bgra: data,
             ts_ms,
             zonas: None,
@@ -111,7 +111,7 @@ pub fn start(region: crate::capture::Rect, monitor_origin: (i32, i32), capture_c
     let y1 = (region.y - monitor_origin.1).max(0) as u32;
     let flags = CaptureFlags {
         crop: (x1, y1, x1 + region.width, y1 + region.height),
-        min_interval_ms: (1000 / fps.max(1)).saturating_sub(1) as u64,
+        fps: fps.max(1),
         ..flags_base
     };
     let settings = Settings::new(
@@ -131,7 +131,7 @@ pub fn start(region: crate::capture::Rect, monitor_origin: (i32, i32), capture_c
 pub fn start_window(hwnd: isize, ancho: u32, alto: u32, capture_cursor: bool, fps: u32, flags_base: CaptureFlags) -> Control {
     let flags = CaptureFlags {
         crop: (0, 0, ancho, alto),
-        min_interval_ms: (1000 / fps.max(1)).saturating_sub(1) as u64,
+        fps: fps.max(1),
         ..flags_base
     };
     let settings = Settings::new(

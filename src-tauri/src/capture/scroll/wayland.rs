@@ -94,7 +94,7 @@ impl Fotos {
         };
         let (salida, recibidos) = channel();
         let reciclados = Reciclados::default();
-        let en_marcha = preparada.grabar(marcha.clone(), salida, reciclados.clone());
+        let en_marcha = preparada.grabar(marcha.clone(), salida.into(), reciclados.clone());
         Self {
             marcha,
             recibidos,

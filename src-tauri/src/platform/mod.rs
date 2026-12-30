@@ -47,6 +47,23 @@ pub mod tesseract;
 
 use std::path::Path;
 
+/// Este hilo hace muy poco, pero tiene que hacerlo a su hora: pasa delante de los normales.
+///
+/// Para el que mira el raton y el que recibe la pantalla mientras se graba (issue #34). Con el
+/// procesador ocupado (compilando, o jugando) el sistema los dejaba para cuando hubiera hueco:
+/// en vez de cada 16 ms el raton se llego a mirar una vez en 120, y en el video el puntero iba
+/// a saltos y por detras de lo que pasaba. **Solo para hilos que duermen casi todo el rato**:
+/// uno que trabajase de verdad con esta prioridad dejaria sin procesador a lo que se graba.
+pub fn hilo_puntual() {
+    #[cfg(windows)]
+    unsafe {
+        use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_HIGHEST};
+        if let Err(error) = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST) {
+            eprintln!("[winshotx] el hilo se queda con la prioridad normal: {error}");
+        }
+    }
+}
+
 /// Abre el explorador con el archivo ya seleccionado.
 pub fn reveal(path: &Path) -> crate::error::Result<()> {
     #[cfg(windows)]
