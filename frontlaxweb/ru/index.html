@@ -65,7 +65,7 @@
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Screen capture",
   "operatingSystem": "Windows 10, Windows 11, Linux",
-  "softwareVersion": "0.6.7",
+  "softwareVersion": "0.6.8",
   "fileSize": "3.09 MB",
   "downloadUrl": "https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe",
   "installUrl": "https://github.com/Mun1to/winshotx/releases/latest",
@@ -727,7 +727,7 @@
     <!-- Las cinco pestañas de la 0.4.6, con sus mismas filas y sus mismos atajos de serie. -->
     <div class="marco" id="p-set" role="tabpanel" hidden>
       <header class="cab-set">
-        <span class="ver-set">Версия 0.6.7</span>
+        <span class="ver-set">Версия 0.6.8</span>
         <nav class="pes-set" role="tablist">
           <button class="viva" data-set="s-cap">Снимок</button>
           <button data-set="s-gra">Запись</button>
@@ -957,7 +957,7 @@
           <section class="tarjeta">
             <h3>О программе</h3>
             <div class="fila">
-              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.7</b></span><small>winshotx.com</small></span></span>
+              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.8</b></span><small>winshotx.com</small></span></span>
               <span class="botoncitos"><button>Сайт</button></span></div>
             <div class="fila">
               <span class="txt"><svg class="ico-fila"><use href="#i-coffee"/></svg><span><span>Угостить меня кофе</span><small>buymeacoffee.com/munito</small></span></span>
@@ -1109,6 +1109,11 @@
     <!-- novedades:desde (lo escribe generar-novedades.mjs a partir de versiones.json) -->
     <div class="novedades-portada">
       <article class="novedad">
+        <p class="cuando">Версии с 0.6.7 по 0.6.8 · 30 декабря 2026</p>
+        <h3><a href="changelog/#v0-6-8">Плавная запись в 60 кадров и верные цвета в HDR</a></h3>
+        <p><b>Просите 60 кадров в секунду и получаете 60</b> (#34). На экране 144 Гц выходило 48, а на экране 75 Гц только 37. К тому же запись теперь читает только ту часть экрана, которая меняется, и меньше нагружает компьютер.</p>
+      </article>
+      <article class="novedad">
         <p class="cuando">Версии с 0.6.6 по 0.6.7 · 26 декабря 2026</p>
         <h3><a href="changelog/#v0-6-7">MP4 не больше, чем вы скажете</a></h3>
         <p><b>Максимальный размер для ваших MP4</b> (#31). В разделе «Качество и размер» включите «Ограничить до 20 МБ», именно столько Discord разрешает бесплатно, или введите другое число: winshotx подберёт качество и разрешение и проверит файл перед сохранением. Минутное видео со звуком уменьшилось с 36,8 МБ до 17,6.</p>
@@ -1117,11 +1122,6 @@
         <p class="cuando">Версии с 0.6.5 по 0.6.6 · 26 декабря 2026</p>
         <h3><a href="changelog/#v0-6-6">Экран больше не чернеет, а «Последние секунды» занимают намного меньше места</a></h3>
         <p><b>Экран больше не чернеет при съёмке.</b> Раньше, если при включённой лупе закрыть съёмку ровно в момент движения мыши, этот экран мог оставаться чёрным при каждом следующем снимке до перезапуска winshotx, и даже Esc не помогал. А если экран съёмки перестанет отвечать по любой другой причине, теперь он восстановится сам.</p>
-      </article>
-      <article class="novedad">
-        <p class="cuando">Версии с 0.6.4 по 0.6.5 · 21 декабря 2026</p>
-        <h3><a href="changelog/#v0-6-5">Меньше памяти в простое и клавиши на любой раскладке</a></h3>
-        <p><b>В простое winshotx занимает намного меньше памяти.</b> Через несколько секунд после съёмки окна, которые он держит наготове ради мгновенного запуска, переходят в экономный режим и просыпаются, когда вы нажимаете клавиши. На трёх экранах это примерно 35 МБ вместо 232 МБ, а срабатывает всё так же быстро.</p>
       </article>
     </div>
     <!-- novedades:hasta -->
