@@ -162,8 +162,8 @@ export const ZH: Record<string, string> = {
   "Arrancar con Windows": "开机启动",
   "Ocultar el icono de la bandeja": "隐藏托盘图标",
   "Para volver aquí, abre winshotx otra vez": "要回到这里，请再次打开 winshotx",
-  "Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez desde el menú Inicio: salen estos ajustes, con «Salir» arriba a la derecha.":
-    "移除时钟旁的 winshotx 图标。截图快捷键照常可用。要更改设置或关闭 winshotx，请从“开始”菜单再次打开它：会显示此设置窗口，右上角有“退出”。",
+  "Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez como siempre: salen estos ajustes, con «Salir» arriba a la derecha.":
+    "移除时钟旁的 winshotx 图标。截图快捷键照常可用。要更改设置或关闭 winshotx，请像平时一样再次打开它：会显示此设置窗口，右上角有“退出”。",
 
   // 鼠标悬停的长说明
   "winshotx graba la pantalla todo el rato y va tirando lo viejo, así que lo que acaba de pasar sigue estando ahí aunque no le hubieras dado a grabar. Y cuesta: gasta más cuantos más fotogramas y más resolución le pidas, y cuanto más se mueva lo que hay en la pantalla.": "winshotx 会一直录制屏幕并丢弃旧内容，所以即使你没按录制，刚刚发生的事也还在。但这需要资源：帧率和分辨率越高、屏幕变化越多，消耗就越大。",
@@ -196,6 +196,8 @@ export const ZH: Record<string, string> = {
   "Las cuatro pantallas del primer día, otra vez: lo que hace cada tecla y qué elegir. Dura menos de un minuto y no cambia ningún ajuste.": "再次显示第一天的四个页面：每个按键的作用以及如何选择。不到一分钟，不会更改任何设置。",
   "Recorre esta pantalla parándose en cada bloque y contando para qué sirve. Es la vía rápida para ver lo que hay aquí sin ir abriendo cosas a ver qué pasa.": "逐个模块讲解本页面的用途。这是快速了解这里有什么的捷径，不用一个个打开试探。",
   "winshotx se abre solo al encender el ordenador y se queda en la bandeja, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.": "winshotx 开机自动启动并驻留托盘，无窗口。不开启的话每次都要手动打开，而且未运行时截图快捷键无效。",
+  "winshotx se abre solo al encender el ordenador y se queda esperando, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.":
+    "winshotx 开机自动启动并在后台等待，无窗口。不开启的话每次都要手动打开，而且未运行时截图快捷键无效。",
 
   // 效果预览：设置各分区的示意图（底部工具栏在 0.5 中移除）
   "**{atajo}** y eliges la zona con el ratón": "按 **{atajo}**，然后用鼠标选择区域",
@@ -347,6 +349,9 @@ export const ZH: Record<string, string> = {
   "Listo, ya puedes capturar": "完成，可以开始截图了",
   "Esto es lo que queda configurado. Todo se cambia después desde el icono de la bandeja.":
     "这是当前配置。之后都可以从托盘图标更改。",
+  "Esto es lo que queda configurado. Todo se cambia después en los ajustes: salen al abrir winshotx otra vez.":
+    "这是当前配置。之后都可以在设置里更改：再次打开 winshotx 就会显示。",
+  "Para volver a los ajustes, abre winshotx otra vez": "要回到设置，请再次打开 winshotx",
   "También con Impr Pant": "也可以用 Print Screen",
   "se copia al portapapeles": "会复制到剪贴板",
   "sale la barra para elegir": "弹出工具栏供选择",

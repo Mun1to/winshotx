@@ -359,6 +359,30 @@ describe("lo que ensenna de la maquina", () => {
     expect(dibujo()).toHaveTextContent("Sin icono junto al reloj");
   });
 
+  /** Lo que explica el icono de una fila al pasar el raton. */
+  const explicacion = (fila: string) => {
+    const icono = document.querySelector<HTMLElement>(`[data-fila="${fila}"] [tabindex="0"], [data-fila="${fila}"] button`)!;
+    fireEvent.mouseEnter(icono);
+    fireEvent.focus(icono);
+    return document.body.textContent ?? "";
+  };
+
+  it("la explicacion de volver vale tambien para la portatil, que no sale en el menu Inicio", async () => {
+    await abrirAjustes();
+    ir("La app");
+    const texto = explicacion("appIcono");
+    expect(texto).toContain("Quita el icono de winshotx de al lado del reloj");
+    expect(texto).not.toContain("menú Inicio");
+  });
+
+  it("con el icono oculto, la explicacion de arrancar con Windows no dice que se queda en la bandeja", async () => {
+    await abrirAjustes(undefined, undefined, { hideTrayIcon: true });
+    ir("La app");
+    const texto = explicacion("appArrancar");
+    expect(texto).toContain("se queda esperando, sin ventana");
+    expect(texto).not.toContain("en la bandeja, sin ventana");
+  });
+
   it("y en la ayuda, el numero de version", async () => {
     await abrirAjustes();
     ir("Ayuda y winshotx");

@@ -559,14 +559,14 @@ function Atajos({
     <Paso
       titulo={t("winshotx ya está en marcha")}
       sub={
-        enLinux
+        enLinux || ajustes.hideTrayIcon
           ? t("No hay ventana que dejar abierta: se llama con una tecla, hace lo suyo y desaparece.")
           : t("Vive en la bandeja del sistema, junto al reloj. No hay ventana que dejar abierta: se llama con una tecla, hace lo suyo y desaparece.")
       }
       derecha={
         <Escenario
           titulo={t("Lo que vas a ver")}
-          dibujo={<DibujoAtajos conBarra={!enLinux} />}
+          dibujo={<DibujoAtajos conBarra={!enLinux && !ajustes.hideTrayIcon} />}
           frases={[
             <ConNegrita
               key="c"
@@ -856,13 +856,17 @@ function Final({
 }) {
   const t = useT();
   const arrancar = enLinux ? t("Arrancar al iniciar sesión") : t("Arrancar con Windows");
+  // La bienvenida se puede volver a abrir desde la ayuda con el icono ya oculto.
+  const sinIcono = !enLinux && ajustes.hideTrayIcon;
   return (
     <Paso
       titulo={t("Listo, ya puedes capturar")}
       sub={
         enLinux
           ? t("Esto es lo que queda configurado. Todo se cambia después en los ajustes, que se abren desde winshotx en el menú de aplicaciones.")
-          : t("Esto es lo que queda configurado. Todo se cambia después desde el icono de la bandeja.")
+          : sinIcono
+            ? t("Esto es lo que queda configurado. Todo se cambia después en los ajustes: salen al abrir winshotx otra vez.")
+            : t("Esto es lo que queda configurado. Todo se cambia después desde el icono de la bandeja.")
       }
       derecha={
         enLinux ? (
@@ -870,6 +874,11 @@ function Final({
           <Escenario
             titulo={t("Lo que vas a ver")}
             frases={[t("Pulsa el atajo cuando quieras. Los ajustes se abren desde winshotx en el menú de aplicaciones.")]}
+          />
+        ) : sinIcono ? (
+          <Escenario
+            titulo={t("Lo que vas a ver")}
+            frases={[t("Pulsa el atajo cuando quieras"), t("Para volver a los ajustes, abre winshotx otra vez")]}
           />
         ) : (
           <Escenario
@@ -921,7 +930,7 @@ function Final({
         <Fila
           icono={<Power className="size-4" />}
           nombre={arrancar}
-          pista={enLinux ? t("se queda esperando, sin ventana") : t("se abre en la bandeja, sin ventana")}
+          pista={enLinux || sinIcono ? t("se queda esperando, sin ventana") : t("se abre en la bandeja, sin ventana")}
           control={
             <Switch
               checked={ajustes.startWithWindows}

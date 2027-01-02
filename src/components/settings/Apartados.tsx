@@ -1101,7 +1101,9 @@ export function ApartadoApp({ settings, patch, cache, vaciarCache, enLinux }: Da
         explicacion={
           enLinux
             ? t("winshotx se abre solo al entrar en tu sesión y se queda esperando, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.")
-            : t("winshotx se abre solo al encender el ordenador y se queda en la bandeja, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.")
+            : settings.hideTrayIcon
+              ? t("winshotx se abre solo al encender el ordenador y se queda esperando, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.")
+              : t("winshotx se abre solo al encender el ordenador y se queda en la bandeja, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.")
         }
         control={
           <Switch
@@ -1119,7 +1121,7 @@ export function ApartadoApp({ settings, patch, cache, vaciarCache, enLinux }: Da
           id="appIcono"
           icon={<EyeOff className="size-4" />}
           label={t("Ocultar el icono de la bandeja")}
-          explicacion={t("Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez desde el menú Inicio: salen estos ajustes, con «Salir» arriba a la derecha.")}
+          explicacion={t("Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez como siempre: salen estos ajustes, con «Salir» arriba a la derecha.")}
           hint={t("Para volver aquí, abre winshotx otra vez")}
           control={
             <Switch

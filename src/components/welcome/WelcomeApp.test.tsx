@@ -20,8 +20,11 @@ const AJUSTES = {
   onboarded: false,
 } as unknown as Settings;
 
-async function abrir(imprPant = { enabled: false, active: false, takenByWindows: true, storeBuild: false }) {
-  responde("get_settings", AJUSTES);
+async function abrir(
+  imprPant = { enabled: false, active: false, takenByWindows: true, storeBuild: false },
+  ajustes: Settings = AJUSTES,
+) {
+  responde("get_settings", ajustes);
   responde("set_settings", null);
   responde("shortcut_status", { capture: true, record: true, replay: false, printScreen: false, winShiftS: false });
   responde("print_screen_state", imprPant);
@@ -172,6 +175,16 @@ describe("el dibujo de la barra de tareas de Windows", () => {
     await abrir();
     expect(barraDeWindows()).not.toBeNull();
     expect(dibujoDeLaZona()).not.toBeNull();
+  });
+
+  /** La bienvenida se vuelve a abrir desde la ayuda, y entonces el icono puede no estar (#35). */
+  it("con el icono de la bandeja oculto no manda a buscarlo, y dice como volver a los ajustes", async () => {
+    await abrir(undefined, { ...AJUSTES, hideTrayIcon: true });
+    expect(screen.queryByText(/bandeja/)).toBeNull();
+    await irAlFinal();
+    await waitFor(() => expect(screen.queryByText(/bandeja/)).toBeNull());
+    expect(screen.getByText("Para volver a los ajustes, abre winshotx otra vez")).toBeInTheDocument();
+    expect(barraDeWindows()).toBeNull();
   });
 
   it("en Linux con X11 se dibuja la zona, sin la barra ni en las teclas ni al final", async () => {

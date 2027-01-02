@@ -177,8 +177,8 @@ export const RU: Record<string, string> = {
   "Arrancar con Windows": "Запускать вместе с Windows",
   "Ocultar el icono de la bandeja": "Скрывать значок в трее",
   "Para volver aquí, abre winshotx otra vez": "Чтобы вернуться сюда, снова откройте winshotx",
-  "Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez desde el menú Inicio: salen estos ajustes, con «Salir» arriba a la derecha.":
-    "Убирает значок winshotx возле часов. Клавиши захвата работают как прежде. Чтобы что-то изменить или закрыть winshotx, снова откройте его из меню «Пуск»: появятся эти настройки, кнопка «Выход» справа вверху.",
+  "Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez como siempre: salen estos ajustes, con «Salir» arriba a la derecha.":
+    "Убирает значок winshotx возле часов. Клавиши захвата работают как прежде. Чтобы что-то изменить или закрыть winshotx, снова откройте его как обычно: появятся эти настройки, кнопка «Выход» справа вверху.",
 
   // Las explicaciones largas, las que salen al dejar el ratón sobre el icono
   "winshotx graba la pantalla todo el rato y va tirando lo viejo, así que lo que acaba de pasar sigue estando ahí aunque no le hubieras dado a grabar. Y cuesta: gasta más cuantos más fotogramas y más resolución le pidas, y cuanto más se mueva lo que hay en la pantalla.":
@@ -240,6 +240,8 @@ export const RU: Record<string, string> = {
     "Проходит по этому окну, останавливаясь на каждом блоке и объясняя, зачем он нужен. Быстрый способ увидеть, что здесь есть, не открывая всё подряд.",
   "winshotx se abre solo al encender el ordenador y se queda en la bandeja, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.":
     "winshotx сам запускается при включении компьютера и остаётся в трее, без окна. Без этого его придётся каждый раз открывать вручную, а пока он закрыт, клавиши съёмки не работают.",
+  "winshotx se abre solo al encender el ordenador y se queda esperando, sin ventana. Sin esto hay que abrirlo a mano cada vez, y las teclas de captura no funcionan mientras no esté abierto.":
+    "winshotx сам запускается при включении компьютера и ждёт, без окна. Без этого его придётся каждый раз открывать вручную, а пока он закрыт, клавиши съёмки не работают.",
 
   // Así va a salir: el dibujo de cada apartado de los ajustes
   "**{atajo}** y eliges la zona con el ratón": "**{atajo}**, и вы выделяете область мышью",
@@ -396,6 +398,9 @@ export const RU: Record<string, string> = {
   "Listo, ya puedes capturar": "Готово, можно снимать",
   "Esto es lo que queda configurado. Todo se cambia después desde el icono de la bandeja.":
     "Вот что настроено. Всё можно изменить позже через значок в трее.",
+  "Esto es lo que queda configurado. Todo se cambia después en los ajustes: salen al abrir winshotx otra vez.":
+    "Вот что настроено. Всё можно изменить позже в настройках: они появятся, если снова открыть winshotx.",
+  "Para volver a los ajustes, abre winshotx otra vez": "Чтобы вернуться в настройки, снова откройте winshotx",
   "También con Impr Pant": "Также с Print Screen",
   "se copia al portapapeles": "копируется в буфер обмена",
   "sale la barra para elegir": "появляется панель с выбором",
