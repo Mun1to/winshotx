@@ -1406,6 +1406,14 @@ pub async fn set_settings(app: AppHandle, settings: Settings) -> Result<Settings
     if previous.language != settings.language {
         crate::tray::al_cambiar_los_ajustes(&app);
     }
+    if previous.hide_tray_icon != settings.hide_tray_icon {
+        let suyo = app.clone();
+        app.run_on_main_thread(move || {
+            if let Err(error) = crate::tray::segun_los_ajustes(&suyo) {
+                eprintln!("no se ha podido poner o quitar el icono de la bandeja: {error}");
+            }
+        })?;
+    }
     if previous.start_with_windows != settings.start_with_windows {
         crate::platform::autostart::set(settings.start_with_windows)?;
     }

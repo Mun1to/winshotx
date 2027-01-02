@@ -383,7 +383,7 @@ pub fn run() {
 
             hotkeys::register(&handle, &config);
             crono::marca("atajos");
-            tray::build(&handle)?;
+            tray::segun_los_ajustes(&handle)?;
             crono::marca("bandeja");
             // Si este escritorio ensenna la bandeja, para decir como se para una grabacion.
             #[cfg(target_os = "linux")]

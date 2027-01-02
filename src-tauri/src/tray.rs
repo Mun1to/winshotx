@@ -5,6 +5,52 @@ use crate::error::Result;
 use crate::state::AppState;
 use crate::windows_mgr::{self, OverlayIntent};
 
+const ICONO: &str = "winshotx";
+
+/// Lo que hay que hacer con el icono para que quede como dicen los ajustes.
+#[derive(Debug, PartialEq, Eq)]
+enum Icono {
+    Ponerlo,
+    Quitarlo,
+    Dejarlo,
+}
+
+fn que_hacer(puesto: bool, ocultar: bool) -> Icono {
+    match (puesto, ocultar) {
+        (false, false) => Icono::Ponerlo,
+        (true, true) => Icono::Quitarlo,
+        _ => Icono::Dejarlo,
+    }
+}
+
+/// Si el ajuste de ocultar el icono cuenta aqui. En Linux no, aunque venga puesto: grabando la
+/// pantalla entera no hay marco ni barra, y el icono puede ser lo unico que dice que se esta
+/// grabando y la forma de parar (`recorder/linux.rs`).
+fn se_oculta(ajuste: bool) -> bool {
+    cfg!(windows) && ajuste
+}
+
+/// Deja el icono como dicen los ajustes: puesto, o quitado del todo.
+///
+/// Quitado, y no creado y escondido: asi no asoma un instante en cada arranque, ni vuelve
+/// cuando el Explorador se reinicia y les pide a todos que pongan su icono otra vez.
+///
+/// **Solo desde el hilo principal**: el icono vive en una ventana, y Windows no deja que la
+/// destruya otro hilo.
+pub fn segun_los_ajustes(app: &AppHandle) -> Result<()> {
+    let ocultar = se_oculta(app.state::<AppState>().settings.read().hide_tray_icon);
+    match que_hacer(app.tray_by_id(ICONO).is_some(), ocultar) {
+        Icono::Ponerlo => build(app)?,
+        Icono::Quitarlo => {
+            // Su menu cuelga de el: abierto, se quedaria sin icono debajo.
+            crate::tray_menu::esconder(app);
+            let _ = app.remove_tray_by_id(ICONO);
+        }
+        Icono::Dejarlo => {}
+    }
+    Ok(())
+}
+
 /// La app vive en la bandeja: no hay ventana principal hasta que se piden los ajustes.
 ///
 /// **En Windows, sin menu del sistema.** El del boton derecho lo dibuja winshotx
@@ -16,8 +62,8 @@ use crate::windows_mgr::{self, OverlayIntent};
 /// esta. Lo dice Tauri en `tray/mod.rs` («Linux: Unsupported. The event is not emitted even
 /// though the icon is shown»), y avisa de otra cosa peor: sin menu puede que el icono ni se
 /// vea. Asi que en Linux el menu es la unica puerta, y lleva lo mismo que el de Windows.
-pub fn build(app: &AppHandle) -> Result<()> {
-    let mut builder = TrayIconBuilder::with_id("winshotx")
+fn build(app: &AppHandle) -> Result<()> {
+    let mut builder = TrayIconBuilder::with_id(ICONO)
         .tooltip("winshotx")
         .on_tray_icon_event(|tray, event| {
             let TrayIconEvent::Click {
@@ -64,7 +110,7 @@ pub fn build(app: &AppHandle) -> Result<()> {
 /// dibuja de nuevo cada vez que se abre y no hay nada que hacer.
 pub fn al_cambiar_los_ajustes(app: &AppHandle) {
     #[cfg(target_os = "linux")]
-    if let (Some(icono), Ok(menu)) = (app.tray_by_id("winshotx"), linux::menu(app)) {
+    if let (Some(icono), Ok(menu)) = (app.tray_by_id(ICONO), linux::menu(app)) {
         let _ = icono.set_menu(Some(menu));
     }
     #[cfg(not(target_os = "linux"))]
@@ -200,7 +246,23 @@ mod linux {
 
 #[cfg(test)]
 mod tests {
-    use super::idioma_de;
+    use super::{idioma_de, que_hacer, se_oculta, Icono};
+
+    /// Guardar otro ajuste cualquiera con el icono escondido no lo trae de vuelta, y pedir lo
+    /// que ya hay no deja dos iconos (issue #35).
+    #[test]
+    fn el_icono_se_pone_o_se_quita_una_sola_vez() {
+        assert_eq!(que_hacer(false, false), Icono::Ponerlo);
+        assert_eq!(que_hacer(true, true), Icono::Quitarlo);
+        assert_eq!(que_hacer(true, false), Icono::Dejarlo);
+        assert_eq!(que_hacer(false, true), Icono::Dejarlo);
+    }
+
+    #[test]
+    fn el_icono_fuera_de_windows_no_se_oculta() {
+        assert_eq!(se_oculta(true), cfg!(windows));
+        assert!(!se_oculta(false));
+    }
 
     #[test]
     fn el_idioma_del_sistema_sale_del_lang() {

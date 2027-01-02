@@ -124,6 +124,9 @@ pub struct Settings {
     pub play_sound: bool,
     pub show_magnifier: bool,
     pub start_with_windows: bool,
+    /// Sin icono en la bandeja (issue #35). Solo cuenta en Windows: ver `tray::se_oculta`.
+    /// A los ajustes se vuelve abriendo winshotx otra vez (`arranque`), y se sale desde ellos.
+    pub hide_tray_icon: bool,
     /// Segundos de espera antes de congelar la pantalla. 0 es sin espera, que es lo de
     /// siempre. Existe para poder capturar un menu abierto: pulsar el atajo lo cierra,
     /// asi que la unica forma de fotografiarlo es no capturar en ese instante.
@@ -227,6 +230,7 @@ impl Default for Settings {
             play_sound: false,
             show_magnifier: true,
             start_with_windows: false,
+            hide_tray_icon: false,
             capture_delay_seconds: 0,
             hide_desktop_icons: false,
             print_screen_capture: false,
@@ -479,6 +483,19 @@ mod tests {
         assert!(!settings.show_magnifier);
         assert_eq!(settings.capture_delay_seconds, 0, "el temporizador nace apagado");
         assert!(!settings.hide_desktop_icons, "los iconos no se tocan sin pedirlo");
+    }
+
+    /// Issue #35: el icono de la bandeja es la puerta que todos conocen. Quien actualice no lo
+    /// puede perder sin haberlo pedido, y a quien lo pida se le tiene que recordar.
+    #[test]
+    fn el_icono_de_la_bandeja_solo_se_oculta_si_se_pide() {
+        let viejos: Settings =
+            serde_json::from_str(r#"{"captureShortcut":"Alt+KeyX"}"#).expect("leer los ajustes");
+        assert!(!viejos.hide_tray_icon);
+        let pedido: Settings = serde_json::from_str(r#"{"hideTrayIcon":true}"#).expect("leer los ajustes");
+        assert!(pedido.hide_tray_icon);
+        let guardado = serde_json::to_string(&pedido).expect("guardar los ajustes");
+        assert!(guardado.contains(r#""hideTrayIcon":true"#), "con el nombre que lee el frontend");
     }
 
     /// Quien actualice desde una version sin la grabacion de S2 se encuentra la tecla de
