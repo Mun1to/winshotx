@@ -1,6 +1,23 @@
 {
   "versiones": [
     {
+      "version": "0.6.9",
+      "desde": "0.6.8",
+      "fecha": "2027-01-02",
+      "es": {
+        "titulo": "Puedes ocultar el icono de la bandeja",
+        "puntos": [
+          "**Puedes ocultar el icono de la bandeja** (#35), en Windows. En Ajustes, «La app», enciende «Ocultar el icono de la bandeja»: se va al momento y no vuelve al reiniciar. Las teclas de captura siguen igual. Para volver a los ajustes o cerrar winshotx, ábrelo otra vez."
+        ]
+      },
+      "en": {
+        "titulo": "You can hide the tray icon",
+        "puntos": [
+          "**You can hide the tray icon** (#35), on Windows. In Settings, The app, turn on \"Hide the tray icon\": it goes away at once and stays hidden after a restart. The capture keys work the same. To get back to the settings or to quit, open winshotx again."
+        ]
+      }
+    },
+    {
       "version": "0.6.8",
       "desde": "0.6.7",
       "fecha": "2026-12-30",

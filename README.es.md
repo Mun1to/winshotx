@@ -183,7 +183,7 @@ Otras tres formas, la misma app:
 - **[Microsoft Store](https://apps.microsoft.com/detail/9P1NKWNRXD6Z):** Microsoft firma el paquete y la tienda lo mantiene al día.
 - **Portable:** `winshotx-<versión>-portable-x64.zip` de [Releases](../../releases): un ejecutable, nada instalado, los ajustes en `%APPDATA%\winshotx`.
 
-Vive en la bandeja del sistema, sin ventana propia: si no la ves, mira detrás de la flecha `^` de la barra de tareas.
+Vive en la bandeja del sistema, sin ventana propia: si no la ves, mira detrás de la flecha `^` de la barra de tareas. Si no quieres el icono, en Windows se oculta en **Ajustes → La app**: para volver a los ajustes, abre winshotx otra vez.
 
 **Se actualiza sola.** Cuando sale una versión nueva, los ajustes enseñan un botón, y con un clic se descarga, se instala y reinicia la app. Cada descarga va firmada y la firma se comprueba antes de instalar nada, así que un archivo manipulado se rechaza.
 

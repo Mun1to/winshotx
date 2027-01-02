@@ -1238,5 +1238,8 @@
  "<b>Recording with a busy disk no longer fills up the memory.</b> Whatever could not be saved in time piled up, and the whole computer stuttered.": "<b>磁盘繁忙时录制，不会再占满内存。</b>以前来不及保存的内容会不断堆积，整台电脑都会卡顿。",
  "<b>It warns you before the disk runs out.</b> With less than ten minutes of room left, the bar says so, and if it runs out, the recording stops by itself and keeps what it has.": "<b>磁盘空间快用完时会提前提醒。</b>剩余空间不足十分钟时，录制条会提示；如果空间用完，录制会自动停止，并保留已录下的内容。",
  "<b>The right colours on HDR screens</b> (#33). Screenshots and videos came out blown out with the HDR of Windows turned on.": "<b>HDR 屏幕上的颜色正确</b>（#33）。以前开启 Windows 的 HDR 后，截图和视频会过曝。",
- "<b>Two exports at once no longer overwrite each other</b> (#17). If they started in the same second, they could pick the same name and only one was left.": "<b>同时导出两个文件，不会再互相覆盖</b>（#17）。如果两次导出在同一秒开始，以前可能会用同一个文件名，最后只剩下一个。"
+ "<b>Two exports at once no longer overwrite each other</b> (#17). If they started in the same second, they could pick the same name and only one was left.": "<b>同时导出两个文件，不会再互相覆盖</b>（#17）。如果两次导出在同一秒开始，以前可能会用同一个文件名，最后只剩下一个。",
+ "You can hide the tray icon": "可以隐藏托盘图标了",
+ "<b>You can hide the tray icon</b> (#35), on Windows. In Settings, The app, turn on &quot;Hide the tray icon&quot;: it goes away at once and stays hidden after a restart. The capture keys work the same. To get back to the settings or to quit, open winshotx again.": "<b>可以隐藏托盘图标了</b>（#35），仅限 Windows。在设置的「应用」里打开「隐藏托盘图标」：图标会立即消失，重启后也不会再出现。截图快捷键照常可用。想回到设置或退出，再打开一次 winshotx 就行。",
+ "If you would rather not see it, hide it in <b>Settings → The app → Hide the tray icon</b>, on Windows. The keys keep working, and opening winshotx again brings up the settings, with Quit at the top right.": "不想看到它的话，可以在<b>设置 → 应用 → 隐藏托盘图标</b>里把它隐藏（仅限 Windows）。快捷键照常可用，再打开一次 winshotx 就会显示设置，右上角有「退出」。"
 }

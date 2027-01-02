@@ -65,7 +65,7 @@
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Screen capture",
   "operatingSystem": "Windows 10, Windows 11, Linux",
-  "softwareVersion": "0.6.8",
+  "softwareVersion": "0.6.9",
   "fileSize": "3.11 MB",
   "downloadUrl": "https://github.com/Mun1to/winshotx/releases/latest/download/winshotx-setup.exe",
   "installUrl": "https://github.com/Mun1to/winshotx/releases/latest",
@@ -729,7 +729,7 @@
     <!-- Las cinco pestañas de la 0.4.6, con sus mismas filas y sus mismos atajos de serie. -->
     <div class="marco" id="p-set" role="tabpanel" hidden>
       <header class="cab-set">
-        <span class="ver-set" data-en="Version 0.6.8">Versión 0.6.8</span>
+        <span class="ver-set" data-en="Version 0.6.9">Versión 0.6.9</span>
         <nav class="pes-set" role="tablist">
           <button class="viva" data-set="s-cap" data-en="Capture">Capturar</button>
           <button data-set="s-gra" data-en="Record">Grabar</button>
@@ -959,7 +959,7 @@
           <section class="tarjeta">
             <h3 data-en="About">Acerca de</h3>
             <div class="fila">
-              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.8</b></span><small>winshotx.com</small></span></span>
+              <span class="txt"><svg class="ico-fila"><use href="#i-info"/></svg><span><span>winshotx <b data-version>0.6.9</b></span><small>winshotx.com</small></span></span>
               <span class="botoncitos"><button data-en="The website">La web</button></span></div>
             <div class="fila">
               <span class="txt"><svg class="ico-fila"><use href="#i-coffee"/></svg><span><span data-en="Buy me a coffee">Invítame a un café</span><small>buymeacoffee.com/munito</small></span></span>
@@ -1111,6 +1111,11 @@
     <!-- novedades:desde (lo escribe generar-novedades.mjs a partir de versiones.json) -->
     <div class="novedades-portada">
       <article class="novedad">
+        <p class="cuando" data-en="Versions 0.6.8 to 0.6.9 · 2 January 2027">Versiones 0.6.8 a 0.6.9 · 2 de enero de 2027</p>
+        <h3><a href="novedades/#v0-6-9" data-en="You can hide the tray icon">Puedes ocultar el icono de la bandeja</a></h3>
+        <p data-html data-en="&lt;b&gt;You can hide the tray icon&lt;/b&gt; (#35), on Windows. In Settings, The app, turn on &amp;quot;Hide the tray icon&amp;quot;: it goes away at once and stays hidden after a restart. The capture keys work the same. To get back to the settings or to quit, open winshotx again."><b>Puedes ocultar el icono de la bandeja</b> (#35), en Windows. En Ajustes, «La app», enciende «Ocultar el icono de la bandeja»: se va al momento y no vuelve al reiniciar. Las teclas de captura siguen igual. Para volver a los ajustes o cerrar winshotx, ábrelo otra vez.</p>
+      </article>
+      <article class="novedad">
         <p class="cuando" data-en="Versions 0.6.7 to 0.6.8 · 30 December 2026">Versiones 0.6.7 a 0.6.8 · 30 de diciembre de 2026</p>
         <h3><a href="novedades/#v0-6-8" data-en="Smooth recordings at 60 and the right colours in HDR">Grabaciones fluidas a 60 y colores bien en HDR</a></h3>
         <p data-html data-en="&lt;b&gt;Asking for 60 frames per second gives you 60&lt;/b&gt; (#34). On a 144 Hz screen you got 48, and on a 75 Hz one, 37. Recording also reads only the part of the screen that changes now, so it is less work for the computer."><b>Pedir 60 fotogramas por segundo da 60</b> (#34). En una pantalla de 144 Hz salían 48, y en una de 75 Hz, 37. Además, la grabación ya solo lee la parte de la pantalla que cambia, y así le da menos trabajo al ordenador.</p>
@@ -1119,11 +1124,6 @@
         <p class="cuando" data-en="Versions 0.6.6 to 0.6.7 · 26 December 2026">Versiones 0.6.6 a 0.6.7 · 26 de diciembre de 2026</p>
         <h3><a href="novedades/#v0-6-7" data-en="MP4 files no bigger than you say">MP4 con el tamaño máximo que tú digas</a></h3>
         <p data-html data-en="&lt;b&gt;A maximum size for your MP4s&lt;/b&gt; (#31). In &amp;quot;Quality and size&amp;quot;, turn on &amp;quot;Limit to 20 MB&amp;quot;, which is what Discord allows for free, or type another number: winshotx adjusts the quality and the resolution, and checks the file before saving it. A one-minute video with sound went from 36.8 MB to 17.6."><b>Un tamaño máximo para tus MP4</b> (#31). En «Calidad y tamaño», enciende «Limitar a 20 MB», que es lo que deja Discord gratis, o escribe otro número: winshotx ajusta la calidad y la resolución y comprueba el archivo antes de guardarlo. Un minuto con sonido pasó de 36,8 MB a 17,6.</p>
-      </article>
-      <article class="novedad">
-        <p class="cuando" data-en="Versions 0.6.5 to 0.6.6 · 26 December 2026">Versiones 0.6.5 a 0.6.6 · 26 de diciembre de 2026</p>
-        <h3><a href="novedades/#v0-6-6" data-en="No more black screens, and the last few seconds take far less space">Ninguna pantalla en negro y «Los últimos segundos» ocupa mucho menos</a></h3>
-        <p data-html data-en="&lt;b&gt;A screen no longer goes black when you capture.&lt;/b&gt; With the magnifier on, closing a capture just as the mouse moved could leave that screen black on every capture after it, with no Escape, until winshotx was restarted. And if the capture screen stops responding for any other reason, it is now rebuilt on its own."><b>Una pantalla ya no se queda en negro al capturar.</b> Con la lupa encendida, cerrar una captura justo al mover el ratón podía dejar esa pantalla en negro en todas las capturas siguientes, sin Escape, hasta reiniciar winshotx. Y si la pantalla de captura deja de responder por cualquier otra cosa, ahora se rehace sola.</p>
       </article>
     </div>
     <!-- novedades:hasta -->

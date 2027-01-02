@@ -183,7 +183,7 @@ Three other ways, same app:
 - **[Microsoft Store](https://apps.microsoft.com/detail/9P1NKWNRXD6Z):** Microsoft signs the package and the Store keeps it updated.
 - **Portable:** `winshotx-<version>-portable-x64.zip` from [Releases](../../releases): one executable, nothing installed, settings in `%APPDATA%\winshotx`.
 
-It lives in the system tray, with no window of its own: if you cannot see it, look behind the `^` arrow on the taskbar.
+It lives in the system tray, with no window of its own: if you cannot see it, look behind the `^` arrow on the taskbar. If you do not want the icon at all, hide it on Windows in **Settings → The app**: to get back to the settings, open winshotx again.
 
 **It updates itself.** When a new version is out, the settings show a button, and one click downloads it, installs it and restarts the app. Every download is signed, and the signature is checked before anything is installed, so a tampered file is rejected.
 
