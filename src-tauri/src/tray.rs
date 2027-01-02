@@ -7,22 +7,6 @@ use crate::windows_mgr::{self, OverlayIntent};
 
 const ICONO: &str = "winshotx";
 
-/// Lo que hay que hacer con el icono para que quede como dicen los ajustes.
-#[derive(Debug, PartialEq, Eq)]
-enum Icono {
-    Ponerlo,
-    Quitarlo,
-    Dejarlo,
-}
-
-fn que_hacer(puesto: bool, ocultar: bool) -> Icono {
-    match (puesto, ocultar) {
-        (false, false) => Icono::Ponerlo,
-        (true, true) => Icono::Quitarlo,
-        _ => Icono::Dejarlo,
-    }
-}
-
 /// Si el ajuste de ocultar el icono cuenta aqui. En Linux no, aunque venga puesto: grabando la
 /// pantalla entera no hay marco ni barra, y el icono puede ser lo unico que dice que se esta
 /// grabando y la forma de parar (`recorder/linux.rs`).
@@ -30,23 +14,26 @@ fn se_oculta(ajuste: bool) -> bool {
     cfg!(windows) && ajuste
 }
 
-/// Deja el icono como dicen los ajustes: puesto, o quitado del todo.
+/// Deja el icono como dicen los ajustes.
 ///
-/// Quitado, y no creado y escondido: asi no asoma un instante en cada arranque, ni vuelve
-/// cuando el Explorador se reinicia y les pide a todos que pongan su icono otra vez.
+/// **Al arrancar oculto no se crea**, para que no asome un instante. **Una vez creado se esconde,
+/// no se destruye**: asi es siempre el mismo icono para Windows (la libreria le da un numero nuevo
+/// a cada uno que crea) y ensennarlo otra vez no depende de volver a crearlo. Tampoco vuelve solo
+/// si el Explorador se reinicia y les pide a todos el suyo: la libreria se acuerda.
 ///
-/// **Solo desde el hilo principal**: el icono vive en una ventana, y Windows no deja que la
-/// destruya otro hilo.
+/// **Solo desde el hilo principal**, que es donde vive la ventana del icono.
 pub fn segun_los_ajustes(app: &AppHandle) -> Result<()> {
     let ocultar = se_oculta(app.state::<AppState>().settings.read().hide_tray_icon);
-    match que_hacer(app.tray_by_id(ICONO).is_some(), ocultar) {
-        Icono::Ponerlo => build(app)?,
-        Icono::Quitarlo => {
-            // Su menu cuelga de el: abierto, se quedaria sin icono debajo.
-            crate::tray_menu::esconder(app);
-            let _ = app.remove_tray_by_id(ICONO);
+    match app.tray_by_id(ICONO) {
+        Some(icono) => {
+            if ocultar {
+                // Su menu cuelga de el: abierto, se quedaria sin icono debajo.
+                crate::tray_menu::esconder(app);
+            }
+            icono.set_visible(!ocultar)?;
         }
-        Icono::Dejarlo => {}
+        None if !ocultar => build(app)?,
+        None => {}
     }
     Ok(())
 }
@@ -246,17 +233,7 @@ mod linux {
 
 #[cfg(test)]
 mod tests {
-    use super::{idioma_de, que_hacer, se_oculta, Icono};
-
-    /// Guardar otro ajuste cualquiera con el icono escondido no lo trae de vuelta, y pedir lo
-    /// que ya hay no deja dos iconos (issue #35).
-    #[test]
-    fn el_icono_se_pone_o_se_quita_una_sola_vez() {
-        assert_eq!(que_hacer(false, false), Icono::Ponerlo);
-        assert_eq!(que_hacer(true, true), Icono::Quitarlo);
-        assert_eq!(que_hacer(true, false), Icono::Dejarlo);
-        assert_eq!(que_hacer(false, true), Icono::Dejarlo);
-    }
+    use super::{idioma_de, se_oculta};
 
     #[test]
     fn el_icono_fuera_de_windows_no_se_oculta() {
