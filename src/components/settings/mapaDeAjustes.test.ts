@@ -37,6 +37,14 @@ describe("buscar un ajuste", () => {
     expect(ids("КАМЕРУ")).toContain("graCamara");
   });
 
+  // Tal como se pidio en la issue #35, y como lo escribiria cualquiera.
+  it("ocultar el icono de la bandeja se encuentra como lo pidio la gente", () => {
+    expect(ids("隐藏托盘图标")).toContain("appIcono");
+    expect(ids("hide tray")).toContain("appIcono");
+    expect(ids("ocultar bandeja")).toContain("appIcono");
+    expect(ids("скрыть трей")).toContain("appIcono");
+  });
+
   it("con varias palabras, todas tienen que estar, en cualquier orden", () => {
     expect(ids("cursor incluir")).toEqual(["capCursor"]);
     expect(ids("cursor carpeta")).toEqual([]);

@@ -329,6 +329,36 @@ describe("lo que ensenna de la maquina", () => {
     expect(screen.getByText(/Pictures.winshotx/)).toBeInTheDocument();
   });
 
+  // Issue #35: quien la maneja con las teclas no quiere un icono mas junto al reloj. Es la
+  // puerta que todos conocen para volver aqui, asi que la otra se dice ANTES de esconderlo.
+  it("se puede ocultar el icono de la bandeja, y dice como volver antes de tocarlo", async () => {
+    await abrirAjustes();
+    ir("La app");
+    const interruptor = screen.getByRole("switch", { name: "Ocultar el icono de la bandeja" });
+    expect(interruptor).not.toBeChecked();
+    expect(screen.getByText("Para volver aquí, abre winshotx otra vez")).toBeInTheDocument();
+    fireEvent.click(interruptor);
+    await waitFor(() =>
+      expect(llamadas.filter((l) => l.comando === "set_settings").at(-1)?.args).toMatchObject({
+        settings: { hideTrayIcon: true },
+      }),
+    );
+  });
+
+  it("con el icono oculto, el dibujo no dice que vive en la bandeja", async () => {
+    await abrirAjustes(undefined, undefined, { hideTrayIcon: true, startWithWindows: true });
+    ir("La app");
+    expect(dibujo()).toHaveTextContent("Arranca con Windows, sin icono");
+    expect(dibujo()).not.toHaveTextContent("en la bandeja");
+  });
+
+  it("y si no arranca con Windows, tambien cuenta que no hay icono", async () => {
+    await abrirAjustes(undefined, undefined, { hideTrayIcon: true, startWithWindows: false });
+    ir("La app");
+    expect(dibujo()).toHaveTextContent("No arranca sola con Windows");
+    expect(dibujo()).toHaveTextContent("Sin icono junto al reloj");
+  });
+
   it("y en la ayuda, el numero de version", async () => {
     await abrirAjustes();
     ir("Ayuda y winshotx");
@@ -990,6 +1020,20 @@ describe("en Linux", () => {
     expect(screen.queryByText("Arrancar con Windows")).not.toBeInTheDocument();
     expect(dibujo()).toHaveTextContent("No arranca sola al iniciar sesión");
     expect(dibujo()).not.toHaveTextContent("Windows");
+  });
+
+  // Issue #35: alli, grabando la pantalla entera, el icono puede ser lo unico que dice que se
+  // esta grabando y la forma de parar. Ni la fila, ni el dibujo, ni el buscador la ofrecen.
+  it("no deja ocultar el icono de la bandeja", async () => {
+    responde("plataforma", { sistema: "linux", wayland: false });
+    await abrirAjustes(undefined, undefined, { hideTrayIcon: true });
+    ir("La app");
+    expect(screen.getByText("Arrancar al iniciar sesión")).toBeInTheDocument();
+    expect(screen.queryByText("Ocultar el icono de la bandeja")).not.toBeInTheDocument();
+    expect(dibujo()).not.toHaveTextContent("icono");
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    fireEvent.change(await screen.findByRole("combobox"), { target: { value: "bandeja" } });
+    expect(screen.queryByText("Ocultar el icono de la bandeja")).not.toBeInTheDocument();
   });
 
   // S45 (cámara): en Linux la cámara no tiene ajuste de privacidad que mirar, y el de Windows

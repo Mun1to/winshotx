@@ -175,6 +175,10 @@ export const RU: Record<string, string> = {
   "Tour de los ajustes": "Обзор настроек",
   Empezar: "Начать",
   "Arrancar con Windows": "Запускать вместе с Windows",
+  "Ocultar el icono de la bandeja": "Скрывать значок в трее",
+  "Para volver aquí, abre winshotx otra vez": "Чтобы вернуться сюда, снова откройте winshotx",
+  "Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez desde el menú Inicio: salen estos ajustes, con «Salir» arriba a la derecha.":
+    "Убирает значок winshotx возле часов. Клавиши захвата работают как прежде. Чтобы что-то изменить или закрыть winshotx, снова откройте его из меню «Пуск»: появятся эти настройки, кнопка «Выход» справа вверху.",
 
   // Las explicaciones largas, las que salen al dejar el ratón sobre el icono
   "winshotx graba la pantalla todo el rato y va tirando lo viejo, así que lo que acaba de pasar sigue estando ahí aunque no le hubieras dado a grabar. Y cuesta: gasta más cuantos más fotogramas y más resolución le pidas, y cuanto más se mueva lo que hay en la pantalla.":
@@ -291,6 +295,8 @@ export const RU: Record<string, string> = {
   "Siempre en claro": "Всегда светлая",
   "Siempre en oscuro": "Всегда тёмная",
   "Arranca con Windows, en la bandeja": "Запускается с Windows, в трее",
+  "Arranca con Windows, sin icono": "Запускается с Windows, без значка",
+  "Sin icono junto al reloj": "Без значка возле часов",
   "No arranca sola con Windows": "Не запускается с Windows",
   "En el idioma de Windows": "На языке Windows",
   "En español": "На русском",

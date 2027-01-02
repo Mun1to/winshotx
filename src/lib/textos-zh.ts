@@ -160,6 +160,10 @@ export const ZH: Record<string, string> = {
   "Tour de los ajustes": "设置导览",
   Empezar: "开始",
   "Arrancar con Windows": "开机启动",
+  "Ocultar el icono de la bandeja": "隐藏托盘图标",
+  "Para volver aquí, abre winshotx otra vez": "要回到这里，请再次打开 winshotx",
+  "Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez desde el menú Inicio: salen estos ajustes, con «Salir» arriba a la derecha.":
+    "移除时钟旁的 winshotx 图标。截图快捷键照常可用。要更改设置或关闭 winshotx，请从“开始”菜单再次打开它：会显示此设置窗口，右上角有“退出”。",
 
   // 鼠标悬停的长说明
   "winshotx graba la pantalla todo el rato y va tirando lo viejo, así que lo que acaba de pasar sigue estando ahí aunque no le hubieras dado a grabar. Y cuesta: gasta más cuantos más fotogramas y más resolución le pidas, y cuanto más se mueva lo que hay en la pantalla.": "winshotx 会一直录制屏幕并丢弃旧内容，所以即使你没按录制，刚刚发生的事也还在。但这需要资源：帧率和分辨率越高、屏幕变化越多，消耗就越大。",
@@ -245,6 +249,8 @@ export const ZH: Record<string, string> = {
   "Siempre en claro": "始终浅色",
   "Siempre en oscuro": "始终深色",
   "Arranca con Windows, en la bandeja": "随 Windows 启动，驻留在托盘",
+  "Arranca con Windows, sin icono": "随 Windows 启动，不显示图标",
+  "Sin icono junto al reloj": "时钟旁不显示图标",
   "No arranca sola con Windows": "不随 Windows 自动启动",
   "En el idioma de Windows": "使用 Windows 的语言",
   "En español": "中文界面",

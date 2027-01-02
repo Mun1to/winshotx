@@ -1111,6 +1111,25 @@ export function ApartadoApp({ settings, patch, cache, vaciarCache, enLinux }: Da
           />
         }
       />
+      {/* Solo en Windows: en Linux, grabando la pantalla entera, el icono puede ser lo único que
+          lo dice y la forma de parar. Cómo se vuelve va siempre a la vista, no solo con el icono
+          ya quitado: después de quitarlo es tarde para leerlo (issue #35). */}
+      {!enLinux && (
+        <Row
+          id="appIcono"
+          icon={<EyeOff className="size-4" />}
+          label={t("Ocultar el icono de la bandeja")}
+          explicacion={t("Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez desde el menú Inicio: salen estos ajustes, con «Salir» arriba a la derecha.")}
+          hint={t("Para volver aquí, abre winshotx otra vez")}
+          control={
+            <Switch
+              checked={settings.hideTrayIcon ?? false}
+              onChange={(v) => patch({ hideTrayIcon: v })}
+              label={t("Ocultar el icono de la bandeja")}
+            />
+          }
+        />
+      )}
       <Row
         id="appTema"
         icon={<Palette className="size-4" />}

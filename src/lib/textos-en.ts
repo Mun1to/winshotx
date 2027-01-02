@@ -165,6 +165,10 @@ export const EN: Record<string, string> = {
   "Tour de los ajustes": "Tour of the settings",
   Empezar: "Start",
   "Arrancar con Windows": "Start with Windows",
+  "Ocultar el icono de la bandeja": "Hide the tray icon",
+  "Para volver aquí, abre winshotx otra vez": "To come back here, open winshotx again",
+  "Quita el icono de winshotx de al lado del reloj. Las teclas de captura siguen funcionando igual. Para cambiar algo o cerrar winshotx, ábrelo otra vez desde el menú Inicio: salen estos ajustes, con «Salir» arriba a la derecha.":
+    "Removes the winshotx icon next to the clock. The capture keys keep working the same. To change something or close winshotx, open it again from the Start menu: these settings come up, with “Quit” at the top right.",
 
 
   // Las explicaciones largas, las que salen al dejar el ratón sobre el icono
@@ -251,6 +255,8 @@ export const EN: Record<string, string> = {
   "Siempre en claro": "Always light",
   "Siempre en oscuro": "Always dark",
   "Arranca con Windows, en la bandeja": "Starts with Windows, in the tray",
+  "Arranca con Windows, sin icono": "Starts with Windows, with no icon",
+  "Sin icono junto al reloj": "No icon next to the clock",
   "No arranca sola con Windows": "Does not start with Windows",
   "En el idioma de Windows": "In the language Windows uses",
   "En español": "In English",

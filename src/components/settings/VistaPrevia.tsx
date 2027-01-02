@@ -485,8 +485,11 @@ function App({ s, enLinux }: { s: Settings; enLinux: boolean }) {
               ? t("Arranca al iniciar sesión")
               : t("No arranca sola al iniciar sesión")
             : s.startWithWindows
-              ? t("Arranca con Windows, en la bandeja")
+              ? s.hideTrayIcon
+                ? t("Arranca con Windows, sin icono")
+                : t("Arranca con Windows, en la bandeja")
               : t("No arranca sola con Windows"),
+          ...(s.hideTrayIcon && !enLinux && !s.startWithWindows ? [t("Sin icono junto al reloj")] : []),
           // «En español» se traduce por el nombre del idioma de cada diccionario («In English»,
           // «中文界面»): el diccionario que se usa es justo el del idioma elegido.
           s.language === "sistema"

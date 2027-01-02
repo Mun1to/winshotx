@@ -414,6 +414,11 @@ export interface Settings {
   playSound: boolean;
   showMagnifier: boolean;
   startWithWindows: boolean;
+  /**
+   * Quitar el icono de la bandeja (issue #35). Solo en Windows. Se vuelve abriendo winshotx
+   * otra vez, que enseña los ajustes. Rust siempre lo manda; sin él, el icono se ve.
+   */
+  hideTrayIcon?: boolean;
   /** Segundos de espera antes de congelar la pantalla. 0 es sin espera. */
   captureDelaySeconds: number;
   /** Esconder los iconos del escritorio mientras se congela, y devolverlos después. */

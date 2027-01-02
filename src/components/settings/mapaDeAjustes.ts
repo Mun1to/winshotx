@@ -148,6 +148,7 @@ export const BUSCABLES: AjusteBuscable[] = [
   { id: "appCarpeta", apartado: "app", nombre: "Carpeta de destino", palabras: "carpeta destino dónde guarda archivos folder destination where save files 文件夹 保存 位置" },
   { id: "appCache", apartado: "app", nombre: "Caché de grabaciones", palabras: "caché espacio borrar vaciar cache space clear empty 缓存 空间 清空" },
   { id: "appArrancar", apartado: "app", nombre: "Arrancar con Windows", nombreEnLinux: "Arrancar al iniciar sesión", palabras: "arrancar inicio encender sesión start startup boot login 开机 启动 登录" },
+  { id: "appIcono", apartado: "app", nombre: "Ocultar el icono de la bandeja", palabras: "ocultar esconder quitar icono bandeja reloj barra de tareas hide tray icon system tray taskbar clock remove 隐藏 托盘 图标 任务栏 通知区域 скрыть значок иконка трей" },
   { id: "appTema", apartado: "app", nombre: "Tema", palabras: "tema claro oscuro color theme light dark colour 主题 浅色 深色" },
   { id: "appIdioma", apartado: "app", nombre: "Idioma", palabras: "idioma inglés español chino language english spanish chinese 语言 英语 西班牙语 中文" },
   { id: "appBienvenida", apartado: "ayuda", nombre: "Bienvenida", palabras: "bienvenida primer día welcome first day onboarding 欢迎" },
